@@ -5,7 +5,10 @@ built step by step, with tests first, and kept small and readable.
 
 ## Before you start
 
-- Open an issue to discuss a feature or a large change before writing code.
+- Contributions start with an **issue**: report a bug, suggest an improvement or discuss a feature there.
+  Pull requests are reserved for collaborators invited by the maintainer; if you would like to help
+  regularly, say so in an issue.
+- Forking is free, within the terms of the [MIT license](LICENSE).
 - For a security problem, follow [`SECURITY.md`](SECURITY.md) instead of opening an issue.
 - Read [`docs/specification.md`](docs/specification.md) and [`docs/security.md`](docs/security.md): the
   business rules (amounts, numbering, immutable invoices) and the security rules must be preserved by every change.
@@ -25,7 +28,7 @@ built step by step, with tests first, and kept small and readable.
 
 ## Development setup
 
-See the "Develop it" part of the [README](README.md#quick-start). Run the checks before every pull request:
+See the "Develop it" part of the [README](README.md#quick-start). Collaborators run the checks before every pull request:
 
 ```bash
 docker compose exec app composer check
@@ -34,7 +37,7 @@ docker compose exec -e COMPOSER_PROCESS_TIMEOUT=0 app composer test:mariadb
 
 `composer check` runs Pint, Larastan, Pest and `composer audit`. Run only one test suite at a time.
 
-## Pull requests
+## Pull requests (collaborators)
 
 - Branch from `main`, keep the change focused, and write commit messages in the imperative
   (`feat:`, `fix:`, `docs:`, `chore:`).
