@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Templates\Pages;
 use App\Actions\Templates\SaveTemplate;
 use App\Enums\TemplateType;
 use App\Exceptions\TemplateRenderException;
+use App\Filament\Resources\Templates\Actions;
 use App\Filament\Resources\Templates\TemplateResource;
 use App\Models\Invoice;
 use App\Models\SalesDocument;
@@ -62,6 +63,7 @@ class EditTemplate extends EditRecord
                 ->action(function (array $data): void {
                     $this->preview((string) $data['kind'], isset($data['record']) ? (int) $data['record'] : null);
                 }),
+            Actions::delete()->successRedirectUrl(TemplateResource::getUrl()),
         ];
     }
 

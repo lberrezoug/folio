@@ -73,4 +73,10 @@ return [
         'no_match' => 'No variable matches.',
         'search_all' => 'Search all variables',
     ],
+    'delete' => [
+        'warning' => 'Deletion is permanent, version history included.',
+        'warning_used' => 'Folio uses this template (sending, document or reminder). Deletion is permanent, history included: that feature will not work until the template is created again ("Generate from my activities").',
+        'in_use' => 'Template kept: documents were made from it',
+        'in_use_help' => 'Deactivate it to stop offering it.',
+    ],
 ];

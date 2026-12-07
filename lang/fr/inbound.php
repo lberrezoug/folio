@@ -57,4 +57,14 @@ return [
         'company_suggestion' => 'Suggestion d\'après le domaine de l\'adresse e-mail.',
         'secondary_address' => 'L\'adresse de la demande sera gardée comme adresse secondaire du contact.',
     ],
+    'check' => [
+        'label' => 'Relever maintenant',
+        'done' => 'Boîte relevée. Messages traités : :processed, en échec : :failed.',
+        'failed' => 'La boîte n\'a pas pu être lue',
+        'busy' => 'Une relève est déjà en cours. Réessayez dans un instant.',
+        'too_many' => 'Trop de relèves demandées. Réessayez dans une minute.',
+        'disabled' => 'La boîte n\'est pas relevée : aucune nouvelle demande n\'arrivera.',
+        'ask_owner' => 'Demandez au propriétaire de vérifier les réglages de l\'e-mail entrant.',
+        'open_settings' => 'Régler l\'e-mail entrant',
+    ],
 ];
