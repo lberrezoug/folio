@@ -20,14 +20,27 @@ final class FetchInboundMail
 
     public const MAX_ATTEMPTS = 3;
 
+    /** One reading at a time: the scheduled one and the one asked for from the screen. */
+    public const LOCK = 'folio:inbound:fetch';
+
     public function __construct(private readonly ProcessInboundMessage $process) {}
 
     /**
-     * @return array{processed: int, failed: int}
+     * @return array{processed: int, failed: int, busy: bool}
      */
     public function handle(): array
     {
-        $result = ['processed' => 0, 'failed' => 0];
+        $result = Cache::lock(self::LOCK, 600)->get(fn (): array => $this->read());
+
+        return is_array($result) ? $result : ['processed' => 0, 'failed' => 0, 'busy' => true];
+    }
+
+    /**
+     * @return array{processed: int, failed: int, busy: bool}
+     */
+    private function read(): array
+    {
+        $result = ['processed' => 0, 'failed' => 0, 'busy' => false];
 
         if (! app(InboundMailSettings::class)->isConfigured()) {
             return $result;

@@ -57,4 +57,14 @@ return [
         'company_suggestion' => 'Suggestion based on the email address domain.',
         'secondary_address' => 'The request address will be kept as the contact\'s secondary address.',
     ],
+    'check' => [
+        'label' => 'Check now',
+        'done' => 'Mailbox read. Messages processed: :processed, failed: :failed.',
+        'failed' => 'The mailbox could not be read',
+        'busy' => 'A reading is already running. Try again in a moment.',
+        'too_many' => 'Too many checks. Try again in a minute.',
+        'disabled' => 'The mailbox is not read: no new request will arrive.',
+        'ask_owner' => 'Ask the owner to check the inbound e-mail settings.',
+        'open_settings' => 'Set up inbound e-mail',
+    ],
 ];

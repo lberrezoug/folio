@@ -4,6 +4,12 @@ All notable changes are listed here, newest first. Versions follow [Semantic Ver
 Each version is also published as a GitHub release and as a Docker image
 (`ghcr.io/lberrezoug/folio:<version>`).
 
+## 1.17.0
+
+- Inbound requests: "Check now" button, and a notice when the mailbox is not read.
+- Templates can be deleted; a template documents were made from is kept.
+- Help: what to check when no request arrives.
+
 ## 1.16.0
 
 - Document layouts: styles renamed Default and Variant 1 to 3; the Default style is used when no layout is chosen.

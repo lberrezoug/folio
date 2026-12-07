@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Templates\Tables;
 
 use App\Enums\TemplateType;
+use App\Filament\Resources\Templates\Actions;
 use App\Support\Activities\ActivityCatalog;
 use App\Support\Locales;
 use Filament\Actions\EditAction;
@@ -36,7 +37,8 @@ class TemplatesTable
                 SelectFilter::make('locale')->label(__('templates.fields.locale'))->options(fn (): array => Locales::options()),
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()->iconButton(),
+                Actions::delete()->iconButton(),
             ]);
     }
 }

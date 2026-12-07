@@ -20,6 +20,7 @@ Ranger vos contrats, avenants et accords de confidentialité avec le bon client,
 
 7. Menu **Missions et documents → Modèles** : chaque modèle (e-mail, document de mission ou brochure en blocs) a un nom, une langue, un sujet et un corps. Un modèle manquant ou ancien se recrée avec **Générer depuis mes activités** : Folio propose les modèles du kit à créer ou à remplacer (l'ancienne version reste dans l'historique). Les variables s'écrivent entre doubles accolades, par exemple `{{ entreprise.raison_sociale }}` ou `{{ facture.total }}` ; la liste disponible est indiquée dans l'écran de modification.
 8. Utilisez l'aperçu avant d'enregistrer. Chaque enregistrement crée une **version** ; l'onglet des versions permet de revenir en arrière.
+9. **Supprimer** (corbeille dans la liste, ou bouton de l'écran de modification) efface le modèle et son historique, définitivement. Un modèle dont des documents sont issus est conservé : désactivez-le. Si Folio se sert du modèle (envoi, document de mission, relance), la confirmation le dit : recréez-le avec **Générer depuis mes activités** avant d'utiliser la fonction.
 
 **Pièges**
 

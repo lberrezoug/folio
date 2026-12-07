@@ -20,6 +20,7 @@ Filing your contracts, amendments and non-disclosure agreements with the right c
 
 7. Menu **Missions and documents → Templates**: each template (e-mail, mission document or brochure in blocks) has a name, a language, a subject and a body. A missing or old template is recreated with **Generate from my activities**: Folio offers the kit templates to create or replace (the old version stays in the history). Variables are written between double braces, for example `{{ entreprise.raison_sociale }}` or `{{ facture.total }}`; the available list is shown on the editing screen.
 8. Use the preview before saving. Each save creates a **version**; the versions tab lets you go back.
+9. **Delete** (bin icon in the list, or button of the editing screen) removes the template and its history for good. A template documents were made from is kept: deactivate it instead. When Folio uses the template (sending, mission document, reminder), the confirmation says so: create it again with **Generate from my activities** before using that feature.
 
 **Pitfalls**
 

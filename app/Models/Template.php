@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\MissionSheetKind;
 use App\Enums\TemplateType;
 use App\Exceptions\TemplateRenderException;
 use App\Models\Concerns\LogsModelActivity;
+use App\Settings\DunningSettings;
 use App\Support\Locales;
 use App\Templates\TemplateRenderer;
 use App\Templates\TemplateSource;
@@ -38,6 +40,15 @@ class Template extends Model
 {
     /** @use HasFactory<TemplateFactory> */
     use HasFactory, LogsModelActivity;
+
+    /**
+     * Keys of the shipped templates that Folio reads by itself (sending, documents, reminders).
+     * Reminder steps chosen in the settings are added to them.
+     */
+    private const USED_KEYS = [
+        'envoi-devis', 'cgp', 'proposition-envoi', 'rdv-compte-rendu', 'avancement-hebdo',
+        'pv-reception', 'rapport-intervention',
+    ];
 
     /** @var list<string> */
     protected array $sensitiveAttributes = [];
@@ -106,6 +117,19 @@ class Template extends Model
     public function renderSubject(array $context): string
     {
         return app(TemplateRenderer::class)->render(TemplateSource::normalize($this->subject ?? ''), $context, html: false);
+    }
+
+    /**
+     * Whether a part of Folio looks this template up by its key: deleting it breaks that
+     * feature until the template is generated again.
+     */
+    public function isUsedByFolio(): bool
+    {
+        return in_array($this->key, [
+            ...self::USED_KEYS,
+            ...array_map(fn (MissionSheetKind $kind): string => $kind->templateKey(), MissionSheetKind::cases()),
+            ...array_column(app(DunningSettings::class)->sortedSteps(), 'template_key'),
+        ], true);
     }
 
     /**

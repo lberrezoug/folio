@@ -73,4 +73,10 @@ return [
         'no_match' => 'Aucune variable ne correspond.',
         'search_all' => 'Chercher dans toutes les variables',
     ],
+    'delete' => [
+        'warning' => 'La suppression est définitive, historique des versions compris.',
+        'warning_used' => 'Folio se sert de ce modèle (envoi, document ou relance). La suppression est définitive, historique compris : la fonction concernée ne marchera plus tant que le modèle n\'est pas recréé (« Générer depuis mes activités »).',
+        'in_use' => 'Modèle conservé : des documents en sont issus',
+        'in_use_help' => 'Désactivez-le pour ne plus le proposer.',
+    ],
 ];
