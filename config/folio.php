@@ -16,4 +16,16 @@ return [
         'name' => 'Mohamed Lotfi Berrezoug',
         'website' => 'https://berrezoug-itconsulting.dz/',
     ],
+
+    /*
+    | Read-only API (/api/v1), turned on in the settings. The seal file lists the tokens that may
+    | still be used. It is outside the database and outside the backed up folders, so that no
+    | restore can bring a revoked token back.
+    */
+    'api' => [
+        'seal_path' => storage_path('app/api/token-seals.json'),
+        'rate_per_minute' => 60,
+        'failures_per_minute' => 10,
+    ],
+
 ];

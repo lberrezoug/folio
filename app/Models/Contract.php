@@ -7,7 +7,9 @@ use App\Enums\ContractStatus;
 use App\Enums\ContractType;
 use App\Exceptions\LockedDocumentException;
 use App\Models\Concerns\HasDocumentLocale;
+use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
+use App\Models\Concerns\MarksCompanyAsClient;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Database\Factories\ContractFactory;
@@ -48,6 +50,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Contact|null $contact
  * @property-read SalesDocument|null $quote
  * @property-read Collection<int, Contract> $addenda
+ * @property string $public_id
  */
 #[Fillable([
     'type', 'parent_id', 'company_id', 'contact_id', 'sales_document_id',
@@ -56,7 +59,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Contract extends Model
 {
     /** @use HasFactory<ContractFactory> */
-    use HasDocumentLocale, HasFactory, LogsModelActivity;
+    use HasDocumentLocale, HasFactory, HasPublicId, LogsModelActivity, MarksCompanyAsClient;
 
     /**
      * Only attributes that still change after issuing.
@@ -161,6 +164,12 @@ class Contract extends Model
     public function quote(): BelongsTo
     {
         return $this->belongsTo(SalesDocument::class, 'sales_document_id');
+    }
+
+    public function makesClient(): bool
+    {
+        // A non-disclosure agreement is signed before there is any business.
+        return $this->status === ContractStatus::Signed && $this->type !== ContractType::Nda;
     }
 
     /**

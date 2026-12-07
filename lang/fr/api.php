@@ -1,0 +1,82 @@
+<?php
+
+return [
+    'navigation' => 'API',
+    'title' => 'API en lecture seule',
+    'intro' => 'Permet à un autre logiciel de lire vos clients, contacts, contrats et missions. Il ne peut rien modifier. Les montants, identifiants fiscaux, notes, factures et fichiers ne sont jamais envoyés.',
+    'address' => 'Adresse de l’API :',
+    'privacy' => 'Données personnelles (loi 18-07) : le logiciel qui les lit devient un destinataire. Mettez à jour votre registre des traitements (destinataires, finalité, durée), et vérifiez les règles de transfert s’il est hébergé hors d’Algérie.',
+    'state' => [
+        'on' => 'L’API est activée.',
+        'off' => 'L’API est désactivée : elle répond comme si elle n’existait pas.',
+    ],
+    'enable' => [
+        'action' => 'Activer l’API',
+        'modal_description' => 'Les logiciels munis d’un jeton valide pourront lire les sociétés partagées.',
+        'done' => 'API activée.',
+    ],
+    'disable' => [
+        'action' => 'Désactiver l’API',
+        'modal_description' => 'Plus aucun logiciel ne peut lire quoi que ce soit tant que vous ne la réactivez pas. Les jetons sont conservés.',
+        'done' => 'API désactivée.',
+    ],
+    'create' => [
+        'action' => 'Nouveau jeton',
+        'submit' => 'Créer le jeton',
+        'name' => 'Nom',
+        'name_help' => 'Le logiciel qui l’utilisera. N’y écrivez pas de donnée personnelle : le nom apparaît dans le journal d’activité.',
+        'abilities' => 'Permissions',
+        'expiry' => 'Expire après',
+        'days' => ':count jours',
+        'ips' => 'Adresses IP autorisées (facultatif)',
+        'ips_help' => 'Une adresse ou une plage par ligne, par exemple 203.0.113.7 ou 203.0.113.0/24. Vide : toute adresse.',
+        'invalid_ip' => 'Saisissez des adresses IP ou des plages valides.',
+    ],
+    'abilities' => [
+        'companies' => 'Sociétés',
+        'contacts' => 'Contacts (nom, fonction, e-mail)',
+        'engagements' => 'Contrats et missions (sans montant)',
+    ],
+    'new' => [
+        'heading' => 'Votre nouveau jeton',
+        'once' => 'Copiez-le maintenant : il n’est affiché que cette fois et ne peut pas être retrouvé.',
+        'hide' => 'Je l’ai copié',
+    ],
+    'tokens' => 'Jetons',
+    'empty' => 'Aucun jeton pour le moment.',
+    'columns' => [
+        'name' => 'Nom',
+        'abilities' => 'Permissions',
+        'ips' => 'Adresses',
+        'author' => 'Créé par',
+        'expires' => 'Expire le',
+        'last_used' => 'Dernière utilisation',
+        'status' => 'État',
+    ],
+    'any_address' => 'Toutes',
+    'never_used' => 'Jamais',
+    'status' => [
+        'active' => 'Actif',
+        'expired' => 'Expiré',
+        'revoked' => 'Révoqué',
+        'unusable' => 'Inutilisable',
+    ],
+    'revoke' => [
+        'action' => 'Révoquer',
+        'modal_description' => 'Le logiciel qui utilise ce jeton perd l’accès aussitôt. C’est définitif.',
+        'done' => 'Jeton révoqué.',
+    ],
+    'sharing' => [
+        'field' => 'Partage avec l’API',
+        'help' => 'Automatique : partagée dès que la société est cliente (facture émise, devis accepté, contrat signé ou mission).',
+        'auto' => 'Automatique',
+        'always' => 'Toujours',
+        'never' => 'Jamais',
+    ],
+    'alert' => [
+        'subject' => 'Folio : un nouveau jeton d’API a été créé',
+        'created' => ':author a créé le jeton d’API « :name ».',
+        'expires' => 'Il expire le :date.',
+        'check' => 'Si ce n’était pas prévu, révoquez-le dans Paramètres > API.',
+    ],
+];

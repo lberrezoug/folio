@@ -3,6 +3,7 @@
 namespace App\Support\Backup;
 
 use App\Exceptions\RestoreFailed;
+use App\Support\Api\ApiAccess;
 use App\Support\Data\ResetState;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -42,6 +43,7 @@ class Restorer
         private RestoreState $state,
         private PortableDump $dumper,
         private Rekeyer $rekeyer,
+        private ApiAccess $apiAccess,
     ) {}
 
     public static function markerPath(): string
@@ -200,6 +202,7 @@ class Restorer
 
             $commit = function () use ($name, $requestedBy, $files, $staging, $previous, &$swapped): void {
                 $this->forgetSessionsAndJobs();
+                $this->apiAccess->reset();
 
                 activity('compliance')
                     ->event('restored')

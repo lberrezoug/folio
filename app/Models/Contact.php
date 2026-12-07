@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
+use App\Models\Concerns\ReportsApiRemoval;
 use App\Support\Crm\EmailIndex;
 use Carbon\CarbonImmutable;
 use Database\Factories\ContactFactory;
@@ -32,12 +34,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonImmutable|null $retention_flagged_at
  * @property-read string $full_name
  * @property-read Company $company
+ * @property string $public_id
  */
 #[Fillable(['company_id', 'first_name', 'last_name', 'job_title', 'email', 'phone', 'is_signatory', 'is_billing_contact', 'locale'])]
 class Contact extends Model
 {
     /** @use HasFactory<ContactFactory> */
-    use HasFactory, LogsModelActivity, SoftDeletes;
+    use HasFactory, HasPublicId, LogsModelActivity, ReportsApiRemoval, SoftDeletes;
 
     /** @var list<string> */
     protected array $sensitiveAttributes = ['email', 'phone'];

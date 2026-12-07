@@ -4,6 +4,8 @@ namespace App\Support\Compliance;
 
 use App\Models\AcceptanceReport;
 use App\Models\ActiveSession;
+use App\Models\ApiRemoval;
+use App\Models\ApiToken;
 use App\Models\Company;
 use App\Models\Contact;
 use App\Models\ContactEmail;
@@ -118,6 +120,9 @@ final class FullDataExport
     /** Technical security data (sessions, recognized devices): excluded from the export. */
     public const EXCLUDED_MODELS = [
         ActiveSession::class,
+        // Access tokens and their bookkeeping: no use outside this installation.
+        ApiRemoval::class,
+        ApiToken::class,
         UserDevice::class,
     ];
 

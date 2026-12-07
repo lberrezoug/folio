@@ -34,6 +34,8 @@ final class PortableDump
     public const EXCLUDED_TABLES = [
         'cache', 'cache_locks', 'failed_jobs', 'job_batches', 'jobs',
         'migrations', 'password_reset_tokens', 'sessions',
+        // API access tokens: a restore must never bring a revoked one back.
+        'api_tokens',
     ];
 
     /** Amount columns (decimal 14,2) whose sum is checked on restore. */

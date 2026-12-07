@@ -10,6 +10,7 @@ use App\Exceptions\LockedDocumentException;
 use App\Models\Concerns\HasDocumentLayout;
 use App\Models\Concerns\HasDocumentLocale;
 use App\Models\Concerns\LogsModelActivity;
+use App\Models\Concerns\MarksCompanyAsClient;
 use App\Settings\DocumentSettings;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -62,7 +63,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class SalesDocument extends Model
 {
     /** @use HasFactory<SalesDocumentFactory> */
-    use HasDocumentLayout, HasDocumentLocale, HasFactory, LogsModelActivity;
+    use HasDocumentLayout, HasDocumentLocale, HasFactory, LogsModelActivity, MarksCompanyAsClient;
 
     /** @var list<string> */
     protected array $sensitiveAttributes = [];
@@ -255,6 +256,11 @@ class SalesDocument extends Model
     public function lines(): HasMany
     {
         return $this->hasMany(SalesDocumentLine::class)->orderBy('position')->orderBy('id');
+    }
+
+    public function makesClient(): bool
+    {
+        return $this->status === SalesDocumentStatus::Accepted;
     }
 
     /**

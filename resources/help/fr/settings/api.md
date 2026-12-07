@@ -1,0 +1,67 @@
+**À quoi ça sert**
+
+L'API permet à un autre logiciel de lire vos clients, pour ne pas les ressaisir. Folio reste la
+référence : l'autre logiciel lit, il ne modifie jamais rien.
+
+**Étapes**
+
+*L'activer et créer un jeton*
+
+Ouvrez **Paramètres -> API** (propriétaire seul).
+
+1. **Activer l'API** (votre mot de passe est demandé). Elle est désactivée tant que vous ne le
+   faites pas.
+2. **Nouveau jeton** : un nom, les permissions dont le logiciel a vraiment besoin, une expiration
+   (90 jours sauf autre choix, un an au plus) et, si vous les connaissez, les adresses IP depuis
+   lesquelles il appelle.
+3. Copiez le jeton et collez-le dans l'autre logiciel. Il n'est affiché qu'**une fois**. S'il est
+   perdu, révoquez-le et créez-en un autre.
+
+La liste montre la dernière utilisation de chaque jeton. **Révoquer** l'arrête aussitôt. Un jeton
+est aussi révoqué définitivement si le compte qui l'a créé est désactivé ou n'est plus propriétaire.
+
+*Ce qui est envoyé*
+
+| Permission | Envoyé |
+| --- | --- |
+| Sociétés | raison sociale, langue, dates de création et de modification |
+| Contacts | prénom et nom, fonction, e-mail principal |
+| Contrats et missions | référence (contrats), titre, statut, dates, société ; les contrats en brouillon ne sont pas envoyés |
+
+Jamais envoyés : identifiants fiscaux (NIF, RC, NIS), adresses, téléphones, notes, montants, devis,
+factures, paiements, fichiers, comptes utilisateurs, demandes entrantes. Attention aux titres : un
+montant saisi dans le titre d'un contrat ou d'une mission part avec lui.
+
+*Quelles sociétés*
+
+Les clients seulement : une société est partagée dès sa première facture émise, son premier devis
+accepté, contrat signé (un accord de confidentialité ne compte pas) ou sa première mission. Chaque
+fiche société a un champ **Partage avec l'API** : Automatique, Toujours ou Jamais. Les
+suppressions, les retraits et les anonymisations sont signalés au logiciel pour qu'il mette sa
+copie à jour.
+
+*Après une restauration ou une remise à zéro*
+
+Les jetons sont détruits et l'API désactivée. Vérifiez vos données (une restauration ramène les
+contacts anonymisés après la sauvegarde), réactivez l'API et créez de nouveaux jetons. Le logiciel
+doit alors tout relire. Un déménagement de Folio sur un autre serveur demande aussi de nouveaux
+jetons.
+
+*Données personnelles (loi 18-07)*
+
+Celui qui lit vos contacts par l'API est un destinataire de données personnelles. Mettez à jour le
+registre des traitements (**Paramètres -> Registre des traitements**) : destinataires, finalité,
+durée. Si le logiciel ou son hébergeur est hors d'Algérie, le registre ne doit plus indiquer qu'il
+n'y a aucun transfert ; vérifiez quelle autorisation est requise avant d'activer l'API.
+
+**Pièges**
+
+| Réponse | Signification |
+| --- | --- |
+| 404 partout | L'API est désactivée |
+| 401 | Jeton absent, faux, expiré ou révoqué |
+| 403 | Adresse non autorisée, ou permission manquante |
+| 429 | Trop de requêtes : attendez le nombre de secondes indiqué |
+
+`/api/v1/status` affiche l'adresse que Folio voit pour l'appelant : utile quand une restriction
+par IP refuse un appel derrière un reverse proxy.

@@ -10,6 +10,7 @@ use App\Exceptions\LockedDocumentException;
 use App\Models\Concerns\HasDocumentLayout;
 use App\Models\Concerns\HasDocumentLocale;
 use App\Models\Concerns\LogsModelActivity;
+use App\Models\Concerns\MarksCompanyAsClient;
 use App\Support\InvoiceStatusResolver;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -62,7 +63,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Invoice extends Model
 {
     /** @use HasFactory<InvoiceFactory> */
-    use HasDocumentLayout, HasDocumentLocale, HasFactory, LogsModelActivity;
+    use HasDocumentLayout, HasDocumentLocale, HasFactory, LogsModelActivity, MarksCompanyAsClient;
 
     /**
      * Only attributes that still change after issuing.
@@ -275,6 +276,11 @@ class Invoice extends Model
     public function creditNotes(): HasMany
     {
         return $this->hasMany(CreditNote::class)->orderBy('id');
+    }
+
+    public function makesClient(): bool
+    {
+        return $this->number !== null;
     }
 
     /**
