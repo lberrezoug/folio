@@ -222,7 +222,7 @@ report anything that falls short.
 
 ## Contributing
 
-Issues and pull requests are welcome; please read [`CONTRIBUTING.md`](CONTRIBUTING.md) first. Everything that
+Issues are welcome (pull requests are reserved for invited collaborators); please read [`CONTRIBUTING.md`](CONTRIBUTING.md) first. Everything that
 goes to GitHub (code, comments, documentation, commit messages) is in English; the interface and the built-in
 guide are in French and English.
 
