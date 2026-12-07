@@ -1,0 +1,16 @@
+<h2>KICK-OFF SHEET</h2>
+<table>
+<thead>
+<tr><th>Item</th><th>Information</th></tr>
+</thead>
+<tbody>
+<tr><td>Client / quote ref.</td><td>{{ entreprise.raison_sociale }} / {{ devis.numero }}</td></tr>
+<tr><td>Main contact</td><td>{{ fiche.contact_principal }}</td></tr>
+<tr><td>Decision-maker / approver</td><td>{{ fiche.decideur }}</td></tr>
+<tr><td>Operational contact</td><td>{{ fiche.contact_operationnel }}</td></tr>
+<tr><td>Access provided</td><td>{{ fiche.acces|nl2br }}</td></tr>
+<tr><td>Start date</td><td>{{ fiche.date_demarrage }}</td></tr>
+<tr><td>Planned delivery date</td><td>{{ fiche.date_livraison_prevue }}</td></tr>
+<tr><td>Day and time of the weekly update</td><td>{{ fiche.point_hebdo }}</td></tr>
+</tbody>
+</table>

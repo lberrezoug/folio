@@ -1,0 +1,13 @@
+<h2>INTERVENTION REPORT</h2>
+<p>Client: {{ entreprise.raison_sociale }} — Site: {{ rapport.site }}<br>Date: {{ rapport.date }} — Arrival time: {{ rapport.heure_arrivee }} — Departure time: {{ rapport.heure_depart }}<br>Performed by: {{ parametres.prenom }} {{ parametres.nom }}</p>
+<p><strong>Request / reason:</strong> {{ rapport.demande|nl2br }}</p>
+<p><strong>Work carried out:</strong> {{ rapport.travaux|nl2br }}</p>
+{% if rapport.materiel %}<p><strong>Materials used:</strong> {{ rapport.materiel|nl2br }}</p>{% endif %}
+<p><strong>Result:</strong> {{ rapport.resultat }}</p>
+<p><strong>Recommendations:</strong> {{ rapport.recommandations|nl2br }}</p>
+<p><strong>Time invoiced:</strong> {{ rapport.duree_facturee }}</p>
+<table>
+<tbody>
+<tr><td>Client's signature:</td><td>Signature of the person who performed the work:</td></tr>
+</tbody>
+</table>

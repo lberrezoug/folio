@@ -1,0 +1,11 @@
+<h2>CLÔTURE DE MISSION</h2>
+<p>{{ entreprise.raison_sociale }} / {{ devis.numero }}{% if cloture.date %} — clôture le {{ cloture.date }}{% endif %}</p>
+<ul>
+<li>{{ cloture.acces }} Accès, comptes, clés et badges fournis par le client désactivés ou rendus, par écrit</li>
+<li>{{ cloture.donnees }} Copies de documents et de données du client supprimées et suppression confirmée au client</li>
+<li>{{ cloture.documents }} Documents de fin de prestation remis</li>
+<li>{{ cloture.bilan }} Bilan de 30 min : ce qui a fonctionné, ce qui reste à faire, suite possible</li>
+<li>{{ cloture.suite_envoyee }} Proposition de suite envoyée (accompagnement mensuel, phase suivante)</li>
+</ul>
+{% if cloture.suite %}<p><strong>Suite proposée :</strong> {{ cloture.suite|nl2br }}</p>{% endif %}
+{% if cloture.remarques %}<p><strong>Remarques :</strong> {{ cloture.remarques|nl2br }}</p>{% endif %}

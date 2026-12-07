@@ -1,0 +1,13 @@
+- **Acompte** : part du prix payée avant ou au début de la mission.
+- **Avoir** : document qui corrige ou annule en tout ou partie une facture émise.
+- **Brouillon** : document en cours de rédaction, sans numéro, que vous pouvez encore modifier ou supprimer.
+- **CA encaissé** : somme des paiements réellement reçus.
+- **CGP** : conditions générales de prestation, jointes à vos devis.
+- **IFU** : impôt forfaitaire unique, calculé sur vos encaissements.
+- **Pièce comptable** : facture, avoir ou paiement, conservé 10 ans.
+- **Fiche de mission** : fiche de lancement, note de livraison ou clôture d'une mission ; un formulaire avec son PDF, figé une fois émis.
+- **Compte rendu** : les notes structurées d'un rendez-vous ou d'une visite (besoins, décisions, actions), avec un PDF et un brouillon d'e-mail au contact.
+- **PV de réception** : procès-verbal signé par le client à la livraison.
+- **Rôle** : ce qu'un compte peut voir et faire : propriétaire, comptable, administrateur en lecture seule ou commercial.
+- **Droit de facturation** : case « Peut gérer les factures », cochée par le propriétaire pour un comptable ou un commercial.
+- **Solde** : reste à payer une fois les acomptes déduits.

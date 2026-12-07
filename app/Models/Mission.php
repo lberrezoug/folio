@@ -1,0 +1,190 @@
+<?php
+
+namespace App\Models;
+
+use App\Casts\AsBigDecimal;
+use App\Enums\MissionStatus;
+use App\Models\Concerns\LogsModelActivity;
+use App\Support\Locales;
+use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
+use Database\Factories\MissionFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Mission carried out for a customer, from a quote and/or a contract. Everything
+ * in it stays editable; what comes out of it (invoices, signed acceptance reports, validated time sheets)
+ * is frozen by its own rules.
+ *
+ * @property int $id
+ * @property int $company_id
+ * @property int|null $contact_id
+ * @property int|null $sales_document_id
+ * @property int|null $contract_id
+ * @property string $title
+ * @property MissionStatus $status
+ * @property CarbonImmutable|null $starts_on
+ * @property CarbonImmutable|null $planned_end_on
+ * @property CarbonImmutable|null $ended_on
+ * @property BigDecimal|null $daily_rate
+ * @property-read Company $company
+ * @property-read Contact|null $contact
+ * @property-read SalesDocument|null $quote
+ * @property-read Contract|null $contract
+ * @property-read Collection<int, MissionChecklistItem> $checklistItems
+ * @property-read Collection<int, MissionTask> $tasks
+ * @property-read Collection<int, TimeEntry> $timeEntries
+ * @property-read Collection<int, TimeSheet> $timeSheets
+ * @property-read Collection<int, Invoice> $invoices
+ * @property-read Collection<int, AcceptanceReport> $acceptanceReports
+ * @property-read Collection<int, InterventionReport> $interventionReports
+ */
+#[Fillable([
+    'company_id', 'contact_id', 'sales_document_id', 'contract_id', 'title', 'status',
+    'starts_on', 'planned_end_on', 'ended_on', 'daily_rate',
+])]
+class Mission extends Model
+{
+    /** @use HasFactory<MissionFactory> */
+    use HasFactory, LogsModelActivity;
+
+    /** @var list<string> */
+    protected array $sensitiveAttributes = [];
+
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'status' => 'planned',
+    ];
+
+    /**
+     * "La mission 'Audit reseau'", for messages.
+     */
+    public function label(): string
+    {
+        return "La mission « {$this->title} »";
+    }
+
+    /**
+     * @return BelongsTo<Company, $this>
+     */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class)->withTrashed();
+    }
+
+    /**
+     * Mission documents (acceptance report, intervention report, time sheet, updates)
+     * follow the language of the client.
+     */
+    public function documentLocale(): string
+    {
+        return Locales::forClient($this->contact?->locale, $this->company->locale);
+    }
+
+    /**
+     * @return BelongsTo<Contact, $this>
+     */
+    public function contact(): BelongsTo
+    {
+        return $this->belongsTo(Contact::class)->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<SalesDocument, $this>
+     */
+    public function quote(): BelongsTo
+    {
+        return $this->belongsTo(SalesDocument::class, 'sales_document_id');
+    }
+
+    /**
+     * @return BelongsTo<Contract, $this>
+     */
+    public function contract(): BelongsTo
+    {
+        return $this->belongsTo(Contract::class);
+    }
+
+    /**
+     * @return HasMany<MissionChecklistItem, $this>
+     */
+    public function checklistItems(): HasMany
+    {
+        return $this->hasMany(MissionChecklistItem::class)->orderBy('position');
+    }
+
+    /**
+     * @return HasMany<MissionTask, $this>
+     */
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(MissionTask::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<TimeEntry, $this>
+     */
+    public function timeEntries(): HasMany
+    {
+        return $this->hasMany(TimeEntry::class)->orderBy('worked_on')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<TimeSheet, $this>
+     */
+    public function timeSheets(): HasMany
+    {
+        return $this->hasMany(TimeSheet::class)->orderByDesc('year')->orderByDesc('month');
+    }
+
+    /**
+     * @return HasMany<Invoice, $this>
+     */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    /**
+     * @return HasMany<InterventionReport, $this>
+     */
+    public function interventionReports(): HasMany
+    {
+        return $this->hasMany(InterventionReport::class)->orderByDesc('intervened_on');
+    }
+
+    /**
+     * @return HasMany<AcceptanceReport, $this>
+     */
+    public function acceptanceReports(): HasMany
+    {
+        return $this->hasMany(AcceptanceReport::class)->orderByDesc('id');
+    }
+
+    /**
+     * @return HasMany<MissionSheet, $this>
+     */
+    public function sheets(): HasMany
+    {
+        return $this->hasMany(MissionSheet::class)->orderBy('id');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => MissionStatus::class,
+            'starts_on' => 'immutable_date',
+            'planned_end_on' => 'immutable_date',
+            'ended_on' => 'immutable_date',
+            'daily_rate' => AsBigDecimal::class,
+        ];
+    }
+}

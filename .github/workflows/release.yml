@@ -1,0 +1,88 @@
+# Release: push a tag vX.Y.Z on main.
+#   1. composer check on MariaDB (ci.yml)
+#   2. production image ghcr.io/<owner>/folio:X.Y.Z (+ latest)
+#   3. GitHub Release with generated notes
+#   4. only the last 3 image versions are kept
+# No third-party action: docker and gh are preinstalled on the runner.
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  main-only:
+    name: Tag on main
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tagged commit must be on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+  test:
+    needs: main-only
+    uses: ./.github/workflows/ci.yml
+
+  image:
+    name: Image and release
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build and push the image
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -f docker/prod/Dockerfile --build-arg FOLIO_VERSION="$version" \
+            -t "$image:$version" -t "$image:latest" .
+          docker push "$image:$version"
+          docker push "$image:latest"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+
+      - name: GitHub release
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          cat > notes.md <<NOTES
+          Image: \`${IMAGE}:${version}\`
+
+          Install or update on the server (run as the user that owns the installation, not root):
+
+          \`\`\`bash
+          docker run --rm --entrypoint cat ${IMAGE}:${version} /opt/folio/install.sh > install.sh
+          bash install.sh
+          \`\`\`
+          NOTES
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Folio $version" \
+            --notes-file notes.md --generate-notes
+
+      - name: Keep the last 3 image versions
+        # Needs the package to be linked to this repository (image label
+        # org.opencontainers.image.source); a failure here does not undo the release.
+        continue-on-error: true
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER}"
+          gh api --paginate "/users/${owner}/packages/container/folio/versions" \
+            --jq '.[] | [.created_at, .id] | @tsv' | sort -r | tail -n +4 | cut -f2 |
+          while read -r id; do
+            gh api --method DELETE "/users/${owner}/packages/container/folio/versions/${id}"
+          done

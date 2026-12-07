@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Filament\Resources\Missions\Schemas;
+
+use App\Models\Mission;
+use App\Support\Duration;
+use App\Support\Money;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+
+class MissionInfolist
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->columns(1)
+            ->components([
+                Section::make(__('missions.sections.mission'))
+                    ->columns(3)
+                    ->schema([
+                        TextEntry::make('title')->label(__('missions.fields.title'))->columnSpanFull(),
+                        TextEntry::make('status')->label(__('missions.fields.status'))->badge(),
+                        TextEntry::make('company.legal_name')->label(__('missions.fields.company')),
+                        TextEntry::make('contact.full_name')->label(__('missions.fields.contact'))->placeholder('—'),
+                        TextEntry::make('quote.number')->label(__('missions.fields.quote'))->placeholder('—'),
+                        TextEntry::make('contract.number')->label(__('missions.fields.contract'))->placeholder('—'),
+                        TextEntry::make('daily_rate')->label(__('missions.fields.daily_rate'))
+                            ->formatStateUsing(fn (Mission $record): string => $record->daily_rate !== null ? Money::format($record->daily_rate) : '—'),
+                        TextEntry::make('starts_on')->label(__('missions.fields.starts_on'))->date('d/m/Y')->placeholder('—'),
+                        TextEntry::make('planned_end_on')->label(__('missions.fields.planned_end_on'))->date('d/m/Y')->placeholder('—'),
+                        TextEntry::make('ended_on')->label(__('missions.fields.ended_on'))->date('d/m/Y')->placeholder('—'),
+                        TextEntry::make('time_total')->label(__('missions.fields.time_total'))
+                            ->state(fn (Mission $record): string => Duration::hours((int) $record->timeEntries()->sum('minutes'))),
+                    ]),
+            ]);
+    }
+}

@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Filament\Resources\SalesDocuments\Schemas;
+
+use App\Models\SalesDocument;
+use App\Models\SalesDocumentLine;
+use App\Support\AmountInWords;
+use App\Support\Money;
+use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\RepeatableEntry\TableColumn;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+
+class SalesDocumentInfolist
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->columns(1)
+            ->components([
+                Section::make(__('sales.infolist.document'))
+                    ->columns(3)
+                    ->schema([
+                        TextEntry::make('number')->label(__('sales.fields.number'))->placeholder(__('sales.infolist.draft_number')),
+                        TextEntry::make('status')->label(__('sales.fields.status'))->badge(),
+                        TextEntry::make('sourceQuote.number')->label(__('sales.fields.source_quote'))->placeholder('—')
+                            ->visible(fn (SalesDocument $record): bool => $record->source_quote_id !== null),
+                        TextEntry::make('company.legal_name')->label(__('sales.fields.company')),
+                        TextEntry::make('contact.full_name')->label(__('sales.fields.contact'))->placeholder('—'),
+                        TextEntry::make('opportunity.title')->label(__('sales.fields.opportunity'))->placeholder('—'),
+                        TextEntry::make('subject')->label(__('sales.fields.subject'))->columnSpanFull(),
+                        TextEntry::make('issued_on')->label(__('sales.fields.date'))->date()->placeholder('—'),
+                        TextEntry::make('valid_until')->label(__('sales.fields.valid_until'))->date()->placeholder('—'),
+                        TextEntry::make('accepted_at')->label(__('sales.fields.accepted_at'))->date()->placeholder('—'),
+                        TextEntry::make('sent_at')->label(__('sales.fields.sent_at'))->dateTime()->placeholder('—'),
+                        TextEntry::make('termsVersion.version')->label(__('sales.fields.terms_version'))
+                            ->formatStateUsing(fn (int|string $state): string => __('sales.infolist.terms_version_value', ['version' => $state]))
+                            ->placeholder('—'),
+                    ]),
+                Section::make(__('sales.fields.lines'))
+                    ->schema([
+                        RepeatableEntry::make('lines')->label(__('sales.fields.lines'))->hiddenLabel()
+                            ->table([
+                                TableColumn::make(__('sales.fields.description')),
+                                TableColumn::make(__('sales.fields.quantity_short')),
+                                TableColumn::make(__('sales.fields.unit')),
+                                TableColumn::make(__('sales.fields.unit_price')),
+                                TableColumn::make(__('sales.fields.total')),
+                            ])
+                            ->schema([
+                                TextEntry::make('description'),
+                                TextEntry::make('quantity')
+                                    ->formatStateUsing(fn (SalesDocumentLine $record): string => $record->displayQuantity()),
+                                TextEntry::make('unit'),
+                                TextEntry::make('unit_price')
+                                    ->formatStateUsing(fn (SalesDocumentLine $record): string => Money::format($record->unit_price)),
+                                TextEntry::make('total')
+                                    ->formatStateUsing(fn (SalesDocumentLine $record): string => Money::format($record->total)),
+                            ]),
+                        TextEntry::make('total')->label(__('sales.fields.total'))
+                            ->formatStateUsing(fn (SalesDocument $record): string => Money::format($record->total))
+                            ->helperText(fn (SalesDocument $record): string => ucfirst(AmountInWords::dinars($record->total)).'.'),
+                    ]),
+                Section::make(__('sales.infolist.payment_terms_section'))
+                    ->collapsible()
+                    ->schema([
+                        TextEntry::make('payment_terms')->label(__('sales.fields.payment_terms'))->hiddenLabel()->placeholder('—')
+                            ->state(fn (SalesDocument $record): array => array_values(array_filter(
+                                preg_split('/\R/', $record->payment_terms ?? '') ?: [],
+                                fn (string $line): bool => trim($line) !== '',
+                            )))
+                            ->listWithLineBreaks()
+                            ->bulleted(),
+                        TextEntry::make('validity_days')->label(__('sales.fields.validity'))->suffix(' '.__('sales.form.days')),
+                    ]),
+            ]);
+    }
+}

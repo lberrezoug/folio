@@ -1,0 +1,18 @@
+- **Auto-entrepreneur**: the Algerian status for a self-employed person under a simplified flat-rate tax regime, with an annual revenue ceiling.
+- **CASNOS**: the social security fund for self-employed workers; its contributions are among the deadlines you track.
+- **Credit note** ("Avoir"): a document that corrects or cancels all or part of an issued invoice.
+- **CGP**: general terms of service, attached to your quotes.
+- **DA**: Algerian dinar, the currency used for all amounts in Folio.
+- **Deposit** ("Acompte"): part of the price paid before or at the start of the mission.
+- **Accounting record** ("Pièce comptable"): invoice, credit note or payment, kept for 10 years.
+- **Draft** ("Brouillon"): a document being written, without a number, that you can still edit or delete.
+- **IFU** (impôt forfaitaire unique): the single flat-rate tax, computed on your collections.
+- **Mission sheet** ("Fiche de mission"): kick-off sheet, delivery note or closing sheet of a mission; a form with its own PDF, frozen once issued.
+- **Minutes** ("Compte rendu"): the structured notes of a meeting or visit (needs, decisions, actions), with a PDF and an e-mail draft for the contact.
+- **NIF** (numéro d'identification fiscale): your tax identification number.
+- **PV** (procès-verbal) **de réception**: acceptance report signed by the client at delivery.
+- **Revenue collected** ("CA encaissé"): the sum of payments actually received.
+- **RIB** (relevé d'identité bancaire): the identifier of your bank account, shown on invoices for transfers.
+- **Role**: what an account can see and do: owner, accountant, read-only administrator or sales.
+- **Invoicing right**: the "May handle invoices" box, ticked by the owner for an accountant or a sales user.
+- **Balance** ("Solde"): what remains to be paid once deposits are deducted.

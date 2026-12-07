@@ -1,0 +1,68 @@
+<?php
+
+return [
+    'navigation' => 'Backups',
+    'title' => 'Backups',
+    'empty' => 'No backup yet.',
+    'unreachable' => 'Unreachable backup disk: :disks. Its archives are not listed.',
+    'about' => 'A backup runs every night. Archives are encrypted: opening one requires the backup password set on the server (BACKUP_ARCHIVE_PASSWORD), and restoring it requires the application key. Keep both offline. Old archives are removed according to the retention rules, manual ones included.',
+    'columns' => [
+        'date' => 'Date',
+        'name' => 'File',
+        'type' => 'Type',
+        'location' => 'Location',
+        'size' => 'Size',
+    ],
+    'types' => [
+        'automatic' => 'Automatic',
+        'manual' => 'Manual',
+        'uploaded' => 'Sent',
+    ],
+    'run' => [
+        'action' => 'Back up now',
+        'modal_description' => 'The database and the files are backed up in the background. It starts within a minute.',
+        'queued' => 'Backup requested',
+    ],
+    'state' => [
+        'pending' => 'A manual backup is queued or running. This page refreshes on its own.',
+        'failed' => 'The last manual backup failed. Check the server logs, then try again.',
+    ],
+    'restore' => [
+        'action' => 'Restore',
+        'modal_description' => 'Folio returns to the state of this backup: data, files, users, passwords, two-factor authentication and settings. A backup of the current state is taken first. Folio is unavailable during the operation and everyone signs in again.',
+        'source' => 'Archive :name of :date.',
+        'no_loss' => 'No numbered document and no payment was added since this backup. Other changes made since then are lost.',
+        'losses' => 'Lost by this restore: :documents numbered document(s) and :payments payment(s) added since this backup, along with every other change.',
+        'reenter' => 'Numbering returns to the state of the backup. Note these numbers and enter the documents again, in this order, before issuing any new one.',
+        'accept_losses' => 'I understand that everything entered after this backup is lost',
+        'type_word' => 'Type :word to confirm',
+        'word' => 'RESTORE',
+        'wrong_word' => 'The confirmation word does not match.',
+        'queued' => 'Restore requested',
+        'bad_key' => 'The application key is not valid. Copy the whole APP_KEY line value, including base64:.',
+        'elsewhere' => 'Backup from another installation',
+        'elsewhere_help' => 'Only if the archive was made with another backup password or another application key. They are used for this restore and not kept.',
+        'archive_password' => 'Backup password of that installation',
+        'old_app_key' => 'Application key (APP_KEY) of that installation',
+        'busy' => 'A backup or a restore is already in progress.',
+        'safety_failed' => 'The backup of the current state failed: nothing was restored.',
+        'files_failed' => 'The files could not be replaced: nothing was restored.',
+        'interrupted' => 'The restore was interrupted. Check the data, then try again.',
+        'state' => [
+            'pending' => 'A restore is queued or running. It starts within a minute.',
+            'done' => 'The restore succeeded.',
+            'failed' => 'The restore failed.',
+        ],
+    ],
+    'upload' => [
+        'heading' => 'Send a backup file',
+        'help' => 'A zip backup kept on your computer joins the list, where it can be restored.',
+        'invalid' => 'This file is not a Folio backup.',
+        'failed' => 'The file could not be sent. Check that it is a Folio backup, then try again.',
+    ],
+    'download' => [
+        'action' => 'Download',
+        'modal_description' => 'The archive holds all your data. It stays encrypted: keep it in a safe place.',
+        'gone' => 'This archive no longer exists.',
+    ],
+];

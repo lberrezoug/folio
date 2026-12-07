@@ -1,0 +1,10 @@
+<p>{{ parametres.prenom }} {{ parametres.nom|upper }} — Auto-entrepreneur — NIF {{ parametres.nif }}<br>{{ parametres.adresse }}</p>
+<p>{{ entreprise.raison_sociale }}<br>For the attention of [Name, position]<br>{{ entreprise.adresse }}</p>
+<p>[City], [date]</p>
+<p><strong>Subject: Formal notice to pay — invoice {{ facture.numero }}</strong></p>
+<p>Dear Sir or Madam,</p>
+<p>By a quote signed on [date], you entrusted me with [subject of the service]. The services were performed and accepted on [date].</p>
+<p>Invoice {{ facture.numero }} for {{ facture.restant_du }}, due on {{ facture.echeance }}, remains unpaid despite my reminders of [dates].</p>
+<p>I hereby give you formal notice to pay this sum within 8 days of receipt of this letter. Failing this, I will take, without further notice, any action needed to recover the debt, at your expense.</p>
+<p>Yours faithfully,</p>
+<p>{{ parametres.prenom }} {{ parametres.nom }}<br>Attachments: signed quote, acceptance report, invoice, reminders</p>

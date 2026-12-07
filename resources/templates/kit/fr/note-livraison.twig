@@ -1,0 +1,11 @@
+<h2>NOTE DE LIVRAISON</h2>
+<p><strong>Objet :</strong> {{ entreprise.raison_sociale }} — livraison du {{ livraison.date }}</p>
+<p><strong>Destinataire :</strong> {{ livraison.destinataire }}</p>
+<p>Livrables remis, conformément au devis {{ devis.numero }} :</p>
+<p>{{ livraison.livrables|nl2br }}</p>
+<p>Conformément à nos conditions, vous disposez de {{ livraison.delai }} jours ouvrés pour signer le procès-verbal de réception joint ou me faire part de vos réserves.</p>
+{% if livraison.reunion %}<p>Je vous propose une réunion de restitution le {{ livraison.reunion }}.</p>{% endif %}
+{% if livraison.remarques %}<p>{{ livraison.remarques|nl2br }}</p>{% endif %}
+<p>Cordialement,<br>{{ parametres.prenom }} {{ parametres.nom }}</p>
+<p><strong>Reçu par le client (nom, date et signature) :</strong></p>
+<p><br><br><br><br></p>

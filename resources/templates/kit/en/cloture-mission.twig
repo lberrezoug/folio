@@ -1,0 +1,11 @@
+<h2>CLOSING THE ASSIGNMENT</h2>
+<p>{{ entreprise.raison_sociale }} / {{ devis.numero }}{% if cloture.date %} — closed on {{ cloture.date }}{% endif %}</p>
+<ul>
+<li>{{ cloture.acces }} Access, accounts, keys and badges provided by the client disabled or returned, in writing</li>
+<li>{{ cloture.donnees }} Copies of the client's documents and data deleted, and deletion confirmed to the client</li>
+<li>{{ cloture.documents }} Final documents handed over</li>
+<li>{{ cloture.bilan }} 30-minute review: what worked, what remains to be done, possible next steps</li>
+<li>{{ cloture.suite_envoyee }} Follow-up proposal sent (monthly support, next phase)</li>
+</ul>
+{% if cloture.suite %}<p><strong>Proposed follow-up:</strong> {{ cloture.suite|nl2br }}</p>{% endif %}
+{% if cloture.remarques %}<p><strong>Notes:</strong> {{ cloture.remarques|nl2br }}</p>{% endif %}

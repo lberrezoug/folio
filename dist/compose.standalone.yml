@@ -1,0 +1,7 @@
+# Without a Docker reverse proxy: the web container publishes a port on the host,
+# on 127.0.0.1 unless FOLIO_BIND_ADDR says otherwise. HTTPS must be provided in
+# front of it (host proxy, load balancer...).
+services:
+  web:
+    ports:
+      - "${FOLIO_BIND_ADDR:-127.0.0.1}:${FOLIO_HTTP_PORT:?set FOLIO_HTTP_PORT in .env}:8080"

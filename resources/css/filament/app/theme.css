@@ -1,0 +1,1984 @@
+/*
+ * Folio panel theme (Filament 5, Tailwind 4). Direction validated on mock-ups:
+ * blue #2858B8, ink #14233A, one sans-serif family for text and headings (chosen by the
+ * owner in Settings > Appearance, Geist by default), Apple-like radii, soft layered
+ * shadows, frosted glass and restrained motion.
+ */
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+/* Fonts served by Folio itself (CSP font-src 'self'), all under the SIL Open Font License.
+   Keep in sync with App\Enums\InterfaceFont. A browser downloads only the font in use. */
+@import '@fontsource/geist-sans/400.css';
+@import '@fontsource/geist-sans/500.css';
+@import '@fontsource/geist-sans/600.css';
+@import '@fontsource/geist-sans/700.css';
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+@import '@fontsource/onest/400.css';
+@import '@fontsource/onest/500.css';
+@import '@fontsource/onest/600.css';
+@import '@fontsource/onest/700.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-sans/700.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/* ------------------------------------------------------------------------------------------
+ * Tokens. Shadows are layered (contact + ambient); Filament draws its 1px rings with
+ * box-shadow, so every surface re-composes the ring (--fo-ring) with its shadow.
+ * ---------------------------------------------------------------------------------------- */
+:root {
+    /* Glass: the prefixed backdrop-filter must come first, or the CSS minifier keeps only it. */
+    --fo-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --fo-spring: cubic-bezier(0.2, 0.9, 0.25, 1.08);
+    --fo-ring: 0 0 0 1px rgb(20 35 58 / 0.08);
+    --fo-shadow: 0 1px 2px rgb(20 35 58 / 0.05), 0 10px 30px rgb(20 35 58 / 0.07);
+    --fo-shadow-hover: 0 2px 4px rgb(20 35 58 / 0.06), 0 18px 40px rgb(20 35 58 / 0.12);
+    --fo-shadow-float: 0 4px 12px rgb(20 35 58 / 0.08), 0 30px 80px rgb(20 35 58 / 0.22);
+    --fo-glass: rgb(255 255 255 / 0.72);
+    --fo-glass-strong: rgb(255 255 255 / 0.86);
+    --fo-blur: blur(22px) saturate(180%);
+    --fo-radius-panel: 1.5rem;
+    --fo-radius-float: 1.75rem;
+    --fo-radius-control: 0.875rem;
+}
+
+.dark {
+    --fo-ring: 0 0 0 1px rgb(154 184 240 / 0.14);
+    --fo-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.35);
+    --fo-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.45), 0 20px 44px rgb(0 0 0 / 0.45);
+    --fo-shadow-float: 0 4px 12px rgb(0 0 0 / 0.5), 0 30px 80px rgb(0 0 0 / 0.6);
+    --fo-glass: rgb(17 27 45 / 0.72);
+    --fo-glass-strong: rgb(17 27 45 / 0.88);
+}
+
+/* Amounts and dates line up in tables, stats and entries. */
+.fi-ta-table,
+.fi-wi-stats-overview-stat-value,
+.fi-in-entry {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Headings: same family as the text, heavier and slightly tighter.
+ * ---------------------------------------------------------------------------------------- */
+.fi-header-heading,
+.fi-simple-header-heading {
+    font-family: var(--font-family), system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.fi-section-header-heading,
+.fi-modal-heading,
+.fi-ta-header-heading {
+    font-family: var(--font-family), system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Frosted chrome: top bar and sidebar.
+ * ---------------------------------------------------------------------------------------- */
+/* The blur sits on a layer behind the bar, not on the bar itself: an element with
+   backdrop-filter becomes the containing block of its position: fixed descendants, which
+   misplaced the user menu dropdown (opened upwards, off screen, depending on zoom). */
+.fi-topbar {
+    position: relative;
+    isolation: isolate;
+    background-color: transparent;
+    box-shadow: 0 1px 0 rgb(20 35 58 / 0.06);
+}
+
+.fi-topbar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--fo-glass);
+    -webkit-backdrop-filter: var(--fo-blur);
+    backdrop-filter: var(--fo-blur);
+    pointer-events: none;
+}
+
+.dark .fi-topbar {
+    box-shadow: 0 1px 0 rgb(154 184 240 / 0.1);
+}
+
+.fi-sidebar-item-btn {
+    border-radius: 0.75rem;
+    transition: background-color 0.2s var(--fo-ease);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: rgb(40 88 184 / 0.1);
+
+    & > .fi-sidebar-item-label {
+        font-weight: 600;
+    }
+}
+
+.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: rgb(111 155 255 / 0.16);
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Surfaces: generous radii, ring + soft shadow.
+ * ---------------------------------------------------------------------------------------- */
+.fi-section:not(.fi-section-not-contained),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-fo-repeater-item,
+.fi-in-repeatable-item {
+    border-radius: var(--fo-radius-panel);
+    box-shadow: var(--fo-ring), var(--fo-shadow);
+}
+
+.fi-section:not(.fi-section-not-contained) > .fi-section-header {
+    border-top-left-radius: var(--fo-radius-panel);
+    border-top-right-radius: var(--fo-radius-panel);
+}
+
+.fi-ta-ctn {
+    overflow: hidden;
+}
+
+/* Stats react to the pointer (they are summaries, often links). */
+.fi-wi-stats-overview-stat {
+    transition: transform 0.35s var(--fo-ease), box-shadow 0.35s var(--fo-ease);
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--fo-ring), var(--fo-shadow-hover);
+    }
+}
+
+.fi-ta-row {
+    transition: background-color 0.2s var(--fo-ease);
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Controls: rounded, pressable buttons; pill badges; soft focus halo.
+ * ---------------------------------------------------------------------------------------- */
+.fi-btn {
+    border-radius: var(--fo-radius-control);
+    transition: transform 0.18s var(--fo-ease), background-color 0.2s, box-shadow 0.2s;
+
+    &:active {
+        transform: scale(0.97);
+    }
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not(.fi-link) {
+    box-shadow: 0 6px 18px rgb(40 88 184 / 0.3);
+}
+
+.fi-icon-btn {
+    border-radius: 0.75rem;
+    transition: transform 0.18s var(--fo-ease), background-color 0.2s;
+
+    &:active {
+        transform: scale(0.94);
+    }
+}
+
+.fi-input-wrp {
+    border-radius: var(--fo-radius-control);
+    transition: box-shadow 0.2s var(--fo-ease);
+}
+
+.fi-input-wrp:focus-within {
+    box-shadow: 0 0 0 1px var(--primary-600), 0 0 0 4px rgb(40 88 184 / 0.15);
+}
+
+.fi-badge {
+    border-radius: 9999px;
+    padding-inline: 0.625rem;
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Floating layers: dropdowns, modals, slide-overs, notifications. Opening uses a light
+ * spring; Filament's own enter/leave classes keep their timing elsewhere.
+ * ---------------------------------------------------------------------------------------- */
+.fi-dropdown-panel {
+    border-radius: 1.125rem;
+    background-color: var(--fo-glass-strong);
+    -webkit-backdrop-filter: var(--fo-blur);
+    backdrop-filter: var(--fo-blur);
+    box-shadow: var(--fo-ring), var(--fo-shadow-float);
+    transition-timing-function: var(--fo-spring);
+}
+
+.fi-modal-window {
+    border-radius: var(--fo-radius-float);
+    box-shadow: var(--fo-ring), var(--fo-shadow-float);
+    transition-timing-function: var(--fo-spring);
+    transition-duration: 0.35s;
+}
+
+.fi-modal-slide-over-window {
+    background-color: var(--fo-glass-strong);
+    -webkit-backdrop-filter: var(--fo-blur);
+    backdrop-filter: var(--fo-blur);
+}
+
+.fi-modal-close-overlay {
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+
+.fi-no-notification {
+    border-radius: 1.125rem;
+    background-color: var(--fo-glass-strong);
+    -webkit-backdrop-filter: var(--fo-blur);
+    backdrop-filter: var(--fo-blur);
+    box-shadow: var(--fo-ring), var(--fo-shadow-float);
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Sign-in card.
+ * ---------------------------------------------------------------------------------------- */
+.fi-simple-main {
+    border-radius: 2rem;
+    box-shadow: var(--fo-ring), 0 1px 2px rgb(20 35 58 / 0.05), 0 24px 60px rgb(20 35 58 / 0.1);
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Dashboard (app/Filament/Widgets, resources/views/filament/widgets).
+ * Tones follow Filament colors; the gauge and bars grow once on load.
+ * ---------------------------------------------------------------------------------------- */
+.fo-num {
+    font-variant-numeric: tabular-nums;
+}
+
+.fo-muted {
+    color: var(--gray-500);
+}
+
+.fo-tone-primary { --fo-tone: var(--primary-600); }
+.fo-tone-success { --fo-tone: var(--success-700); }
+.fo-tone-warning { --fo-tone: var(--warning-700); }
+.fo-tone-danger { --fo-tone: var(--danger-700); }
+.fo-tone-gray { --fo-tone: var(--gray-600); }
+
+.dark .fo-tone-primary { --fo-tone: var(--primary-400); }
+.dark .fo-tone-success { --fo-tone: var(--success-400); }
+.dark .fo-tone-warning { --fo-tone: var(--warning-400); }
+.dark .fo-tone-danger { --fo-tone: var(--danger-400); }
+.dark .fo-tone-gray { --fo-tone: var(--gray-400); }
+
+/* Doubled class: wins over the muted color of notes and scale labels. */
+.fo-tone-text-success.fo-tone-text-success { color: var(--success-700); }
+.fo-tone-text-warning.fo-tone-text-warning { color: var(--warning-700); }
+.fo-tone-text-danger.fo-tone-text-danger { color: var(--danger-700); }
+.dark .fo-tone-text-success.fo-tone-text-success { color: var(--success-400); }
+.dark .fo-tone-text-warning.fo-tone-text-warning { color: var(--warning-400); }
+.dark .fo-tone-text-danger.fo-tone-text-danger { color: var(--danger-400); }
+
+.fo-dash-header {
+    margin-block: 0.25rem 0.5rem;
+}
+
+.fo-dash-date {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--gray-500);
+}
+
+.fo-dash-greeting {
+    margin-top: 0.125rem;
+    font-size: 2.25rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+}
+
+.fo-card {
+    height: 100%;
+    box-sizing: border-box;
+    padding: 1.375rem 1.625rem;
+    border-radius: 1.75rem;
+    background: white;
+    box-shadow: var(--fo-ring), var(--fo-shadow);
+}
+
+.dark .fo-card {
+    background: var(--gray-900);
+}
+
+.fo-card-list {
+    padding: 1.375rem 0.75rem 0.75rem;
+}
+
+.fo-card-list .fo-card-head {
+    padding-inline: 0.875rem;
+}
+
+.fo-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+}
+
+.fo-card-title {
+    margin: 0;
+    font-family: var(--font-family), system-ui, sans-serif;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--gray-950);
+}
+
+.dark .fo-card-title {
+    color: white;
+}
+
+.fo-card-title-link:hover {
+    color: var(--primary-600);
+}
+
+.fo-card-meta,
+.fo-card-foot {
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+}
+
+.fo-card-foot {
+    margin: 0.5rem 0.875rem 0.25rem;
+}
+
+.fo-empty {
+    margin: 1rem 0.875rem 0.5rem;
+    font-size: 0.875rem;
+    color: var(--gray-500);
+}
+
+/* Ceiling gauge */
+.fo-gauge {
+    padding: 1.75rem 2rem 1.5rem;
+}
+
+.fo-gauge-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+}
+
+.fo-gauge-label {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--gray-500);
+}
+
+.fo-gauge-total {
+    margin: 0.375rem 0 0;
+    font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.25rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--gray-950);
+}
+
+.fo-gauge-total span {
+    font-size: 0.5em;
+    font-weight: 500;
+    color: var(--gray-500);
+}
+
+.dark .fo-gauge-total {
+    color: white;
+}
+
+.fo-gauge-note {
+    margin: 0.625rem 0 0;
+    max-width: 38rem;
+    font-size: 0.9375rem;
+    color: var(--gray-500);
+}
+
+.fo-gauge-side {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.75rem;
+    margin: 0;
+}
+
+.fo-gauge-side dt {
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+}
+
+.fo-gauge-side dd {
+    margin: 0.125rem 0 0;
+    font-size: 1.375rem;
+    font-weight: 600;
+}
+
+.fo-gauge-side dd.fo-gauge-hint {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--gray-500);
+}
+
+.fo-gauge-track {
+    position: relative;
+    height: 1.125rem;
+    margin: 1.875rem 0 0.5rem;
+    border-radius: 999px;
+    background: rgb(20 35 58 / 0.06);
+}
+
+.dark .fo-gauge-track {
+    background: rgb(154 184 240 / 0.1);
+}
+
+.fo-gauge-fill,
+.fo-gauge-projection {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-radius: 999px;
+    transform-origin: left center;
+    animation: fo-grow-x 1.4s var(--fo-ease) both;
+}
+
+.fo-gauge-fill {
+    background: var(--primary-600);
+    box-shadow: 0 4px 14px rgb(40 88 184 / 0.35);
+}
+
+.fo-tone-warning .fo-gauge-fill { background: var(--warning-500); box-shadow: none; }
+.fo-tone-danger .fo-gauge-fill { background: var(--danger-600); box-shadow: none; }
+
+.fo-gauge-projection {
+    box-sizing: border-box;
+    border: 2px dashed var(--primary-600);
+    opacity: 0.45;
+}
+
+.fo-gauge-mark {
+    position: absolute;
+    top: -0.375rem;
+    bottom: -0.375rem;
+    width: 2px;
+    border-radius: 2px;
+}
+
+.fo-gauge-mark-warning { background: var(--warning-600); }
+.fo-gauge-mark-danger { background: var(--danger-600); }
+
+.fo-gauge-scale {
+    position: relative;
+    height: 2.5rem;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--gray-500);
+}
+
+.fo-gauge-scale > span {
+    position: absolute;
+    top: 0;
+}
+
+.fo-gauge-scale strong {
+    display: block;
+    font-weight: 600;
+}
+
+.fo-gauge-scale-mid {
+    transform: translateX(-50%);
+    text-align: center;
+}
+
+.fo-gauge-scale-end {
+    inset-inline-end: 0;
+    text-align: end;
+}
+
+/* The 80 % and 95 % labels overlap on narrow screens: keep the 95 % label only. */
+@media (max-width: 40rem) {
+    .fo-gauge {
+        padding: 1.25rem;
+    }
+
+    .fo-gauge-scale-mid:nth-child(2) {
+        display: none;
+    }
+}
+
+/* To do today */
+.fo-todo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin: 0.625rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fo-todo-row {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.75rem 0.875rem;
+    border-radius: 1.125rem;
+    transition: background-color 0.2s, transform 0.18s var(--fo-ease);
+}
+
+a.fo-todo-row:hover {
+    background: rgb(20 35 58 / 0.05);
+}
+
+a.fo-todo-row:active {
+    transform: scale(0.985);
+}
+
+.dark a.fo-todo-row:hover {
+    background: rgb(154 184 240 / 0.08);
+}
+
+.fo-todo-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.375rem;
+    height: 2.375rem;
+    border-radius: 0.75rem;
+    color: var(--fo-tone);
+    background: color-mix(in oklab, var(--fo-tone) 12%, transparent);
+}
+
+.fo-todo-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.fo-todo-title,
+.fo-todo-detail {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.fo-todo-title {
+    font-weight: 500;
+}
+
+.fo-todo-detail {
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+}
+
+.fo-todo-badge {
+    flex: none;
+    padding: 0.1875rem 0.625rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--fo-tone);
+    background: color-mix(in oklab, var(--fo-tone) 12%, transparent);
+}
+
+/* Month summary */
+.fo-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.875rem;
+}
+
+.fo-kpi {
+    padding: 1rem 1.125rem;
+    border-radius: 1.25rem;
+    background: var(--gray-50);
+    box-shadow: var(--fo-ring);
+}
+
+.dark .fo-kpi {
+    background: var(--gray-950);
+}
+
+.fo-kpi p {
+    margin: 0;
+}
+
+.fo-kpi-label {
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+}
+
+.fo-kpi-value {
+    margin-top: 0.25rem !important;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.fo-kpi-note {
+    margin-top: 0.125rem !important;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+/* Collections by month */
+.fo-bars {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0.5rem;
+    align-items: end;
+    height: 11rem;
+    margin-top: 1.125rem;
+}
+
+.fo-bar-col {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-items: center;
+    gap: 0.375rem;
+    height: 100%;
+}
+
+.fo-bar-col > .fo-bar {
+    align-self: end;
+}
+
+.fo-bar-value,
+.fo-bar-month {
+    font-size: 0.6875rem;
+    color: var(--gray-500);
+}
+
+.fo-bar {
+    width: 100%;
+    max-width: 1.875rem;
+    min-height: 4px;
+    border-radius: 0.5625rem;
+    background: color-mix(in oklab, var(--primary-600) 18%, transparent);
+    transform-origin: bottom center;
+    animation: fo-grow-y 1s var(--fo-ease) both;
+}
+
+.is-current > .fo-bar {
+    background: var(--primary-600);
+}
+
+.is-current > .fo-bar-month {
+    font-weight: 600;
+    color: var(--primary-600);
+}
+
+.is-future > .fo-bar {
+    background: transparent;
+}
+
+.dark .is-current > .fo-bar,
+.dark .is-current > .fo-bar-month {
+    background-color: var(--primary-400);
+}
+
+.dark .is-current > .fo-bar-month {
+    background: none;
+    color: var(--primary-400);
+}
+
+/* Pipeline */
+.fo-stages {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    margin: 1.125rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fo-stage-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.375rem;
+    font-size: 0.875rem;
+}
+
+.fo-stage-amount {
+    font-weight: 500;
+}
+
+.fo-stage-track {
+    height: 0.625rem;
+    border-radius: 999px;
+    background: rgb(20 35 58 / 0.06);
+}
+
+.dark .fo-stage-track {
+    background: rgb(154 184 240 / 0.1);
+}
+
+.fo-stage-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--primary-600);
+    transform-origin: left center;
+    animation: fo-grow-x 1.2s var(--fo-ease) both;
+}
+
+.dark .fo-stage-fill {
+    background: var(--primary-400);
+}
+
+/* Slim warning banner (mail not configured) */
+.fo-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.625rem 1rem;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    color: var(--gray-950);
+    background: color-mix(in oklab, var(--warning-500) 14%, transparent);
+}
+
+.fo-banner > svg {
+    color: var(--fo-tone);
+}
+
+.dark .fo-banner {
+    color: white;
+}
+
+.fo-banner-text {
+    flex: 1;
+    min-width: 14rem;
+}
+
+.fo-banner-link {
+    font-weight: 600;
+    color: var(--primary-600);
+}
+
+.dark .fo-banner-link {
+    color: var(--primary-400);
+}
+
+/* Right-to-left languages (Arabic...): bars grow from the start side, centred labels
+   shift the other way. Positions elsewhere use logical properties (inline-start/end). */
+[dir='rtl'] .fo-gauge-fill,
+[dir='rtl'] .fo-gauge-projection,
+[dir='rtl'] .fo-stage-fill {
+    transform-origin: right center;
+}
+
+[dir='rtl'] .fo-gauge-scale-mid {
+    transform: translateX(50%);
+}
+
+@keyframes fo-grow-x {
+    from { transform: scaleX(0); }
+}
+
+@keyframes fo-grow-y {
+    from { transform: scaleY(0); }
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Phones and tablets (below lg): floating tab bar, the top bar "Nouveau" moves into it,
+ * two-line titles in "to do today". Tables are stacked by Filament (stackedOnMobile).
+ * ---------------------------------------------------------------------------------------- */
+.fi-ta-table,
+.fi-in-entry {
+    font-variant-numeric: tabular-nums;
+}
+
+.fo-tabbar {
+    position: fixed;
+    z-index: 30;
+    inset-inline: 0.75rem;
+    bottom: calc(0.875rem + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: stretch;
+    height: 4.375rem;
+    padding-inline: 0.25rem;
+    border-radius: 1.625rem;
+    background: var(--fo-glass);
+    -webkit-backdrop-filter: var(--fo-blur);
+    backdrop-filter: var(--fo-blur);
+    box-shadow: var(--fo-ring), 0 12px 32px rgb(20 35 58 / 0.14);
+}
+
+.fo-tabbar > *,
+.fo-tab-dropdown > .fi-dropdown-trigger {
+    flex: 1;
+    min-width: 0;
+}
+
+.fo-tab-dropdown,
+.fo-tab-dropdown > .fi-dropdown-trigger {
+    display: flex;
+}
+
+.fo-tab {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1875rem;
+    min-height: 2.75rem;
+    border: 0;
+    background: transparent;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    cursor: pointer;
+    transition: transform 0.18s var(--fo-ease), color 0.2s;
+}
+
+.fo-tab:active {
+    transform: scale(0.95);
+}
+
+.fo-tab.is-active {
+    color: var(--primary-600);
+}
+
+.dark .fo-tab {
+    color: var(--gray-400);
+}
+
+.dark .fo-tab.is-active {
+    color: var(--primary-400);
+}
+
+.fo-tab-icon {
+    position: relative;
+    display: flex;
+}
+
+.fo-tab-badge {
+    position: absolute;
+    top: -0.375rem;
+    inset-inline-end: -0.75rem;
+    min-width: 1.125rem;
+    padding: 0 0.3125rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    line-height: 1.125rem;
+    text-align: center;
+    color: white;
+    background: var(--danger-600);
+}
+
+@media (max-width: 63.999rem) {
+    .fi-layout {
+        padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    }
+
+    .fi-topbar .fo-new-menu {
+        display: none;
+    }
+
+    .fo-dash-greeting {
+        font-size: 2rem;
+    }
+
+    .fo-todo-title,
+    .fo-todo-detail {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+    }
+
+    .fo-todo-row {
+        align-items: flex-start;
+    }
+
+    .fo-todo-badge {
+        margin-top: 0.125rem;
+    }
+}
+
+/* Stacked tables on phones (Filament stacks below sm): one line per field, label on the
+   left and value on the right; the first column is the card title, actions sit at the end. */
+@media (max-width: 39.999rem) {
+    .fi-ta-table-stacked-on-mobile > tbody > tr.fi-ta-row {
+        padding: 0.875rem 1rem;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.125rem 0;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell > .fi-ta-cell-label {
+        flex: none;
+        font-size: 0.8125rem;
+        font-weight: 400;
+        color: var(--gray-500);
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell > .fi-ta-cell-content {
+        min-width: 0;
+        text-align: end;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell .fi-ta-col,
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell .fi-ta-text {
+        padding: 0;
+        justify-content: flex-end;
+        text-align: end;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:first-child {
+        justify-content: flex-start;
+        padding-bottom: 0.375rem;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:first-child > .fi-ta-cell-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:first-child > .fi-ta-cell-content,
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:first-child .fi-ta-col,
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:first-child .fi-ta-text {
+        justify-content: flex-start;
+        text-align: start;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:first-child .fi-ta-text {
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-cell:has(> .fi-ta-actions) {
+        justify-content: flex-end;
+        padding-top: 0.5rem;
+    }
+}
+
+@media (min-width: 64rem) {
+    .fo-tabbar {
+        display: none;
+    }
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Topic columns (Settings and Help pages): titled blocks of columns, each with a tinted
+ * header and a list of links. One colour per theme, the same on both pages.
+ * ---------------------------------------------------------------------------------------- */
+.fo-theme-start { --fo-theme: #4338ca; }
+.fo-theme-company { --fo-theme: #2858b8; }
+.fo-theme-security { --fo-theme: #be123c; }
+.fo-theme-mail { --fo-theme: #b45309; }
+.fo-theme-data { --fo-theme: #475569; }
+.fo-theme-prospecting { --fo-theme: #047857; }
+.fo-theme-sales { --fo-theme: #c2410c; }
+.fo-theme-missions { --fo-theme: #0e7490; }
+.fo-theme-settings { --fo-theme: #6d28d9; }
+
+.dark [class*='fo-theme-'] {
+    --fo-theme-text: color-mix(in oklab, var(--fo-theme) 55%, white);
+}
+
+.fo-topics {
+    padding: 1.5rem;
+    border-radius: 1.75rem;
+    background: white;
+    box-shadow: var(--fo-ring), var(--fo-shadow);
+}
+
+.dark .fo-topics {
+    background: var(--gray-900);
+}
+
+.fo-topics + .fo-topics {
+    margin-top: 1.5rem;
+}
+
+.fo-topics-title {
+    margin: 0 0 1.125rem 0.25rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--gray-950);
+}
+
+.dark .fo-topics-title {
+    color: white;
+}
+
+.fo-topics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+    gap: 1rem;
+    /* auto-fit: the columns fill the whole width of the block. Columns of a row share the
+       same height (stretch), so the grid reads as one block. */
+    align-items: stretch;
+}
+
+.fo-topic {
+    padding: 0.375rem;
+    border-radius: 1.25rem;
+    background: white;
+    box-shadow: var(--fo-ring), 0 1px 2px rgb(20 35 58 / 0.04), 0 6px 18px rgb(20 35 58 / 0.05);
+}
+
+.dark .fo-topic {
+    background: var(--gray-950);
+}
+
+.fo-topic-head {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    /* Room for two lines: every header has the same height, so the lists start level. */
+    min-height: 4.25rem;
+    box-sizing: border-box;
+    line-height: 1.35;
+    margin: 0;
+    padding: 0.75rem 0.875rem;
+    border-radius: 0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--gray-950);
+    background: linear-gradient(90deg, color-mix(in oklab, var(--fo-theme) 13%, transparent), color-mix(in oklab, var(--fo-theme) 3%, transparent));
+}
+
+.fo-topic-head > svg {
+    color: var(--fo-theme-text, var(--fo-theme));
+}
+
+.dark .fo-topic-head {
+    color: white;
+    background: linear-gradient(90deg, color-mix(in oklab, var(--fo-theme) 30%, transparent), color-mix(in oklab, var(--fo-theme) 6%, transparent));
+}
+
+.fo-topic-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin: 0.375rem 0 0.25rem;
+    padding: 0;
+    list-style: none;
+}
+
+.fo-topic-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.375rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--gray-700);
+    transition: background-color 0.2s, color 0.2s;
+}
+
+a.fo-topic-link:hover {
+    color: var(--fo-theme-text, var(--fo-theme));
+    background: color-mix(in oklab, var(--fo-theme) 8%, transparent);
+}
+
+.dark .fo-topic-link {
+    color: var(--gray-300);
+}
+
+.fo-topic-link.is-soon {
+    color: var(--gray-400);
+    cursor: default;
+}
+
+.fo-topic-soon {
+    flex: none;
+    padding: 0.0625rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    background: var(--gray-100);
+}
+
+.dark .fo-topic-soon {
+    color: var(--gray-400);
+    background: var(--gray-800);
+}
+
+/* Link back to the Settings or Help page, at the top of every settings screen and help topic. */
+.fo-settings-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.875rem;
+    margin-bottom: -0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--primary-600);
+}
+
+.fo-settings-back:hover {
+    text-decoration: underline;
+}
+
+.dark .fo-settings-back {
+    color: var(--primary-400);
+}
+
+/* Help topic (user guide section rendered from Markdown). */
+.fo-guide {
+    max-width: 52rem;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+}
+
+.fo-guide h1, .fo-guide h2 { display: none; }
+.fo-guide h3 { margin: 1.5rem 0 0.5rem; font-size: 1.0625rem; font-weight: 600; }
+.fo-guide p { margin: 0.6rem 0; }
+.fo-guide ul { margin: 0.5rem 0; padding-inline-start: 1.5rem; list-style: disc; }
+.fo-guide ol { margin: 0.5rem 0; padding-inline-start: 1.5rem; list-style: decimal; }
+.fo-guide li { margin: 0.3rem 0; }
+.fo-guide a { color: var(--primary-600); text-decoration: underline; }
+.fo-guide blockquote { margin: 1rem 0; padding: 0.5rem 1rem; border-inline-start: 4px solid var(--primary-500); border-radius: 0.5rem; background: var(--gray-50); }
+.fo-guide code { padding: 0.05rem 0.35rem; border-radius: 0.375rem; font-size: 0.85em; background: var(--gray-100); }
+.fo-guide img { display: block; max-width: 100%; height: auto; margin: 1rem 0; border-radius: 0.875rem; box-shadow: var(--fo-ring), var(--fo-shadow); }
+.fo-guide table { width: 100%; margin: 1rem 0; border-collapse: collapse; }
+.fo-guide th, .fo-guide td { padding: 0.4rem 0.6rem; border: 1px solid var(--gray-200); text-align: start; }
+.dark .fo-guide a { color: var(--primary-400); }
+.dark .fo-guide blockquote { background: var(--gray-800); }
+.dark .fo-guide code { background: var(--gray-800); }
+.dark .fo-guide th, .dark .fo-guide td { border-color: var(--gray-700); }
+
+/* Settings > Appearance: each font option is written in its own font (preview). */
+.fi-fo-radio label:has(input[value='geist']) { font-family: 'Geist Sans', sans-serif; }
+.fi-fo-radio label:has(input[value='manrope']) { font-family: 'Manrope', sans-serif; }
+.fi-fo-radio label:has(input[value='onest']) { font-family: 'Onest', sans-serif; }
+.fi-fo-radio label:has(input[value='ibm-plex-sans']) { font-family: 'IBM Plex Sans', sans-serif; }
+
+/* ------------------------------------------------------------------------------------------
+ * Reduced motion: no movement, only instant state changes.
+ * ---------------------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    .fi-wi-stats-overview-stat,
+    .fi-btn,
+    .fi-icon-btn,
+    .fi-ta-row,
+    .fi-sidebar-item-btn,
+    .fi-input-wrp {
+        transition: none;
+    }
+
+    .fi-wi-stats-overview-stat:hover,
+    .fi-btn:active,
+    .fi-icon-btn:active {
+        transform: none;
+    }
+
+    .fi-dropdown-panel,
+    .fi-modal-window {
+        transition-duration: 0s;
+    }
+
+    .fo-gauge-fill,
+    .fo-gauge-projection,
+    .fo-bar,
+    .fo-stage-fill {
+        animation: none;
+    }
+
+    .fo-todo-row,
+    .fo-tab,
+    .fo-topic-link {
+        transition: none;
+    }
+
+    .fo-tab:active {
+        transform: none;
+    }
+
+    a.fo-todo-row:active {
+        transform: none;
+    }
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Glass style (Settings > Appearance), light and dark: translucent panels
+ * over a deep gradient lit by the accent colour, accent pills for the current item and the
+ * main actions. Every rule is scoped to html.fo-glass, set before the first paint
+ * (filament.interface-style). Text keeps at least WCAG AA contrast on the panels.
+ * ---------------------------------------------------------------------------------------- */
+.fo-glass {
+    --fo-ring: 0 0 0 1px var(--fo-veil-strong);
+    --fo-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 18px 48px rgb(0 0 0 / 0.38);
+    --fo-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 56px rgb(0 0 0 / 0.48);
+    --fo-glass: rgb(26 30 40 / 0.58);
+    --fo-glass-strong: rgb(24 27 36 / 0.82);
+    --fo-ink: white;
+    --fo-ink-soft: rgb(255 255 255 / 0.62);
+    --fo-ink-muted: rgb(255 255 255 / 0.5);
+    --fo-veil: rgb(255 255 255 / 0.05);
+    --fo-veil-strong: rgb(255 255 255 / 0.08);
+    --fo-hairline: rgb(255 255 255 / 0.08);
+    --fo-rim: rgb(255 255 255 / 0.07);
+    --fo-blur: blur(26px) saturate(150%);
+    --fo-accent-glow: color-mix(in oklab, var(--primary-500) 42%, transparent);
+    --fo-pill: linear-gradient(135deg, var(--primary-400), var(--primary-600));
+    color-scheme: dark;
+}
+
+/* Light variant: frosted white panels over a pale gradient, same accent. */
+.fo-glass:not(.dark) {
+    --fo-ring: 0 0 0 1px rgb(20 35 58 / 0.08);
+    --fo-shadow: 0 1px 2px rgb(20 35 58 / 0.05), 0 16px 40px rgb(20 35 58 / 0.1);
+    --fo-shadow-hover: 0 2px 4px rgb(20 35 58 / 0.06), 0 22px 50px rgb(20 35 58 / 0.14);
+    --fo-glass: rgb(255 255 255 / 0.62);
+    --fo-glass-strong: rgb(255 255 255 / 0.9);
+    --fo-blur: blur(26px) saturate(170%);
+    --fo-accent-glow: color-mix(in oklab, var(--primary-400) 32%, transparent);
+    --fo-pill: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+    --fo-ink: rgb(20 35 58);
+    --fo-ink-soft: rgb(20 35 58 / 0.68);
+    --fo-ink-muted: rgb(20 35 58 / 0.55);
+    --fo-veil: rgb(20 35 58 / 0.04);
+    --fo-veil-strong: rgb(20 35 58 / 0.07);
+    --fo-hairline: rgb(20 35 58 / 0.08);
+    --fo-rim: rgb(255 255 255 / 0.85);
+    color-scheme: light;
+}
+
+/* Light: pale gradient, lit from the bottom right by the accent colour. */
+.fo-glass:not(.dark) body {
+    min-height: 100dvh;
+    background-color: rgb(238 242 249);
+    background-image:
+        radial-gradient(70rem 48rem at 100% 100%, var(--fo-accent-glow), transparent 72%),
+        radial-gradient(50rem 36rem at 0% 0%, rgb(255 255 255 / 0.9), transparent 70%),
+        linear-gradient(180deg, rgb(245 247 252), rgb(232 237 246));
+    background-attachment: fixed;
+}
+
+/* Dark: deep gradient, lit from the bottom right by the accent colour, fixed behind the panels. */
+.fo-glass.dark body {
+    min-height: 100dvh;
+    background-color: rgb(9 11 16);
+    background-image:
+        radial-gradient(70rem 48rem at 100% 100%, var(--fo-accent-glow), transparent 72%),
+        radial-gradient(40rem 30rem at 85% 10%, color-mix(in oklab, var(--primary-600) 16%, transparent), transparent 70%),
+        radial-gradient(50rem 36rem at 0% 0%, rgb(70 92 140 / 0.22), transparent 70%),
+        linear-gradient(180deg, rgb(14 17 24), rgb(9 11 16));
+    background-attachment: fixed;
+}
+
+.fo-glass .fi-layout,
+.fo-glass .fi-main-ctn,
+.fo-glass .fi-main {
+    background: transparent;
+}
+
+/* Panels: sections, tables, cards, stats, dropdowns, modals. The top bar and the sidebar
+   never carry backdrop-filter themselves: it would make them the containing block of the
+   fixed dropdowns inside them (user menu, collapsed sections), which then open misplaced or
+   clipped. Their glass is drawn by a ::before layer instead. */
+.fo-glass .fi-section,
+.fo-glass .fi-ta-ctn,
+.fo-glass .fo-card,
+.fo-glass .fi-wi-stats-overview-stat,
+.fo-glass .fi-dropdown-panel,
+.fo-glass .fi-modal-window,
+.fo-glass .fi-tabs,
+.fo-glass .fi-simple-main {
+    -webkit-backdrop-filter: var(--fo-blur);
+    backdrop-filter: var(--fo-blur);
+    background: var(--fo-glass);
+    box-shadow: var(--fo-ring), var(--fo-shadow);
+}
+
+.fo-glass .fi-dropdown-panel,
+.fo-glass .fi-modal-window {
+    background: var(--fo-glass-strong);
+}
+
+.fo-glass .fi-topbar {
+    box-shadow: 0 1px 0 var(--fo-hairline);
+}
+
+/* Narrow screens: the sidebar is a drawer, opaque. */
+.fo-glass .fi-sidebar {
+    background: var(--fo-glass-strong);
+    border-inline-end: 1px solid var(--fo-hairline);
+    box-shadow: none;
+}
+
+/* Current navigation item: accent pill with a soft glow; groups as small caps labels. */
+.fo-glass .fi-sidebar-item-btn {
+    border-radius: 0.875rem;
+}
+
+.fo-glass .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background: var(--fo-pill);
+    box-shadow: 0 10px 28px color-mix(in oklab, var(--primary-500) 40%, transparent);
+}
+
+.fo-glass .fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label,
+.fo-glass .fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-icon {
+    color: var(--fo-ink);
+}
+
+/* Sections are items: icon, label and chevron; they unfold over their entries. */
+.fo-glass .fi-sidebar-nav-groups {
+    row-gap: 0.25rem;
+}
+
+.fo-glass .fi-sidebar-group-btn {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.875rem;
+    cursor: pointer;
+    transition: background-color 0.2s var(--fo-ease);
+}
+
+.fo-glass .fi-sidebar-group-btn:hover {
+    background: var(--fo-veil);
+}
+
+.fo-glass .fi-sidebar-group-btn > .fi-icon {
+    color: var(--fo-ink-soft);
+}
+
+.fo-glass .fi-sidebar-group.fi-active > .fi-sidebar-group-btn > .fi-icon {
+    color: var(--primary-500);
+}
+
+.fo-glass .fi-sidebar-group-label {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--fo-ink);
+}
+
+/* Entries of a section: plain text under a thin rail, the current one in the accent pill. */
+.fo-glass .fi-sidebar-group-items {
+    margin-inline-start: 1.375rem;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 1px solid var(--fo-hairline);
+}
+
+.fo-glass .fi-sidebar-group-items > .fi-sidebar-item > .fi-sidebar-item-btn {
+    padding-block: 0.4375rem;
+}
+
+/* Filament's own dots and line for icon-less items: the rail above replaces them. */
+.fo-glass .fi-sidebar-group-items .fi-sidebar-item-grouped-border {
+    display: none;
+}
+
+.fo-glass .fi-sidebar-group-items > .fi-sidebar-item:not(.fi-active) .fi-sidebar-item-label {
+    font-size: 0.875rem;
+    color: var(--fo-ink-soft);
+}
+
+/* Main actions: accent pills. */
+.fo-glass .fi-btn.fi-color-primary:not(.fi-outlined) {
+    border-radius: 999px;
+    background: var(--fo-pill);
+    box-shadow: 0 8px 22px color-mix(in oklab, var(--primary-500) 35%, transparent);
+}
+
+/* Solid coloured buttons (danger...) keep their fill: their text is white. */
+.fo-glass .fi-btn:not(.fi-color-primary):not([class*='fi-bg-color']),
+.fo-glass .fi-input-wrp {
+    background: var(--fo-veil);
+}
+
+/* Tables: rows separated by hairlines, hover lit. */
+.fo-glass .fi-ta-row:hover {
+    background: var(--fo-veil);
+}
+
+
+/* Floating sidebar on wide screens: the column stays transparent and a ::before layer draws
+   one rounded glass panel behind the search and the menu (see the note on panels above). */
+@media (min-width: 64rem) {
+    .fo-glass .fi-sidebar {
+        isolation: isolate;
+        background: transparent;
+        border: 0;
+    }
+
+    .fo-glass .fi-sidebar::before {
+        content: '';
+        position: absolute;
+        inset: 0.75rem 0 0.75rem 0.75rem;
+        z-index: -1;
+        border-radius: var(--fo-radius-panel);
+        -webkit-backdrop-filter: var(--fo-blur);
+        backdrop-filter: var(--fo-blur);
+        background: var(--fo-glass);
+        box-shadow: var(--fo-ring), inset 0 1px 0 var(--fo-rim), var(--fo-shadow);
+        pointer-events: none;
+    }
+
+    .fo-glass .fi-sidebar-nav {
+        margin: 0 0 0.75rem 0.75rem;
+    }
+}
+
+/* A light rim on top of every panel, like glass catching the light. */
+.fo-glass .fi-section,
+.fo-glass .fi-ta-ctn,
+.fo-glass .fo-card,
+.fo-glass .fi-wi-stats-overview-stat,
+.fo-glass .fi-simple-main {
+    box-shadow: var(--fo-ring), inset 0 1px 0 var(--fo-rim), var(--fo-shadow);
+}
+
+/* Small figures inside cards: lighter glass tiles instead of opaque wells. */
+.fo-glass .fo-kpi {
+    background: linear-gradient(180deg, var(--fo-veil), rgb(255 255 255 / 0.02));
+    box-shadow: var(--fo-ring), inset 0 1px 0 var(--fo-rim);
+}
+
+/* Without transparency (system setting or old browser): opaque panels, no blur. */
+@media (prefers-reduced-transparency: reduce) {
+    .fo-glass .fi-sidebar::before,
+    .fo-glass .fi-topbar::before,
+    .fo-glass .fi-section,
+    .fo-glass .fi-ta-ctn,
+    .fo-glass .fo-card,
+    .fo-glass .fi-wi-stats-overview-stat,
+    .fo-glass .fi-dropdown-panel,
+    .fo-glass .fi-modal-window,
+    .fo-glass .fi-tabs {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--fo-glass-strong);
+    }
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Dashboard details shared by both styles: icon tiles, ring gauges, chips and trends.
+ * ---------------------------------------------------------------------------------------- */
+.fo-trend {
+    margin-inline-start: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    vertical-align: middle;
+}
+
+.fo-trend-up { color: var(--success-500); }
+.fo-trend-down { color: var(--danger-500); }
+
+.fo-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.fo-chip-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.fo-chip-success {
+    background: color-mix(in oklab, var(--success-500) 16%, transparent);
+    color: var(--success-600);
+}
+
+.dark .fo-chip-success {
+    color: var(--success-400);
+}
+
+/* Ring gauge: track and accent arc drawn on a 100-unit path, value in the centre. */
+.fo-ring {
+    position: relative;
+    width: 7.5rem;
+    aspect-ratio: 1;
+    margin: 0.5rem auto 0;
+}
+
+.fo-ring svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.fo-ring circle {
+    fill: none;
+    stroke-width: 11;
+}
+
+.fo-ring-track {
+    stroke: color-mix(in oklab, var(--gray-400) 22%, transparent);
+}
+
+.fo-ring-fill {
+    stroke: var(--primary-500);
+    stroke-linecap: round;
+}
+
+.fo-ring-centre {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    padding: 1.25rem;
+}
+
+.fo-ring-value {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.fo-ring-caption {
+    font-size: 0.625rem;
+    line-height: 1.25;
+    color: var(--gray-500);
+}
+
+.fo-kpi-with-ring .fo-ring {
+    width: 6.5rem;
+}
+
+.fo-kpi-with-ring .fo-kpi-note {
+    text-align: center;
+}
+
+.fo-pipeline-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    align-items: center;
+}
+
+@media (max-width: 40rem) {
+    .fo-pipeline-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Glass: taller, rounder bars lit by the accent; the current month glows in light. */
+.fo-glass .fo-bars {
+    height: 13rem;
+    gap: 0.625rem;
+}
+
+.fo-glass .fo-bar {
+    max-width: 2.75rem;
+    border-radius: 0.75rem;
+    background: linear-gradient(180deg, var(--primary-400), color-mix(in oklab, var(--primary-700) 80%, transparent));
+    box-shadow: 0 8px 24px color-mix(in oklab, var(--primary-500) 25%, transparent);
+}
+
+.fo-glass .is-future > .fo-bar {
+    background: var(--fo-veil);
+    box-shadow: none;
+}
+
+.fo-glass.dark .is-current > .fo-bar {
+    background: linear-gradient(180deg, rgb(255 255 255), color-mix(in oklab, var(--primary-200) 70%, transparent));
+    box-shadow: 0 10px 30px rgb(255 255 255 / 0.18);
+}
+
+.fo-glass:not(.dark) .is-current > .fo-bar {
+    background: linear-gradient(180deg, rgb(20 35 58), rgb(20 35 58 / 0.75));
+    box-shadow: 0 10px 26px rgb(20 35 58 / 0.25);
+}
+
+.fo-glass .is-current > .fo-bar-month {
+    color: var(--fo-ink);
+}
+
+.fo-glass .fo-ring-track {
+    stroke: var(--fo-veil-strong);
+}
+
+.fo-glass .fo-ring-fill {
+    stroke: var(--primary-400);
+    filter: drop-shadow(0 0 6px color-mix(in oklab, var(--primary-500) 60%, transparent));
+}
+
+.fo-glass .fo-ring-caption,
+.fo-glass .fo-bar-value,
+.fo-glass .fo-bar-month {
+    color: var(--fo-ink-muted);
+}
+
+/* Glass: dashboard pill in the top bar, next to the logo. */
+.fo-topbar-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-inline-start: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--fo-ink-soft);
+    background: var(--fo-veil);
+    box-shadow: var(--fo-ring);
+    transition: background 0.2s var(--fo-ease), color 0.2s var(--fo-ease);
+}
+
+.fo-topbar-home:hover {
+    color: var(--fo-ink);
+    background: var(--fo-veil-strong);
+}
+
+.fo-topbar-home.is-active {
+    color: white;
+    background: var(--fo-pill);
+    box-shadow: 0 8px 22px color-mix(in oklab, var(--primary-500) 35%, transparent);
+}
+
+.fo-topbar-home-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+@media (max-width: 40rem) {
+    .fo-topbar-home span {
+        display: none;
+    }
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Glass sidebar: search with its shortcut, nested items under a thin rail that unfold with a
+ * short reveal, soft hover, accent badges. Motion is skipped when reduced motion is asked.
+ * ---------------------------------------------------------------------------------------- */
+/* On wide screens the search sits at the top of the floating panel. */
+@media (min-width: 64rem) {
+    .fo-glass .fi-sidebar-header-controls {
+        margin: 0.75rem 0 0 0.75rem;
+        padding: 0.875rem 0.875rem 0.375rem;
+    }
+
+    .fo-glass .fi-sidebar-header-controls .fi-global-search-ctn {
+        margin: 0;
+    }
+}
+
+.fo-glass .fi-sidebar .fi-global-search-field .fi-input-wrp {
+    position: relative;
+    border-radius: 0.875rem;
+    background: var(--fo-veil);
+}
+
+.fo-glass .fi-sidebar .fi-global-search-field .fi-input-wrp::after {
+    content: 'Ctrl K';
+    position: absolute;
+    inset-inline-end: 0.625rem;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--fo-ink-muted);
+    background: var(--fo-veil-strong);
+    pointer-events: none;
+}
+
+.fo-glass .fi-sidebar-item-btn {
+    transition: background-color 0.2s var(--fo-ease), transform 0.2s var(--fo-ease), box-shadow 0.25s var(--fo-ease);
+}
+
+.fo-glass .fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn:hover {
+    background: var(--fo-veil);
+    transform: translateX(2px);
+}
+
+[dir='rtl'] .fo-glass .fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn:hover {
+    transform: translateX(-2px);
+}
+
+/* A parent whose child is open: strong label, no pill (the child carries the state). */
+.fo-glass .fi-sidebar-item-has-active-child-items > .fi-sidebar-item-btn .fi-sidebar-item-label,
+.fo-glass .fi-sidebar-item-has-active-child-items > .fi-sidebar-item-btn .fi-icon {
+    color: var(--fo-ink);
+}
+
+/* Nested items: indented under a thin rail, revealed with a short slide. */
+.fo-glass .fi-sidebar-sub-group-items {
+    margin-inline-start: 1.375rem;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 1px solid var(--fo-hairline);
+    animation: fo-sidebar-reveal 0.28s var(--fo-ease) both;
+}
+
+.fo-glass .fi-sidebar-sub-group-items .fi-sidebar-item-grouped-border {
+    display: none;
+}
+
+.fo-glass .fi-sidebar-sub-group-items .fi-sidebar-item-btn {
+    padding-block: 0.375rem;
+}
+
+.fo-glass .fi-sidebar-sub-group-items .fi-sidebar-item-label {
+    font-size: 0.875rem;
+    color: var(--fo-ink-soft);
+}
+
+.fo-glass .fi-sidebar-sub-group-items .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background: var(--fo-veil-strong);
+    box-shadow: none;
+}
+
+.fo-glass .fi-sidebar-sub-group-items .fi-sidebar-item.fi-active .fi-sidebar-item-label {
+    color: var(--fo-ink);
+    font-weight: 600;
+}
+
+@keyframes fo-sidebar-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(-0.375rem);
+    }
+}
+
+/* Group chevrons turn smoothly. */
+.fo-glass .fi-sidebar-group-collapse-btn .fi-icon {
+    transition: transform 0.25s var(--fo-ease);
+}
+
+/* Counters: solid accent badges. */
+.fo-glass .fi-sidebar-item .fi-badge {
+    min-width: 1.375rem;
+    justify-content: center;
+    border-radius: 999px;
+    color: white;
+    background: var(--fo-pill);
+    box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fo-glass .fi-sidebar-sub-group-items {
+        animation: none;
+    }
+
+    .fo-glass .fi-sidebar-item-btn {
+        transition: none;
+    }
+}
+
+/* Glass: the dashboard pill replaces the brand in the top bar. */
+.fo-glass .fi-topbar .fi-logo {
+    display: none;
+}
+
+.fo-glass .fi-topbar .fo-topbar-home {
+    margin-inline-start: 0.25rem;
+}
+
+/* Dashboard: compact enough on a laptop screen (1440 x 900) to be read without scrolling:
+   revenue and month on the first row, collections, pipeline and today's tasks on the second. */
+@media (min-width: 80rem) {
+    .fo-dashboard .fi-page-header-main-ctn,
+    .fo-dashboard .fi-page-main {
+        row-gap: 0.875rem;
+    }
+
+    .fo-dashboard .fo-dash-greeting {
+        font-size: 1.625rem;
+    }
+
+    .fi-main:has(.fo-dashboard) {
+        padding-block: 1rem 0.75rem;
+    }
+
+    .fo-dashboard .fo-dash-date {
+        margin-bottom: 0;
+    }
+
+    .fo-dashboard .fi-wi {
+        gap: 0.875rem;
+    }
+
+    .fo-dashboard .fo-card {
+        position: relative;
+        padding: 1rem 1.25rem;
+    }
+
+    .fo-dashboard .fo-card-head {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .fo-dashboard .fo-gauge-total {
+        font-size: 2.5rem;
+    }
+
+    .fo-dashboard .fo-kpis {
+        gap: 0.5rem;
+        margin-top: 0.625rem;
+    }
+
+    .fo-dashboard .fo-kpi {
+        padding: 0.625rem 0.75rem;
+    }
+
+    .fo-dashboard .fo-kpi-value {
+        font-size: 1.375rem;
+        white-space: nowrap;
+    }
+
+    .fo-dashboard .fo-kpi-note {
+        font-size: 0.75rem;
+    }
+
+    .fo-dashboard .fo-kpi-with-ring .fo-ring {
+        width: 4.25rem;
+        margin-top: 0.25rem;
+    }
+
+    .fo-dashboard .fo-kpi-with-ring > .fo-kpi-note {
+        display: none;
+    }
+
+    .fo-dashboard .fo-ring-value {
+        font-size: 1rem;
+    }
+
+    .fo-dashboard .fo-bars,
+    .fo-glass .fo-dashboard .fo-bars {
+        height: 8.5rem;
+        margin-top: 0.75rem;
+    }
+
+    /* Pipeline: the ring moves to the top right corner, the stages take the full width. */
+    .fo-dashboard .fo-pipeline-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fo-dashboard .fo-pipeline-body .fo-ring {
+        position: absolute;
+        top: 0.875rem;
+        inset-inline-end: 1.25rem;
+        width: 4.25rem;
+        margin: 0;
+    }
+
+    .fo-dashboard .fo-pipeline-body .fo-ring-caption {
+        display: none;
+    }
+
+    .fo-dashboard .fo-stage-line {
+        font-size: 0.8125rem;
+    }
+
+    /* Revenue: the remaining amount and the IFU stay on the right of the total. */
+    .fo-dashboard .fo-gauge-top {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 1.5rem;
+    }
+
+    .fo-dashboard .fo-gauge-side {
+        margin: 0;
+    }
+
+    .fo-dashboard .fo-gauge-note {
+        max-width: 34rem;
+        font-size: 0.875rem;
+    }
+
+    .fo-dashboard .fo-ring-value {
+        white-space: nowrap;
+        font-size: 0.875rem;
+    }
+
+    .fo-dashboard .fo-ring-caption {
+        white-space: nowrap;
+    }
+
+    /* Today's tasks scroll inside their card. */
+    .fo-dashboard .fo-todo {
+        max-height: 13rem;
+        overflow-y: auto;
+    }
+}
+
+/* About window: project information as label and value pairs */
+.fo-about {
+    padding: 0;
+}
+
+.fo-about-title {
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+    text-align: center;
+}
+
+.fo-about-tagline {
+    margin-top: 0.125rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    text-align: center;
+    color: var(--gray-500);
+}
+
+.fo-about-list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1.5rem;
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.fo-about-list dt {
+    color: var(--gray-500);
+}
+
+.fo-about-list dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.fo-about-list a {
+    color: var(--primary-600);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.dark .fo-about-list a {
+    color: var(--primary-400);
+}
+
+@media (max-width: 640px) {
+    .fo-about-list {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .fo-about-list dd {
+        margin-bottom: 0.375rem;
+    }
+}

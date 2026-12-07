@@ -1,0 +1,42 @@
+name: Bug report
+description: Something does not work as described in the guide or the documentation
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include real client data, passwords, keys or screenshots showing personal data.
+        For a security problem, use the private report link on the issue chooser instead.
+  - type: input
+    id: version
+    attributes:
+      label: Folio version
+      description: Shown in the release you installed, for example 1.13.0.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+  - type: dropdown
+    id: role
+    attributes:
+      label: Role of the account
+      options: [Owner, Accountant, Read-only administrator, Sales, Not sure]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Messages or logs
+      description: Error messages, or lines from `docker compose logs web` (remove any personal data).
+      render: text
