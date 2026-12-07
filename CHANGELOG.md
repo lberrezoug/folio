@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes are listed here, newest first. Versions follow [Semantic Versioning](https://semver.org/).
+Each version is also published as a GitHub release and as a Docker image
+(`ghcr.io/lberrezoug/folio:<version>`).
+
+## 1.16.0
+
+- Document layouts: styles renamed Default and Variant 1 to 3; the Default style is used when no layout is chosen.
+- Document header: choose which identity information is printed (activity, address, phone, e-mail, website),
+  reword the labels, edit the name shown on the first line, logo and identity block aligned.
+- Identity text size and spacing options (smaller values by default).
+- Stamp and signature image (transparent PNG), printed where each layout says and available as an element
+  of the free style.
+- "About" window in the user menu: version, repository, license, author and website.
+- Help rewritten as a setup guide (identity, e-mail, users and security), with screenshots.
+- `install.sh` asks for the Docker network of the reverse proxy; the deployment guide describes the
+  requirements and gives Caddy and BunkerWeb examples.
+- Contacts can be found by first name in the global search.
+- Payment terms wording on invoices and quotes.
+
+## 1.15.0
+
+- Document layouts and reverse proxy support described in the README.
+- Menu sections open by default.
+
+## 1.14.0
+
+- Help refreshed against the current screens, five missing topics written.
+- Demo data with local first names.
+
+## 1.13.0
+
+- Four roles with an access matrix, several accounts per role, and an invoicing right.
+- Second factor by e-mail code with a reset by the owner.
+- Read-only accounts are told so at the top of every page.
+- Owner-only personal data export and erasure; scoped activity log.
+- Mission documents: structured meeting minutes, intervention reports with materials and attachments.
