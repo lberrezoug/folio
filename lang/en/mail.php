@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'invitation' => [
+        'subject' => 'Folio: you are invited',
+        'greeting' => 'Hello :name,',
+        'invited_by' => ':inviter invites you to join Folio.',
+        'open_link' => 'Open this link to choose your password (valid until :expires, single use):',
+        'two_factor' => 'On your first sign-in, Folio will ask you to set up two-factor authentication.',
+        'ignore' => 'If you were not expecting this invitation, ignore this message.',
+    ],
+    'owner_alert' => [
+        'date' => 'Date: :date',
+        'invitation_sent_subject' => 'Folio: invitation sent',
+        'invitation_sent' => ':author invited :email as :role.',
+        'role_changed_subject' => 'Folio: role changed',
+        'role_changed' => ':author changed the role of :email: :role.',
+        'invoicing_changed_subject' => 'Folio: invoicing right changed',
+        'invoicing_granted' => ':author gave :email the right to handle invoices.',
+        'invoicing_removed' => ':author removed the right to handle invoices from :email.',
+        'mfa_reset_subject' => 'Folio: two-factor reset',
+        'mfa_reset' => ':author reset the two-factor authentication of :email.',
+        'account_deactivated_subject' => 'Folio: account deactivated',
+        'account_deactivated' => ':author deactivated the account of :email.',
+    ],
+    'test' => [
+        'subject' => 'Folio: test e-mail',
+        'body' => 'This e-mail confirms that Folio sends correctly with the SMTP account saved in Settings &gt; E-mail.',
+    ],
+    'mfa_reset_user' => [
+        'subject' => 'Folio: your two-factor authentication was reset',
+        'body' => 'The two-factor authentication of your account :email was reset. You will set it up again at your next sign-in.',
+        'date' => 'Date: :date',
+        'otherwise' => 'If you did not ask for this, tell the owner of the account at once and change your password.',
+    ],
+    'mfa_email' => [
+        'subject_on' => 'Folio: e-mail code turned on',
+        'subject_off' => 'Folio: e-mail code turned off',
+        'on' => 'The sign-in code by e-mail was turned on for your account :email.',
+        'off' => 'The sign-in code by e-mail was turned off for your account :email.',
+        'date' => 'Date: :date',
+        'otherwise' => 'If it was not you, change your password now and close the sessions from Settings → Active sessions.',
+    ],
+    'new_device' => [
+        'subject' => 'Folio: sign-in from a new device',
+        'intro' => 'Someone just signed in to Folio from a device Folio did not know.',
+        'account' => 'Account: :email',
+        'date' => 'Date: :date',
+        'ip' => 'IP address: :ip',
+        'browser' => 'Browser: :browser',
+        'unknown' => 'unknown',
+        'if_you' => 'If it was you, there is nothing to do.',
+        'otherwise' => 'Otherwise: change the password and close the session from Settings → Active sessions.',
+    ],
+];

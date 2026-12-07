@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an improvement for auto-entrepreneurs
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How could Folio help? Mention the screen or document involved.
+  - type: textarea
+    id: rules
+    attributes:
+      label: Legal or business rule
+      description: If the request depends on an Algerian rule (tax, invoicing, data protection), quote the source.

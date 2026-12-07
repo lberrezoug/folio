@@ -1,0 +1,12 @@
+# Behind a reverse proxy running in Docker (Caddy, Traefik, BunkerWeb...): only the web
+# container joins the proxy network; nothing publishes 80/443 on the host.
+services:
+  web:
+    networks:
+      - folio
+      - proxy
+
+networks:
+  proxy:
+    external: true
+    name: ${FOLIO_PROXY_NETWORK:?set FOLIO_PROXY_NETWORK in .env}

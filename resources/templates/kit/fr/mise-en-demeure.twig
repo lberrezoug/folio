@@ -1,0 +1,10 @@
+<p>{{ parametres.prenom }} {{ parametres.nom|upper }} — Auto-entrepreneur — NIF {{ parametres.nif }}<br>{{ parametres.adresse }}</p>
+<p>{{ entreprise.raison_sociale }}<br>À l'attention de [Nom, fonction]<br>{{ entreprise.adresse }}</p>
+<p>[Ville], le [date]</p>
+<p><strong>Objet : Mise en demeure de payer — facture {{ facture.numero }}</strong></p>
+<p>Madame, Monsieur,</p>
+<p>Par devis signé le [date], vous m'avez confié [objet de la prestation]. Les prestations ont été réalisées et réceptionnées le [date].</p>
+<p>La facture {{ facture.numero }} d'un montant de {{ facture.restant_du }}, échue le {{ facture.echeance }}, demeure impayée malgré mes relances des [dates].</p>
+<p>Je vous mets en demeure de régler cette somme sous 8 jours à compter de la réception de la présente. À défaut, j'engagerai sans autre avis toute procédure utile au recouvrement de ma créance, les frais étant à votre charge.</p>
+<p>Veuillez agréer, Madame, Monsieur, mes salutations distinguées.</p>
+<p>{{ parametres.prenom }} {{ parametres.nom }}<br>Pièces jointes : devis signé, PV de réception, facture, relances</p>

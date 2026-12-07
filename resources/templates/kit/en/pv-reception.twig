@@ -1,0 +1,15 @@
+<h2>ACCEPTANCE REPORT</h2>
+<p>Reference: {{ devis.numero }}{% if contrat.numero %} / {{ contrat.numero }}{% endif %}<br>Client: {{ entreprise.raison_sociale }}<br>Provider: {{ parametres.prenom }} {{ parametres.nom|upper }}, auto-entrepreneur, NIF {{ parametres.nif }}<br>Subject of the assignment: {{ mission.intitule }}</p>
+<p>Deliverables handed over on {{ pv.date_livraison }}:<br>{{ pv.livrables|nl2br }}</p>
+<p>Client's decision (tick):</p>
+<ul>
+<li>[ ] Accepted without reservation</li>
+<li>[ ] Accepted with reservations, to be lifted before [date]: […]</li>
+<li>[ ] Refused, with reasons: […]</li>
+</ul>
+<p>Done at [city], on [date]</p>
+<table>
+<tbody>
+<tr><td>For the Client<br>[Name, position, signature, stamp]</td><td>The Provider<br>{{ parametres.prenom }} {{ parametres.nom }}</td></tr>
+</tbody>
+</table>

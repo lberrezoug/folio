@@ -1,0 +1,57 @@
+<?php
+
+return [
+    'title' => 'Échanges',
+    'model_label' => 'échange',
+    'plural_model_label' => 'échanges',
+    'fields' => [
+        'contact' => 'Contact',
+        'date' => 'Date',
+        'type' => 'Type',
+        'summary' => 'Résumé',
+        'company' => 'Entreprise',
+    ],
+    'helpers' => [
+        'encrypted' => 'Chiffré en base.',
+    ],
+    'table' => [
+        'empty_heading' => 'Aucune interaction',
+        'empty_description' => 'Notez ici vos appels, e-mails et rendez-vous avec vos contacts.',
+    ],
+    'minutes' => [
+        'section' => 'Compte rendu',
+        'description' => 'Facultatif. Sert à produire le compte rendu en PDF et le brouillon d\'e-mail au contact. Chiffré en base. Les noms cités dans le compte rendu d\'un autre contact ne sont pas effacés par l\'anonymisation d\'un contact : évitez de nommer des tiers.',
+        'only_meeting' => 'Un compte rendu ne va qu\'avec un rendez-vous ou une visite.',
+        'fields' => [
+            'context' => 'Contexte',
+            'need' => 'Besoin prioritaire',
+            'goal' => 'Objectif',
+            'constraints' => 'Contraintes',
+            'next_step' => 'Prochaine étape',
+            'participants' => 'Participants',
+            'decisions' => 'Décisions',
+            'actions' => 'Actions à suivre',
+        ],
+        'participant_name' => 'Nom',
+        'participant_role' => 'Fonction',
+        'decision' => 'Décision',
+        'action_what' => 'Action',
+        'action_owner' => 'Responsable',
+        'action_due' => 'Échéance',
+        'add_participant' => 'Ajouter un participant',
+        'add_decision' => 'Ajouter une décision',
+        'add_action' => 'Ajouter une action',
+        'pdf' => 'Compte rendu PDF',
+        'send' => [
+            'label' => 'Envoyer le compte rendu',
+            'heading' => 'Envoyer le compte rendu au contact',
+            'description' => 'Relisez le message : rien ne part avant votre validation. L\'envoi est noté dans les échanges du contact.',
+            'submit' => 'Envoyer',
+            'to' => 'Destinataire',
+            'subject' => 'Objet',
+            'body' => 'Message',
+            'sent' => 'Compte rendu envoyé.',
+            'logged' => 'Compte rendu envoyé : :subject',
+        ],
+    ],
+];

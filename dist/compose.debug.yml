@@ -1,0 +1,6 @@
+# Troubleshooting access on the host loopback only (SSH tunnel):
+#   ssh -L <port>:127.0.0.1:<port> <server>
+services:
+  web:
+    ports:
+      - "127.0.0.1:${FOLIO_DEBUG_PORT:?set FOLIO_DEBUG_PORT in .env}:8080"

@@ -1,0 +1,14 @@
+<p>Dear {{ contact.prenom }},</p>
+<p>Thank you for your time. Here is what I noted from our meeting on {{ rdv.date }}:</p>
+<ul>
+{% if rdv.contexte %}<li><strong>Context:</strong> {{ rdv.contexte|nl2br }}</li>{% endif %}
+{% if rdv.besoin %}<li><strong>Main need:</strong> {{ rdv.besoin|nl2br }}</li>{% endif %}
+{% if rdv.objectif %}<li><strong>Goal:</strong> {{ rdv.objectif|nl2br }}</li>{% endif %}
+{% if rdv.contraintes %}<li><strong>Constraints:</strong> {{ rdv.contraintes|nl2br }}</li>{% endif %}
+{% if rdv.prochaine_etape %}<li><strong>Next step:</strong> {{ rdv.prochaine_etape|nl2br }}</li>{% endif %}
+</ul>
+{% if rdv.participants %}<p><strong>Participants:</strong><br>{{ rdv.participants|nl2br }}</p>{% endif %}
+{% if rdv.decisions %}<p><strong>Decisions:</strong><br>{{ rdv.decisions|nl2br }}</p>{% endif %}
+{% if rdv.actions %}<p><strong>Actions to follow:</strong><br>{{ rdv.actions|nl2br }}</p>{% endif %}
+<p>Please correct me if I misunderstood anything.</p>
+<p>Kind regards,<br>{{ parametres.prenom }} {{ parametres.nom }}</p>

@@ -1,0 +1,57 @@
+# Folio development environment (throw-away local credentials, never for production).
+# Start: docker compose up -d  ->  http://localhost:8080, Mailpit on http://localhost:8025
+# Tests in the app container, on the MariaDB database of the compose network (host mariadb):
+#   docker compose exec app composer test:mariadb
+
+name: folio
+
+services:
+  app:
+    build:
+      context: docker/php
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+    environment:
+      MAIL_HOST: mailpit
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.29-alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+  mariadb:
+    image: mariadb:10.11
+    ports:
+      - "127.0.0.1:3306:3306"
+    environment:
+      MARIADB_DATABASE: folio
+      MARIADB_USER: folio
+      MARIADB_PASSWORD: folio
+      MARIADB_ROOT_PASSWORD: folio-root
+    volumes:
+      - mariadb-data:/var/lib/mysql
+      - ./docker/mariadb/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  mariadb-data:

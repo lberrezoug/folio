@@ -1,0 +1,15 @@
+<h2>PROCÈS-VERBAL DE RÉCEPTION</h2>
+<p>Référence : {{ devis.numero }}{% if contrat.numero %} / {{ contrat.numero }}{% endif %}<br>Client : {{ entreprise.raison_sociale }}<br>Prestataire : {{ parametres.prenom }} {{ parametres.nom|upper }}, auto-entrepreneur, NIF {{ parametres.nif }}<br>Objet de la mission : {{ mission.intitule }}</p>
+<p>Livrables remis le {{ pv.date_livraison }} :<br>{{ pv.livrables|nl2br }}</p>
+<p>Décision du Client (cocher) :</p>
+<ul>
+<li>[ ] Réception sans réserve</li>
+<li>[ ] Réception avec réserves, à lever avant le [date] : […]</li>
+<li>[ ] Refus motivé : […]</li>
+</ul>
+<p>Fait à [ville], le [date]</p>
+<table>
+<tbody>
+<tr><td>Pour le Client<br>[Nom, fonction, signature, cachet]</td><td>Le Prestataire<br>{{ parametres.prenom }} {{ parametres.nom }}</td></tr>
+</tbody>
+</table>

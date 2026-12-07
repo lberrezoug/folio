@@ -1,0 +1,71 @@
+# Folio - written by install.sh; re-run install.sh rather than editing it.
+# Variables come from .env (same directory). COMPOSE_FILE in .env adds
+# compose.proxy.yml or compose.standalone.yml, and compose.debug.yml if wanted.
+
+name: folio
+
+x-folio: &folio
+  image: ${FOLIO_IMAGE_REPO:-ghcr.io/lberrezoug/folio}:${FOLIO_VERSION:?set FOLIO_VERSION in .env}
+  user: "${FOLIO_UID:?set FOLIO_UID in .env}:${FOLIO_GID:?set FOLIO_GID in .env}"
+  env_file: .env
+  restart: unless-stopped
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  volumes:
+    - ./storage:/app/storage
+  networks:
+    - folio
+
+services:
+  web:
+    <<: *folio
+    container_name: ${FOLIO_WEB_CONTAINER:-folio-web}
+    command: ["web"]
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+
+  # Scheduled tasks and mail queue; starts once web has migrated the database.
+  scheduler:
+    <<: *folio
+    container_name: folio-scheduler
+    command: ["scheduler"]
+    depends_on:
+      web:
+        condition: service_healthy
+
+  mariadb:
+    image: mariadb:10.11
+    container_name: folio-mariadb
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE:?set DB_DATABASE in .env}
+      MARIADB_USER: ${DB_USERNAME:?set DB_USERNAME in .env}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      # Root is never used by Folio (dumps and migrations use DB_USERNAME).
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - ./data/mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    networks:
+      - folio
+
+networks:
+  # Private network of the project, no published port. Not "internal": PHP must
+  # reach the SMTP server and the off-site backup host.
+  folio:
+    name: folio

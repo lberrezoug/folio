@@ -1,0 +1,11 @@
+<h2>DELIVERY NOTE</h2>
+<p><strong>Subject:</strong> {{ entreprise.raison_sociale }} — delivery of {{ livraison.date }}</p>
+<p><strong>Recipient:</strong> {{ livraison.destinataire }}</p>
+<p>Deliverables handed over, in accordance with quote {{ devis.numero }}:</p>
+<p>{{ livraison.livrables|nl2br }}</p>
+<p>Under our terms, you have {{ livraison.delai }} working days to sign the attached acceptance report or to let me know your reservations.</p>
+{% if livraison.reunion %}<p>I suggest a review meeting on {{ livraison.reunion }}.</p>{% endif %}
+{% if livraison.remarques %}<p>{{ livraison.remarques|nl2br }}</p>{% endif %}
+<p>Kind regards,<br>{{ parametres.prenom }} {{ parametres.nom }}</p>
+<p><strong>Received by the client (name, date and signature):</strong></p>
+<p><br><br><br><br></p>

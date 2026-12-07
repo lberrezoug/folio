@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'invitation' => [
+        'subject' => 'Folio : vous êtes invité(e)',
+        'greeting' => 'Bonjour :name,',
+        'invited_by' => ':inviter vous invite à rejoindre Folio.',
+        'open_link' => 'Ouvrez ce lien pour choisir votre mot de passe (valable jusqu\'au :expires, une seule fois) :',
+        'two_factor' => 'À votre première connexion, Folio vous demandera de configurer la double authentification.',
+        'ignore' => 'Si vous n\'attendiez pas cette invitation, ignorez ce message.',
+    ],
+    'owner_alert' => [
+        'date' => 'Date : :date',
+        'invitation_sent_subject' => 'Folio : invitation envoyée',
+        'invitation_sent' => ':author a invité :email comme :role.',
+        'role_changed_subject' => 'Folio : rôle modifié',
+        'role_changed' => ':author a changé le rôle de :email : :role.',
+        'invoicing_changed_subject' => 'Folio : droit de facturation modifié',
+        'invoicing_granted' => ':author a donné à :email le droit de gérer les factures.',
+        'invoicing_removed' => ':author a retiré à :email le droit de gérer les factures.',
+        'mfa_reset_subject' => 'Folio : double authentification réinitialisée',
+        'mfa_reset' => ':author a réinitialisé la double authentification de :email.',
+        'account_deactivated_subject' => 'Folio : compte désactivé',
+        'account_deactivated' => ':author a désactivé le compte de :email.',
+    ],
+    'test' => [
+        'subject' => 'Folio : e-mail de test',
+        'body' => 'Cet e-mail confirme que Folio envoie correctement avec le compte SMTP enregistré dans Paramètres &gt; E-mail.',
+    ],
+    'mfa_reset_user' => [
+        'subject' => 'Folio : votre double authentification a été réinitialisée',
+        'body' => 'La double authentification de votre compte :email a été réinitialisée. Vous la configurerez de nouveau à votre prochaine connexion.',
+        'date' => 'Date : :date',
+        'otherwise' => 'Si vous ne l\'avez pas demandé, prévenez tout de suite le propriétaire du compte et changez votre mot de passe.',
+    ],
+    'mfa_email' => [
+        'subject_on' => 'Folio : code par e-mail activé',
+        'subject_off' => 'Folio : code par e-mail désactivé',
+        'on' => 'Le code de connexion par e-mail a été activé sur votre compte :email.',
+        'off' => 'Le code de connexion par e-mail a été désactivé sur votre compte :email.',
+        'date' => 'Date : :date',
+        'otherwise' => 'Si ce n\'est pas vous, changez votre mot de passe tout de suite et fermez les sessions depuis Paramètres → Sessions actives.',
+    ],
+    'new_device' => [
+        'subject' => 'Folio : connexion depuis un nouvel appareil',
+        'intro' => 'Une connexion à Folio vient d\'avoir lieu depuis un appareil que Folio ne connaissait pas.',
+        'account' => 'Compte : :email',
+        'date' => 'Date : :date',
+        'ip' => 'Adresse IP : :ip',
+        'browser' => 'Navigateur : :browser',
+        'unknown' => 'inconnu',
+        'if_you' => 'Si c\'est bien vous, il n\'y a rien à faire.',
+        'otherwise' => 'Sinon : changez le mot de passe et fermez la session depuis Paramètres → Sessions actives.',
+    ],
+];

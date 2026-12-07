@@ -1,0 +1,5 @@
+<p>Bonjour [Prénom Nom],</p>
+<p>J'ai vu que [fait réel : ouverture d'un nouveau site, recrutement, croissance, nouveau projet, article de presse]. À cette étape, beaucoup d'entreprises rencontrent [difficulté fréquente dans votre métier : délais qui glissent, prestataires multiples, besoin ponctuel de compétences].</p>
+<p>Je suis {{ parametres.activite }}, à mon compte, et j'aide des clients comme vous à [bénéfice concret : gagner du temps, fiabiliser un service, réussir un projet].</p>
+<p>Accepteriez-vous un échange de 15 minutes, [jour] ou [jour], pour voir si ce sujet vous concerne ?</p>
+<p>Cordialement,<br>{{ parametres.prenom }} {{ parametres.nom }}<br>{{ parametres.activite }}<br>{{ parametres.telephone }}{% if parametres.site_web %} · {{ parametres.site_web }}{% endif %}</p>

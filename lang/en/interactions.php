@@ -1,0 +1,57 @@
+<?php
+
+return [
+    'title' => 'Interactions',
+    'model_label' => 'interaction',
+    'plural_model_label' => 'interactions',
+    'fields' => [
+        'contact' => 'Contact',
+        'date' => 'Date',
+        'type' => 'Type',
+        'summary' => 'Summary',
+        'company' => 'Company',
+    ],
+    'helpers' => [
+        'encrypted' => 'Encrypted in the database.',
+    ],
+    'table' => [
+        'empty_heading' => 'No interactions',
+        'empty_description' => 'Log your calls, emails and meetings with your contacts here.',
+    ],
+    'minutes' => [
+        'section' => 'Minutes',
+        'description' => 'Optional. Used to produce the minutes as a PDF and the e-mail draft to the contact. Encrypted in the database. Names quoted in the minutes of another contact are not erased when a contact is anonymised: avoid naming third parties.',
+        'only_meeting' => 'Minutes only go with a meeting or a visit.',
+        'fields' => [
+            'context' => 'Context',
+            'need' => 'Main need',
+            'goal' => 'Goal',
+            'constraints' => 'Constraints',
+            'next_step' => 'Next step',
+            'participants' => 'Participants',
+            'decisions' => 'Decisions',
+            'actions' => 'Actions to follow',
+        ],
+        'participant_name' => 'Name',
+        'participant_role' => 'Role',
+        'decision' => 'Decision',
+        'action_what' => 'Action',
+        'action_owner' => 'Owner',
+        'action_due' => 'Due date',
+        'add_participant' => 'Add a participant',
+        'add_decision' => 'Add a decision',
+        'add_action' => 'Add an action',
+        'pdf' => 'Minutes PDF',
+        'send' => [
+            'label' => 'Send the minutes',
+            'heading' => 'Send the minutes to the contact',
+            'description' => 'Review the message: nothing is sent before you confirm. The e-mail is noted in the contact\'s exchanges.',
+            'submit' => 'Send',
+            'to' => 'Recipient',
+            'subject' => 'Subject',
+            'body' => 'Message',
+            'sent' => 'Minutes sent.',
+            'logged' => 'Minutes sent: :subject',
+        ],
+    ],
+];

@@ -1,0 +1,6 @@
+<p>Dear {{ contact.prenom }},</p>
+<p><strong>Done:</strong><br>{{ avancement.realise|nl2br }}</p>
+<p><strong>Planned next week:</strong><br>{{ avancement.prevu|nl2br }}</p>
+<p><strong>Points of attention:</strong> [blocker, decision needed, missing access]</p>
+<p><strong>Overall progress:</strong> {{ avancement.pourcentage }} %{% if avancement.livraison_prevue %}, delivery still planned on {{ avancement.livraison_prevue }}{% endif %}</p>
+<p>Kind regards,<br>{{ parametres.prenom }} {{ parametres.nom }}</p>

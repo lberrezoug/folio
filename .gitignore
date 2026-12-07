@@ -1,0 +1,57 @@
+# # Secrets and environment
+.env
+.env.*
+!.env.example
+auth.json
+*.pem
+*.key
+
+# # Laravel
+/vendor/
+/node_modules/
+/public/build/
+/public/css/filament
+/public/hot
+/public/js/filament
+/public/css/relaticle
+/public/js/relaticle
+/public/storage
+/storage/*.key
+/storage/pail
+/storage/app/private/
+/storage/app/backup/
+/storage/logs/*.log
+/bootstrap/cache/*.php
+.phpunit.result.cache
+/.phpunit.cache
+
+# # Backups and data exports
+*.sql
+# Dev database bootstrap (creates folio_test), not a dump.
+!docker/mariadb/init.sql
+*.sql.gz
+*.dump
+*.zip
+/backups/
+
+# # Tools and OS
+/.idea/
+/.vscode/
+/.fleet/
+.DS_Store
+Thumbs.db
+npm-debug.log
+yarn-error.log
+Homestead.json
+Homestead.yaml
+
+# # Laravel skeleton additions
+.phpactor.json
+/public/fonts-manifest.dev.json
+/public/fonts/filament
+_ide_helper.php
+/.zed
+/.nova
+/database/*.sqlite
+
+

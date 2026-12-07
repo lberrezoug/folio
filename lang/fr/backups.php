@@ -1,0 +1,68 @@
+<?php
+
+return [
+    'navigation' => 'Sauvegardes',
+    'title' => 'Sauvegardes',
+    'empty' => 'Aucune sauvegarde pour le moment.',
+    'unreachable' => 'Disque de sauvegarde injoignable : :disks. Ses archives ne sont pas listées.',
+    'about' => 'Une sauvegarde a lieu chaque nuit. Les archives sont chiffrées : il faut le mot de passe de sauvegarde défini sur le serveur (BACKUP_ARCHIVE_PASSWORD) pour en ouvrir une, et la clé de l\'application pour la restaurer. Conservez les deux hors ligne. Les anciennes archives sont supprimées selon les règles de conservation, les manuelles comprises.',
+    'columns' => [
+        'date' => 'Date',
+        'name' => 'Fichier',
+        'type' => 'Type',
+        'location' => 'Emplacement',
+        'size' => 'Taille',
+    ],
+    'types' => [
+        'automatic' => 'Automatique',
+        'manual' => 'Manuelle',
+        'uploaded' => 'Envoyée',
+    ],
+    'run' => [
+        'action' => 'Lancer une sauvegarde maintenant',
+        'modal_description' => 'La base de données et les fichiers sont sauvegardés en arrière-plan. Le démarrage prend moins d\'une minute.',
+        'queued' => 'Sauvegarde demandée',
+    ],
+    'state' => [
+        'pending' => 'Une sauvegarde manuelle est en attente ou en cours. Cette page s\'actualise toute seule.',
+        'failed' => 'La dernière sauvegarde manuelle a échoué. Consultez les journaux du serveur, puis réessayez.',
+    ],
+    'restore' => [
+        'action' => 'Restaurer',
+        'modal_description' => 'Folio revient à l\'état de cette sauvegarde : données, fichiers, utilisateurs, mots de passe, double authentification et paramètres. Une sauvegarde de l\'état actuel est faite avant. Folio est indisponible pendant l\'opération et chacun doit se reconnecter.',
+        'source' => 'Archive :name du :date.',
+        'no_loss' => 'Aucun document numéroté ni paiement n\'a été ajouté depuis cette sauvegarde. Les autres changements faits depuis sont perdus.',
+        'losses' => 'Perdus par cette restauration : :documents document(s) numéroté(s) et :payments paiement(s) ajoutés depuis cette sauvegarde, ainsi que tous les autres changements.',
+        'reenter' => 'La numérotation revient à l\'état de la sauvegarde. Notez ces numéros et ressaisissez les documents, dans cet ordre, avant d\'en émettre de nouveaux.',
+        'accept_losses' => 'Je comprends que tout ce qui a été saisi après cette sauvegarde est perdu',
+        'type_word' => 'Saisissez :word pour confirmer',
+        'word' => 'RESTAURER',
+        'wrong_word' => 'Le mot de confirmation ne correspond pas.',
+        'queued' => 'Restauration demandée',
+        'bad_key' => 'La clé de l\'application n\'est pas valide. Copiez toute la valeur de APP_KEY, base64: compris.',
+        'elsewhere' => 'Sauvegarde d\'une autre installation',
+        'elsewhere_help' => 'Seulement si l\'archive a été faite avec un autre mot de passe de sauvegarde ou une autre clé d\'application. Ils servent à cette restauration et ne sont pas conservés.',
+        'archive_password' => 'Mot de passe de sauvegarde de cette installation',
+        'old_app_key' => 'Clé d\'application (APP_KEY) de cette installation',
+        'busy' => 'Une sauvegarde ou une restauration est déjà en cours.',
+        'safety_failed' => 'La sauvegarde de l\'état actuel a échoué : rien n\'a été restauré.',
+        'files_failed' => 'Les fichiers n\'ont pas pu être remplacés : rien n\'a été restauré.',
+        'interrupted' => 'La restauration a été interrompue. Vérifiez les données, puis recommencez.',
+        'state' => [
+            'pending' => 'Une restauration est en attente ou en cours. Elle démarre en moins d\'une minute.',
+            'done' => 'La restauration a réussi.',
+            'failed' => 'La restauration a échoué.',
+        ],
+    ],
+    'upload' => [
+        'heading' => 'Envoyer un fichier de sauvegarde',
+        'help' => 'Une sauvegarde zip conservée sur votre ordinateur rejoint la liste, d\'où elle peut être restaurée.',
+        'invalid' => 'Ce fichier n\'est pas une sauvegarde Folio.',
+        'failed' => 'Le fichier n\'a pas pu être envoyé. Vérifiez que c\'est une sauvegarde Folio, puis recommencez.',
+    ],
+    'download' => [
+        'action' => 'Télécharger',
+        'modal_description' => 'L\'archive contient toutes vos données. Elle reste chiffrée : conservez-la en lieu sûr.',
+        'gone' => 'Cette archive n\'existe plus.',
+    ],
+];

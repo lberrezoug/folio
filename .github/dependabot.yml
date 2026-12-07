@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Africa/Algiers
+    open-pull-requests-limit: 10
+    groups:
+      laravel-filament:
+        patterns: ["laravel/*", "filament/*", "livewire/*"]
+      outillage:
+        dependency-type: development
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Africa/Algiers

@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\TaskStatus;
+use Carbon\CarbonImmutable;
+use Database\Factories\MissionTaskFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * Task of a mission. Switching to "faite" dates the completion (today,
+ * unless a date is entered); it is what the weekly progress update reads.
+ *
+ * @property int $id
+ * @property int $mission_id
+ * @property string $title
+ * @property TaskStatus $status
+ * @property CarbonImmutable|null $due_on
+ * @property CarbonImmutable|null $done_on
+ * @property int $position
+ * @property-read Mission $mission
+ */
+#[Fillable(['title', 'status', 'due_on', 'done_on', 'position'])]
+class MissionTask extends Model
+{
+    /** @use HasFactory<MissionTaskFactory> */
+    use HasFactory;
+
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'status' => 'todo',
+    ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $task): void {
+            if ($task->status !== TaskStatus::Done) {
+                $task->done_on = null;
+            } elseif ($task->done_on === null) {
+                $task->done_on = CarbonImmutable::today();
+            }
+        });
+    }
+
+    /**
+     * @return BelongsTo<Mission, $this>
+     */
+    public function mission(): BelongsTo
+    {
+        return $this->belongsTo(Mission::class);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => TaskStatus::class,
+            'due_on' => 'immutable_date',
+            'done_on' => 'immutable_date',
+            'position' => 'integer',
+        ];
+    }
+}

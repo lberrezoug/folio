@@ -1,0 +1,16 @@
+<h2>FICHE DE LANCEMENT</h2>
+<table>
+<thead>
+<tr><th>Rubrique</th><th>Information</th></tr>
+</thead>
+<tbody>
+<tr><td>Client / réf. devis</td><td>{{ entreprise.raison_sociale }} / {{ devis.numero }}</td></tr>
+<tr><td>Interlocuteur principal</td><td>{{ fiche.contact_principal }}</td></tr>
+<tr><td>Décideur / valideur</td><td>{{ fiche.decideur }}</td></tr>
+<tr><td>Contact opérationnel</td><td>{{ fiche.contact_operationnel }}</td></tr>
+<tr><td>Accès fournis</td><td>{{ fiche.acces|nl2br }}</td></tr>
+<tr><td>Date de démarrage</td><td>{{ fiche.date_demarrage }}</td></tr>
+<tr><td>Date de livraison prévue</td><td>{{ fiche.date_livraison_prevue }}</td></tr>
+<tr><td>Jour et heure du point hebdo</td><td>{{ fiche.point_hebdo }}</td></tr>
+</tbody>
+</table>

@@ -1,0 +1,4 @@
+# The MariaDB 11.x client requires TLS by default; the database server (mariadb:10.11)
+# runs without TLS on the project's private Docker network. Used by mariadb-dump (backups).
+[client]
+skip-ssl
