@@ -177,6 +177,7 @@ The user guide is built into Folio (user menu > Help, in French and English). Te
 | --- | --- |
 | [`docs/deployment.md`](docs/deployment.md) | Deployment with `install.sh`, reverse proxy, checks, updates, rollback |
 | [`docs/security.md`](docs/security.md) | Every security measure, where it is implemented and how it is tested |
+| [`docs/api.md`](docs/api.md) | Optional read-only API, with its [OpenAPI file](docs/openapi.yaml) |
 | [`docs/backup-restore.md`](docs/backup-restore.md) | Backup contents and restore procedures |
 | [`docs/interface.md`](docs/interface.md) | Interface, theme and dashboard |
 | [`docs/translations.md`](docs/translations.md) | Adding or maintaining a language |

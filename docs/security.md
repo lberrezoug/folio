@@ -136,6 +136,24 @@ The logo (PNG or JPG, 2 MB at most) is stored on the private `local` disk under 
 - Full export reserved to the owner (page and route), password asked again, operation recorded in the `compliance` log; account secrets (password, MFA, backup codes, `remember_token`) never exported
 - Export archive on the private disk (UUID name), excluded from backups; downloaded through a one-hour signed link bound to the account, MFA required, `Cache-Control: no-store`, archive deleted after sending and purged hourly otherwise; CSVs neutralized against formula injection
 
+## Read-only API
+
+Details in `docs/api.md`.
+
+- Off by default (404 on every path of `/api`), turned on by the owner with the password; GET only.
+- Tokens: random, shown once, SHA-256 fingerprint stored, explicit read permissions, expiry of a
+  year at most, optional IP list. Sent in the `Authorization` header only.
+- A token is revoked for good when its creator is disabled or no longer owner. It is also refused
+  when its fingerprint is missing from `storage/app/api/token-seals.json` (outside database and
+  backups), so that loading an older database cannot revive a revoked token.
+- Backups made by Folio and the full export contain no token; a restore or a data reset destroys
+  the tokens and turns the API off.
+- No session, no cookie, no CORS; `Cache-Control: no-store`; rate limits per token and per address
+  for refused attempts.
+- Responses are built field by field (`App\Support\Api\ApiPayload`), never from a whole model.
+- Activity log: on and off, token creation and revocation, one use entry per token and per day,
+  without token or address. Other owners are alerted by e-mail when a token is created.
+
 ## HTTP headers
 
 The global middleware `App\Http\Middleware\SecurityHeaders` adds them to every response, including redirects and errors. They are covered by automated tests.

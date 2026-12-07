@@ -108,6 +108,13 @@ Follow this when the production database or files are lost. It starts from the *
 
 Payments and invoices entered after the backup must be re-entered from paper records or e-mails. The next invoice number resumes after the last restored number; if invoices had been issued after the backup, re-enter them **in order and with their original number** before any new issuance, so as not to create a gap or a duplicate.
 
+## Read-only API tokens
+
+Backups made by Folio do not contain the API tokens, and `storage/app/api/` is not backed up. A
+restore or a data reset made in Folio destroys the tokens and turns the API off. After loading a SQL
+dump by hand, tokens revoked since the dump stay refused; still, check **Settings > API**. After a
+move to a new server, create new tokens.
+
 ## Demo data and reset
 
 "Settings > Demo data and reset" (owner only) loads fictitious records into an empty database, without creating an account or changing a setting. The reset erases the business data, its files and the numbering (the service catalogue only if asked), and keeps accounts, settings, templates, pipeline stages, the processing register, the activity log and the backups. It asks for an acknowledgement of the 10-year retention, a typed word and the password, runs on the `backups` queue in maintenance mode, and first takes a backup (`folio-before-reset-...zip`): restoring it undoes the reset.

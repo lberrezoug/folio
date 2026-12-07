@@ -4,6 +4,14 @@ All notable changes are listed here, newest first. Versions follow [Semantic Ver
 Each version is also published as a GitHub release and as a Docker image
 (`ghcr.io/lberrezoug/folio:<version>`).
 
+## Unreleased
+
+- Optional read-only API (`/api/v1`) to give another program the clients, contacts, contracts and missions:
+  off by default, tokens with permissions, expiry and IP restriction, managed in Settings > API (owner).
+  See `docs/api.md`.
+- Companies have a "Sharing with the API" field (owner): automatic (clients only), always or never.
+- Restoring a backup or resetting the data destroys the API tokens and turns the API off.
+
 ## 1.17.0
 
 - Inbound requests: "Check now" button, and a notice when the mailbox is not read.

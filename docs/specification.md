@@ -48,6 +48,7 @@ Each module is a Filament resource: everything that is a setting, a text or a te
 | Dashboard | Revenue collected for the month and year, remaining room under the 5,000,000 DA (Algerian dinar) ceiling, estimated IFU (single flat-rate tax), weighted pipeline, overdue invoices, conversion rate, today's actions | Period, targets |
 | Tax | Book of collected revenue, CSV/PDF export by month, deadline reminders | Deadlines |
 | Compliance | Processing register, export of a contact's data, anonymization after the retention period | Retention periods |
+| API | Optional read-only API (`/api/v1`) giving another program the clients, contacts, contracts and missions, without amounts or tax identifiers; off by default (`docs/api.md`) | On or off, tokens, sharing per company |
 | Administration | Four roles (owner, accountant, read-only administrator, sales), any number of accounts per role, invitations, per-user invoicing right, audit log, active sessions | Users and roles |
 
 Built-in accounting rule: an issued invoice can be neither modified nor deleted; it is kept for 10 years even if the contact requests erasure of their data.
@@ -72,7 +73,7 @@ The measures the code enforces are listed in `docs/security.md`. This section st
 ### Access
 
 - HTTPS on a dedicated domain, provided by the reverse proxy; HTTP redirected to HTTPS
-- No public page: every URL redirects to the login; `X-Robots-Tag: noindex` header and a closed `robots.txt`
+- No public page: every URL redirects to the login, except `/api`, which answers 404 until the owner turns the read-only API on, then asks for a token; `X-Robots-Tag: noindex` header and a closed `robots.txt`
 - No self-registration: accounts are created by the owner, by invitation
 - Mandatory two-factor authentication: authenticator app (TOTP) with recovery codes kept offline, and/or a code sent by e-mail
 - Login rate limiting (5 attempts per minute, then escalating lockout), passwords hashed with Argon2id
@@ -107,6 +108,7 @@ These points are the responsibility of the organisation that runs Folio:
 - Retention: prospects with no interaction for 3 years (configurable) are flagged for anonymization; clients are kept for the duration of the relationship, accounting records for 10 years
 - Data subject rights: export and anonymization per contact from the interface
 - The host, as data processor, is listed in the processing register
+- A program allowed to read the API is a recipient: record it in the register, with its purpose and retention, and check the transfer rules if it is hosted abroad
 - Have a written procedure for a breach: isolate, assess, notify the ANPDP and the persons concerned within the legal deadlines
 
 ### Operating recommendations
