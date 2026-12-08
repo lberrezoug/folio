@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Access;
 use App\Enums\Area;
 use App\Enums\Role;
+use App\Support\Api\ApiTokens;
 use App\Support\Auth\MfaChangeNotifier;
 use App\Support\Locales;
 use Carbon\CarbonImmutable;
@@ -43,6 +44,16 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery, InteractsWithEmailAuthentication, Notifiable;
+
+    protected static function booted(): void
+    {
+        // API tokens do not outlive the account or the role that created them.
+        static::updated(function (self $user): void {
+            if ($user->wasChanged(['role', 'disabled_at']) && (! $user->isOwner() || ! $user->isActive())) {
+                app(ApiTokens::class)->revokeAllOf($user);
+            }
+        });
+    }
 
     /**
      * Language of the e-mails and notifications sent to this user (Laravel reads it).

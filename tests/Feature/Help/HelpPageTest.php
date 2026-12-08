@@ -99,7 +99,7 @@ describe('help catalog', function () {
             }
         }
 
-        expect($written)->toBe(23);
+        expect($written)->toBe(24);
     });
 
     it('has no help file outside the catalog', function () {

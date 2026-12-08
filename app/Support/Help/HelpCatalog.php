@@ -19,7 +19,7 @@ final class HelpCatalog
         'prospecting' => ['inbound-requests', 'companies-and-contacts', 'interactions', 'opportunities-and-pipeline'],
         'sales' => ['catalogue', 'quotes-and-proformas', 'invoices-and-credit-notes', 'document-layouts', 'payments', 'dunning', 'revenue-book'],
         'missions' => ['missions-and-acceptance', 'proposals', 'contracts-and-templates'],
-        'settings' => ['business-settings', 'e-mail', 'users-and-security', 'export-and-anonymisation', 'backups'],
+        'settings' => ['business-settings', 'e-mail', 'users-and-security', 'export-and-anonymisation', 'api', 'backups'],
     ];
 
     /**

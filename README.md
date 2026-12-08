@@ -83,6 +83,8 @@ translation.
   optional off-site copy over SFTP.
 - Demo data and a guarded data reset, a full data export, and invitations by a single-use link.
 - A built-in user guide in French and English, with screenshots.
+- An optional [read-only API](docs/api.md) to give another program your clients, contacts, contracts and
+  missions without typing them again. Off by default; no amount, tax identifier or accounting record is sent.
 
 ## Screenshots
 
@@ -177,6 +179,7 @@ The user guide is built into Folio (user menu > Help, in French and English). Te
 | --- | --- |
 | [`docs/deployment.md`](docs/deployment.md) | Deployment with `install.sh`, reverse proxy, checks, updates, rollback |
 | [`docs/security.md`](docs/security.md) | Every security measure, where it is implemented and how it is tested |
+| [`docs/api.md`](docs/api.md) | Optional read-only API, with its [OpenAPI file](docs/openapi.yaml) |
 | [`docs/backup-restore.md`](docs/backup-restore.md) | Backup contents and restore procedures |
 | [`docs/interface.md`](docs/interface.md) | Interface, theme and dashboard |
 | [`docs/translations.md`](docs/translations.md) | Adding or maintaining a language |
@@ -189,7 +192,8 @@ Folio holds personal and financial data, so security is built in rather than con
 
 - **Access**: no public page and no self-registration. Two-factor authentication is mandatory for every
   account. Progressive lockout after failed sign-ins, Argon2id passwords, encrypted sessions. New users are
-  invited by a single-use, signed link valid for 48 hours.
+  invited by a single-use, signed link valid for 48 hours. The optional read-only API is off until the owner
+  turns it on, and then requires a token with explicit read permissions and an expiry.
 - **Permissions**: one table of rights for the four roles, enforced by policies on every page, action and
   dashboard widget. Sensitive actions ask for the password again.
 - **Data**: tax IDs, bank details, contact e-mails and phones, and notes are encrypted at rest; contacts are

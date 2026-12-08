@@ -36,6 +36,9 @@ final class PortableDump
         'migrations', 'password_reset_tokens', 'sessions',
     ];
 
+    /** API access tokens: kept out of backups, a restore must never bring a revoked one back. */
+    public const TOKEN_TABLE = 'api_tokens';
+
     /** Amount columns (decimal 14,2) whose sum is checked on restore. */
     public const MONEY_COLUMNS = [
         'credit_notes' => ['amount'],
@@ -49,7 +52,7 @@ final class PortableDump
     /**
      * Writes the dump to $path, line by line to bound memory.
      */
-    public function write(string $path): void
+    public function write(string $path, bool $withTokens = false): void
     {
         $handle = fopen($path, 'wb');
 
@@ -69,7 +72,7 @@ final class PortableDump
             $counts = [];
             $this->put($handle, '"tables":{');
 
-            foreach ($this->tables() as $index => $table) {
+            foreach ($this->tables($withTokens) as $index => $table) {
                 $counts[$table] = $this->writeTable($handle, $table, $index === 0);
             }
 
@@ -88,9 +91,10 @@ final class PortableDump
      *
      * @return list<string>
      */
-    public function tables(): array
+    public function tables(bool $withTokens = false): array
     {
-        $tables = array_diff(Schema::getTableListing(schemaQualified: false), self::EXCLUDED_TABLES);
+        $excluded = $withTokens ? self::EXCLUDED_TABLES : [...self::EXCLUDED_TABLES, self::TOKEN_TABLE];
+        $tables = array_diff(Schema::getTableListing(schemaQualified: false), $excluded);
         sort($tables);
 
         return array_values(array_unique($tables));

@@ -103,10 +103,20 @@ Follow this when the production database or files are lost. It starts from the *
 
 5. Put the private files back: copy the archive's `private/` folder into `storage/app/private/` (same paths), then `chmod -R u+rwX,go-rwx storage/app/private`.
 6. Check that the production `.env` has the same `APP_KEY` as at backup time.
-7. `php artisan migrate --force` (applies migrations newer than the backup, if any), `php artisan optimize`, then `php artisan up`.
+7. `php artisan migrate --force` (applies migrations newer than the backup, if any), `php artisan folio:api:reset`, `php artisan optimize`, then `php artisan up`.
 8. Check: login with MFA, an invoice and its PDF, a payment attachment, the dashboard (revenue and ceiling identical to the last known figures).
 
 Payments and invoices entered after the backup must be re-entered from paper records or e-mails. The next invoice number resumes after the last restored number; if invoices had been issued after the backup, re-enter them **in order and with their original number** before any new issuance, so as not to create a gap or a duplicate.
+
+## Read-only API tokens
+
+The dump Folio restores from does not contain the API tokens, and `storage/app/api/` is not backed
+up. The native database dump of the same archive does hold the token fingerprints (never a token):
+without their seal file they open nothing. A
+restore or a data reset made in Folio destroys the tokens and turns the API off. After loading a SQL
+dump by hand, tokens revoked since the dump stay refused, but Folio cannot notice the load: older
+sharing choices come back and clients are not told to read again. Run `php artisan folio:api:reset`. After a
+move to a new server, create new tokens.
 
 ## Demo data and reset
 

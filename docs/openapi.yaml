@@ -1,0 +1,328 @@
+openapi: 3.1.0
+info:
+  title: Folio read-only API
+  version: "1"
+  description: >-
+    Reads companies, contacts, contracts and missions. Off by default: every path then answers 404.
+    See docs/api.md.
+servers:
+  - url: https://folio.example.com/api/v1
+security:
+  - token: []
+paths:
+  /status:
+    get:
+      summary: Check the connection and the token
+      description: "Any valid token."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/Status'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "429": {$ref: '#/components/responses/E429'}
+  /companies:
+    get:
+      summary: Shared companies
+      description: "Permission companies:read."
+      parameters:
+        - {$ref: '#/components/parameters/UpdatedSince'}
+        - {$ref: '#/components/parameters/PerPage'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/Company'}}
+                  meta: {$ref: '#/components/schemas/Meta'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+  /companies/{id}:
+    get:
+      summary: One company
+      description: "Permission companies:read."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/Company'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "429": {$ref: '#/components/responses/E429'}
+  /companies/{id}/contacts:
+    get:
+      summary: Contacts of one company
+      description: "Permission contacts:read."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/UpdatedSince'}
+        - {$ref: '#/components/parameters/PerPage'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/Contact'}}
+                  meta: {$ref: '#/components/schemas/Meta'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+  /contacts:
+    get:
+      summary: Contacts of every shared company
+      description: "Permission contacts:read."
+      parameters:
+        - {$ref: '#/components/parameters/UpdatedSince'}
+        - {$ref: '#/components/parameters/PerPage'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/Contact'}}
+                  meta: {$ref: '#/components/schemas/Meta'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+  /contracts:
+    get:
+      summary: Numbered contracts
+      description: "Permission engagements:read."
+      parameters:
+        - {$ref: '#/components/parameters/UpdatedSince'}
+        - {$ref: '#/components/parameters/PerPage'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/Contract'}}
+                  meta: {$ref: '#/components/schemas/Meta'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+  /missions:
+    get:
+      summary: Missions
+      description: "Permission engagements:read."
+      parameters:
+        - {$ref: '#/components/parameters/UpdatedSince'}
+        - {$ref: '#/components/parameters/PerPage'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/Mission'}}
+                  meta: {$ref: '#/components/schemas/Meta'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+  /deletions:
+    get:
+      summary: Records deleted or withdrawn from sharing
+      description: "Any valid token; removed companies, plus the types its permissions cover."
+      parameters:
+        - {$ref: '#/components/parameters/UpdatedSince'}
+        - {$ref: '#/components/parameters/PerPage'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/Deletion'}}
+                  meta: {$ref: '#/components/schemas/Meta'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+components:
+  securitySchemes:
+    token: {type: http, scheme: bearer}
+  parameters:
+    UpdatedSince:
+      name: updated_since
+      in: query
+      description: ISO 8601 date, or date and time with its offset.
+      schema: {type: string}
+    PerPage:
+      name: per_page
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 200, default: 50}
+    Cursor:
+      name: cursor
+      in: query
+      description: meta.next_cursor of the previous page.
+      schema: {type: string}
+  responses:
+    E401:
+      description: Missing or invalid token
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    E403:
+      description: Address or permission refused
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    E404:
+      description: Not found, or API off
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    E422:
+      description: Invalid parameter
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    E429:
+      description: Too many requests
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    Company:
+      type: object
+      additionalProperties: false
+      required: [id, legal_name, locale, created_at, updated_at]
+      properties:
+        id: {type: string, format: uuid}
+        legal_name: {type: string}
+        locale: {type: string}
+        created_at: {type: [string, 'null'], format: date-time}
+        updated_at: {type: [string, 'null'], format: date-time}
+    Contact:
+      type: object
+      additionalProperties: false
+      required: [id, company_id, first_name, last_name, job_title, email, anonymized_at, created_at, updated_at]
+      properties:
+        id: {type: string, format: uuid}
+        company_id: {type: string, format: uuid}
+        first_name: {type: [string, 'null']}
+        last_name: {type: [string, 'null']}
+        job_title: {type: [string, 'null']}
+        email: {type: [string, 'null'], format: email}
+        anonymized_at: {type: [string, 'null'], format: date-time}
+        created_at: {type: [string, 'null'], format: date-time}
+        updated_at: {type: [string, 'null'], format: date-time}
+    Contract:
+      type: object
+      additionalProperties: false
+      required: [id, company_id, type, reference, title, status, issued_on, signed_on, starts_on, ends_on, created_at, updated_at]
+      properties:
+        id: {type: string, format: uuid}
+        company_id: {type: string, format: uuid}
+        type: {type: string, enum: [contract, addendum, nda]}
+        reference: {type: [string, 'null']}
+        title: {type: string}
+        status: {type: string, enum: [issued, signed, cancelled]}
+        issued_on: {type: [string, 'null'], format: date}
+        signed_on: {type: [string, 'null'], format: date}
+        starts_on: {type: [string, 'null'], format: date}
+        ends_on: {type: [string, 'null'], format: date}
+        created_at: {type: [string, 'null'], format: date-time}
+        updated_at: {type: [string, 'null'], format: date-time}
+    Mission:
+      type: object
+      additionalProperties: false
+      required: [id, company_id, title, status, starts_on, planned_end_on, ended_on, created_at, updated_at]
+      properties:
+        id: {type: string, format: uuid}
+        company_id: {type: string, format: uuid}
+        title: {type: string}
+        status: {type: string, enum: [planned, in_progress, delivered, closed, cancelled]}
+        starts_on: {type: [string, 'null'], format: date}
+        planned_end_on: {type: [string, 'null'], format: date}
+        ended_on: {type: [string, 'null'], format: date}
+        created_at: {type: [string, 'null'], format: date-time}
+        updated_at: {type: [string, 'null'], format: date-time}
+    Deletion:
+      type: object
+      additionalProperties: false
+      required: [type, id, reason, removed_at]
+      properties:
+        type: {type: string, enum: [company, contact, contract, mission]}
+        id: {type: string, format: uuid}
+        reason: {type: string, enum: [deleted, withdrawn]}
+        removed_at: {type: [string, 'null'], format: date-time}
+    Status:
+      type: object
+      additionalProperties: false
+      required: [api_version, server_time, dataset_id, permissions, token_expires_at, client_ip]
+      properties:
+        api_version: {type: string}
+        server_time: {type: string, format: date-time}
+        dataset_id: {type: string, format: uuid}
+        permissions: {type: array, items: {type: string, enum: ['companies:read', 'contacts:read', 'engagements:read']}}
+        token_expires_at: {type: string, format: date-time}
+        client_ip: {type: [string, 'null']}
+    Meta:
+      type: object
+      additionalProperties: false
+      required: [per_page, next_cursor]
+      properties:
+        per_page: {type: integer}
+        next_cursor: {type: [string, 'null']}
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error: {type: object, additionalProperties: false, required: [code, message], properties: {code: {type: string}, message: {type: string}}}

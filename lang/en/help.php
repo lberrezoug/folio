@@ -41,6 +41,7 @@ return [
             'e-mail' => 'E-mail (sending and receiving)',
             'users-and-security' => 'Users and security',
             'export-and-anonymisation' => 'Export and anonymisation',
+            'api' => 'Read-only API',
             'backups' => 'Backups and restore',
         ],
     ],

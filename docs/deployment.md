@@ -258,6 +258,13 @@ These apply to a proxy with a WAF and automatic bans; Caddy alone has none of th
   add a looser limit for `^/livewire` (429s also count towards banning).
 - **Country restriction**: someone abroad is blocked; keep a fallback access, for example an SSH tunnel to the troubleshooting port.
 
+### Read-only API behind such a proxy
+
+Only if the owner turns the API on (`docs/api.md`). The caller is a program: a bot challenge on
+`/api/` blocks it, and its refused calls (401, 403, 404, 429) count towards automatic bans. Exempt
+`/api/` from the bot challenge only; keep the firewall and the rate limits. Check with
+`/api/v1/status` that `client_ip` is the caller's address and not the proxy's.
+
 ## 6. Update, rollback, failed migration
 
 Update: the command of section 2 with the new version, run as the same non-root user (commands and
@@ -272,6 +279,11 @@ docker compose stop web scheduler
 gunzip -c storage/backups/pre-migrate/<file>.sql.gz | \
   docker compose exec -T mariadb sh -c 'MYSQL_PWD="$MARIADB_PASSWORD" mariadb -u "$MARIADB_USER" "$MARIADB_DATABASE"'
 ```
+
+If the version you return to has the read-only API (command `folio:api:reset`), close it before
+Folio is reachable again: after loading the dump and setting `FOLIO_VERSION` in `.env`, run
+`docker compose run --rm web php artisan folio:api:reset`, and only then `docker compose up -d` or
+`install.sh`.
 
 Failed migration: the web container stops and writes `storage/backups/pre-migrate/MIGRATION-FAILED`
 (version, date, dump taken just before). It then refuses to restart, without taking another dump, as

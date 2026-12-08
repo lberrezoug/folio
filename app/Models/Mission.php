@@ -4,7 +4,10 @@ namespace App\Models;
 
 use App\Casts\AsBigDecimal;
 use App\Enums\MissionStatus;
+use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
+use App\Models\Concerns\MarksCompanyAsClient;
+use App\Models\Concerns\ReportsApiRemoval;
 use App\Support\Locales;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -43,6 +46,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Collection<int, Invoice> $invoices
  * @property-read Collection<int, AcceptanceReport> $acceptanceReports
  * @property-read Collection<int, InterventionReport> $interventionReports
+ * @property string $public_id
  */
 #[Fillable([
     'company_id', 'contact_id', 'sales_document_id', 'contract_id', 'title', 'status',
@@ -51,7 +55,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Mission extends Model
 {
     /** @use HasFactory<MissionFactory> */
-    use HasFactory, LogsModelActivity;
+    use HasFactory, HasPublicId, LogsModelActivity, MarksCompanyAsClient, ReportsApiRemoval;
 
     /** @var list<string> */
     protected array $sensitiveAttributes = [];
@@ -172,6 +176,11 @@ class Mission extends Model
     public function sheets(): HasMany
     {
         return $this->hasMany(MissionSheet::class)->orderBy('id');
+    }
+
+    public function makesClient(): bool
+    {
+        return $this->status !== MissionStatus::Cancelled && ($this->wasRecentlyCreated || $this->wasChanged('status'));
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Support\Data;
 
 use App\Settings\DocumentSettings;
+use App\Support\Api\ApiAccess;
 use App\Support\Backup\ManualBackup;
 use App\Support\Backup\Restorer;
 use Illuminate\Support\Facades\Artisan;
@@ -26,7 +27,7 @@ class DataReset
     public const SAFETY_PREFIX = 'before-reset-';
 
     public const ERASED = [
-        'acceptance_reports', 'companies', 'contact_emails', 'contacts', 'contracts', 'credit_notes',
+        'acceptance_reports', 'api_removals', 'api_tokens', 'companies', 'contact_emails', 'contacts', 'contracts', 'credit_notes',
         'document_counters', 'document_versions', 'documents', 'dunning_drafts', 'inbound_requests',
         'interactions', 'intervention_reports', 'invoice_lines', 'invoices', 'mission_checklist_items',
         'mission_sheets', 'mission_tasks', 'missions', 'opportunities', 'payments', 'sales_document_lines', 'sales_documents',
@@ -65,6 +66,7 @@ class DataReset
             }
 
             $this->erase($catalogue, $requestedBy);
+            app(ApiAccess::class)->forgetSeals();
             $this->deleteFiles();
         } finally {
             if (! $wasDown) {
@@ -89,6 +91,8 @@ class DataReset
                 foreach ($tables as $table) {
                     DB::table($table)->delete();
                 }
+
+                app(ApiAccess::class)->closeInDatabase();
 
                 // Queued e-mails would refer to erased records.
                 DB::table('jobs')->where('queue', '!=', 'backups')->delete();

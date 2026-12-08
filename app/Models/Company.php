@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use App\Enums\ApiSharing;
 use App\Enums\CompanySource;
 use App\Enums\LegalForm;
+use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
+use Carbon\CarbonImmutable;
 use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -25,17 +29,107 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property bool $purchase_order_required
  * @property bool $proforma_required
  * @property int|null $observed_payment_days
+ * @property string $public_id
+ * @property ApiSharing $api_sharing
+ * @property CarbonImmutable|null $client_since
+ * @property CarbonImmutable|null $api_shared_at
  */
 #[Fillable([
     'legal_name', 'legal_form', 'address', 'nif', 'rc', 'nis',
     'purchase_order_required', 'proforma_required', 'purchasing_process',
     'usual_payment_method', 'observed_payment_days', 'source', 'notes',
-    'locale',
+    'locale', 'api_sharing',
 ])]
 class Company extends Model
 {
     /** @use HasFactory<CompanyFactory> */
-    use HasFactory, LogsModelActivity, SoftDeletes;
+    use HasFactory, HasPublicId, LogsModelActivity, SoftDeletes;
+
+    protected $attributes = [
+        'api_sharing' => 'auto',
+        'client_since' => null,
+        'api_shared_at' => null,
+        'deleted_at' => null,
+    ];
+
+    protected static function booted(): void
+    {
+        // A company that starts being shared brings all its records with it: api_shared_at.
+        static::saving(function (self $company): void {
+            if ($company->isSharedByApi() && ! $company->wasSharedByApi()) {
+                $company->api_shared_at = CarbonImmutable::now();
+            }
+        });
+
+        static::saved(function (self $company): void {
+            if ($company->isSharedByApi()) {
+                if ($company->wasRecentlyCreated || $company->wasChanged(['api_sharing', 'client_since', 'deleted_at'])) {
+                    ApiRemoval::forget('company', $company->public_id);
+                    $company->forgetRemovalsOfRecords();
+                }
+            } elseif ($company->wasChanged('api_sharing') && $company->api_shared_at !== null && ! $company->trashed()) {
+                ApiRemoval::record('company', $company->public_id, ApiRemoval::WITHDRAWN);
+            }
+        });
+
+        static::deleted(function (self $company): void {
+            if ($company->api_shared_at !== null) {
+                ApiRemoval::record('company', $company->public_id, ApiRemoval::DELETED);
+            }
+        });
+    }
+
+    /**
+     * Companies the read-only API returns.
+     *
+     * @param  Builder<Company>  $query
+     * @return Builder<Company>
+     */
+    public function scopeSharedByApi(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $sharing) => $sharing
+            ->where('api_sharing', ApiSharing::Always->value)
+            ->orWhere(fn (Builder $auto) => $auto->where('api_sharing', ApiSharing::Auto->value)->whereNotNull('client_since')));
+    }
+
+    public function isSharedByApi(): bool
+    {
+        return ! $this->trashed() && self::sharedWith($this->api_sharing, $this->client_since);
+    }
+
+    public function markAsClient(): void
+    {
+        // Bookkeeping of the API, not a change someone made: nothing for the activity log.
+        $this->disableLogging();
+        $this->client_since = CarbonImmutable::now();
+        $this->save();
+        $this->enableLogging();
+    }
+
+    /**
+     * Records listed again must not stay in the deletions (moved here, or restored while the
+     * company was not shared). Soft-deleted contacts keep theirs.
+     */
+    private function forgetRemovalsOfRecords(): void
+    {
+        foreach (['contact' => $this->contacts(), 'contract' => $this->contracts(), 'mission' => $this->missions()] as $type => $records) {
+            ApiRemoval::query()->where('type', $type)
+                ->whereIn('public_id', $records->reorder()->select('public_id')->toBase())
+                ->delete();
+        }
+    }
+
+    private function wasSharedByApi(): bool
+    {
+        return $this->exists
+            && $this->getRawOriginal('deleted_at') === null
+            && self::sharedWith(ApiSharing::from($this->getRawOriginal('api_sharing') ?? 'auto'), $this->getRawOriginal('client_since'));
+    }
+
+    private static function sharedWith(ApiSharing $sharing, mixed $clientSince): bool
+    {
+        return $sharing === ApiSharing::Always || ($sharing === ApiSharing::Auto && $clientSince !== null);
+    }
 
     /** @var list<string> */
     protected array $sensitiveAttributes = ['nif', 'notes'];
@@ -93,6 +187,9 @@ class Company extends Model
             'purchase_order_required' => 'boolean',
             'proforma_required' => 'boolean',
             'observed_payment_days' => 'integer',
+            'api_sharing' => ApiSharing::class,
+            'client_since' => 'immutable_datetime',
+            'api_shared_at' => 'immutable_datetime',
         ];
     }
 }

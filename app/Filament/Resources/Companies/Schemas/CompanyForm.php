@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\Companies\Schemas;
 
+use App\Enums\ApiSharing;
 use App\Enums\CompanySource;
 use App\Enums\LegalForm;
+use App\Models\User;
 use App\Support\Locales;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -11,6 +13,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
 
 class CompanyForm
 {
@@ -35,6 +38,12 @@ class CompanyForm
                             ->options(fn (): array => Locales::options())->in(Locales::codes())
                             ->placeholder(fn (): string => __('companies.fields.locale_default', ['language' => Locales::options()[Locales::forClient()] ?? Locales::forClient()]))
                             ->helperText(__('companies.helpers.locale')),
+                        // What leaves Folio is the owner's decision: a hidden field is not saved.
+                        Select::make('api_sharing')->label(__('api.sharing.field'))
+                            ->options(ApiSharing::class)->default(ApiSharing::Auto->value)
+                            ->selectablePlaceholder(false)->required()
+                            ->helperText(__('api.sharing.help'))
+                            ->visible(fn (): bool => Auth::user() instanceof User && Auth::user()->isOwner()),
                     ]),
                 Section::make(__('companies.sections.purchasing'))
                     ->columns(2)

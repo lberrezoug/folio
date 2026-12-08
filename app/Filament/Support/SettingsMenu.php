@@ -3,6 +3,7 @@
 namespace App\Filament\Support;
 
 use App\Filament\Pages\Security\ActiveSessions;
+use App\Filament\Pages\Settings\ApiPage;
 use App\Filament\Pages\Settings\BackupsPage;
 use App\Filament\Pages\Settings\DataExportPage;
 use App\Filament\Pages\Settings\DataPage;
@@ -42,7 +43,7 @@ final class SettingsMenu
             'company' => [ManageIdentity::class, ManageAppearance::class],
             'security' => [UserResource::class, UserInvitationResource::class, ActiveSessions::class, ActivityResource::class],
             'mail' => [ManageMail::class, ManageInboundMail::class],
-            'data' => [BackupsPage::class, DataExportPage::class, DataPage::class, ManageCompliance::class, ProcessingActivityResource::class],
+            'data' => [BackupsPage::class, DataExportPage::class, ApiPage::class, DataPage::class, ManageCompliance::class, ProcessingActivityResource::class],
         ],
         'modules' => [
             'prospecting' => [PipelineStageResource::class],

@@ -1,0 +1,82 @@
+<?php
+
+return [
+    'navigation' => 'API',
+    'title' => 'Read-only API',
+    'intro' => 'Lets another program read your clients, contacts, contracts and missions. It cannot change anything. Amounts, tax identifiers, notes, invoices and files are never sent.',
+    'address' => 'Address of the API:',
+    'privacy' => 'Personal data (law 18-07): the program that reads them becomes a recipient. Update your processing register (recipients, purpose, retention), and check the rules on transfers if it is hosted outside Algeria.',
+    'state' => [
+        'on' => 'The API is on.',
+        'off' => 'The API is off: it answers as if it did not exist.',
+    ],
+    'enable' => [
+        'action' => 'Turn the API on',
+        'modal_description' => 'Programs holding a valid token will be able to read the shared companies.',
+        'done' => 'API turned on.',
+    ],
+    'disable' => [
+        'action' => 'Turn the API off',
+        'modal_description' => 'No program can read anything until you turn it on again. Tokens are kept.',
+        'done' => 'API turned off.',
+    ],
+    'create' => [
+        'action' => 'New token',
+        'submit' => 'Create the token',
+        'name' => 'Name',
+        'name_help' => 'The program that will use it. Do not write personal data here: the name appears in the activity log.',
+        'abilities' => 'Permissions',
+        'expiry' => 'Expires after',
+        'days' => ':count days',
+        'ips' => 'Allowed IP addresses (optional)',
+        'ips_help' => 'One address or range per line, for example 203.0.113.7 or 203.0.113.0/24. Empty: any address.',
+        'invalid_ip' => 'Enter valid IP addresses or ranges.',
+    ],
+    'abilities' => [
+        'companies' => 'Companies',
+        'contacts' => 'Contacts (name, job title, e-mail)',
+        'engagements' => 'Contracts and missions (no amount)',
+    ],
+    'new' => [
+        'heading' => 'Your new token',
+        'once' => 'Copy it now: it is shown this one time only and cannot be recovered.',
+        'hide' => 'I have copied it',
+    ],
+    'tokens' => 'Tokens',
+    'empty' => 'No token yet.',
+    'columns' => [
+        'name' => 'Name',
+        'abilities' => 'Permissions',
+        'ips' => 'Addresses',
+        'author' => 'Created by',
+        'expires' => 'Expires',
+        'last_used' => 'Last used',
+        'status' => 'Status',
+    ],
+    'any_address' => 'Any',
+    'never_used' => 'Never',
+    'status' => [
+        'active' => 'Active',
+        'expired' => 'Expired',
+        'revoked' => 'Revoked',
+        'unusable' => 'Unusable',
+    ],
+    'revoke' => [
+        'action' => 'Revoke',
+        'modal_description' => 'The program using this token loses access at once. This cannot be undone.',
+        'done' => 'Token revoked.',
+    ],
+    'sharing' => [
+        'field' => 'Sharing with the API',
+        'help' => 'Automatic: shared once the company is a client (issued invoice, accepted quote, signed contract or mission), and from then on.',
+        'auto' => 'Automatic',
+        'always' => 'Always',
+        'never' => 'Never',
+    ],
+    'alert' => [
+        'subject' => 'Folio: a new API token was created',
+        'created' => ':author created the API token ":name".',
+        'expires' => 'It expires on :date.',
+        'check' => 'If this was not expected, revoke it in Settings > API.',
+    ],
+];
