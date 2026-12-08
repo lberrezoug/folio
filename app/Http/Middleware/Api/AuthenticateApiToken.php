@@ -6,6 +6,7 @@ use App\Enums\ApiAbility;
 use App\Support\Api\ApiResponse;
 use App\Support\Api\ApiTokens;
 use Closure;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,34 +23,24 @@ class AuthenticateApiToken
 
     public function handle(Request $request, Closure $next, ?string $ability = null): Response
     {
-        $failures = 'api-failures:'.$request->ip();
-
-        if (RateLimiter::tooManyAttempts($failures, (int) config('folio.api.failures_per_minute'))) {
-            return ApiResponse::tooManyRequests(RateLimiter::availableIn($failures));
-        }
-
         $plain = $request->bearerToken();
         $token = $plain === null ? null : $this->tokens->find($plain);
 
         if ($token === null) {
-            RateLimiter::hit($failures);
-
-            return ApiResponse::error(401, 'unauthenticated', 'A valid API token is required.', ['WWW-Authenticate' => 'Bearer']);
+            return $this->refused($request, ApiResponse::error(401, 'unauthenticated', 'A valid API token is required.', ['WWW-Authenticate' => 'Bearer']));
         }
 
         if (! $this->tokens->allows($token, $request->ip())) {
-            RateLimiter::hit($failures);
-
-            return ApiResponse::error(403, 'ip_not_allowed', 'This token may not be used from this address.');
+            return $this->refused($request, ApiResponse::error(403, 'ip_not_allowed', 'This token may not be used from this address.'));
         }
 
+        // Counted before it is compared: parallel requests cannot all slip under the limit.
         $key = 'api-token:'.$token->id;
 
-        if (RateLimiter::tooManyAttempts($key, (int) config('folio.api.rate_per_minute'))) {
+        if (RateLimiter::hit($key) > (int) config('folio.api.rate_per_minute')) {
             return ApiResponse::tooManyRequests(RateLimiter::availableIn($key));
         }
 
-        RateLimiter::hit($key);
         $this->tokens->touch($token);
 
         if ($ability !== null && ! $token->can(ApiAbility::from($ability))) {
@@ -59,5 +50,18 @@ class AuthenticateApiToken
         $request->attributes->set(self::ATTRIBUTE, $token);
 
         return $next($request);
+    }
+
+    /**
+     * Refused attempts of one address are limited. A valid token is never held back by them:
+     * other callers may share its address.
+     */
+    private function refused(Request $request, JsonResponse $response): JsonResponse
+    {
+        $key = 'api-failures:'.$request->ip();
+
+        return RateLimiter::hit($key) > (int) config('folio.api.failures_per_minute')
+            ? ApiResponse::tooManyRequests(RateLimiter::availableIn($key))
+            : $response;
     }
 }

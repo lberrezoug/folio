@@ -14,6 +14,7 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 use SensitiveParameter;
 use Symfony\Component\HttpFoundation\IpUtils;
+use Throwable;
 
 /**
  * The only way to create, check and revoke API tokens.
@@ -34,10 +35,6 @@ final class ApiTokens
      */
     public function issue(User $owner, string $name, array $abilities, int $days = self::DEFAULT_DAYS, array $allowedIps = []): IssuedApiToken
     {
-        if (! $owner->isOwner() || ! $owner->isActive()) {
-            throw new InvalidArgumentException('Only an active owner may create an API token.');
-        }
-
         if ($abilities === [] || $days < 1 || $days > self::MAX_DAYS) {
             throw new InvalidArgumentException('An API token needs a permission and an expiry of at most a year.');
         }
@@ -51,6 +48,13 @@ final class ApiTokens
         $plain = self::PREFIX.Str::random(48);
 
         $token = DB::transaction(function () use ($owner, $name, $abilities, $days, $allowedIps, $plain): ApiToken {
+            // Read again and locked: another owner may be disabling or demoting this one right now.
+            $current = User::query()->lockForUpdate()->find($owner->id);
+
+            if ($current === null || ! $current->isOwner() || ! $current->isActive()) {
+                throw new InvalidArgumentException('Only an active owner may create an API token.');
+            }
+
             $token = new ApiToken;
             $token->forceFill([
                 'name' => $name,
@@ -69,7 +73,7 @@ final class ApiTokens
             return $token;
         });
 
-        $this->alertOtherOwners($owner, $token);
+        $this->alertOwners($owner, $token);
 
         return new IssuedApiToken($token, $plain);
     }
@@ -78,7 +82,11 @@ final class ApiTokens
     {
         // The seal first: from here on the token is refused, whatever happens next.
         $this->seal->remove($token->token_hash);
+        $this->markRevoked($token, $by);
+    }
 
+    private function markRevoked(ApiToken $token, ?User $by): void
+    {
         if ($token->revoked_at === null) {
             $token->forceFill(['revoked_at' => now()])->save();
             $this->log('api token revoked', 'Jeton d\'API révoqué', $token, $by);
@@ -93,8 +101,17 @@ final class ApiTokens
     {
         $by = Auth::user();
 
-        ApiToken::query()->where('created_by', $user->id)->whereNull('revoked_at')->get()
-            ->each(fn (ApiToken $token) => $this->revoke($token, $by instanceof User ? $by : null));
+        // Locking read: it also sees a token committed after this transaction began.
+        foreach (ApiToken::query()->where('created_by', $user->id)->whereNull('revoked_at')->lockForUpdate()->get() as $token) {
+            try {
+                $this->seal->remove($token->token_hash);
+            } catch (Throwable $exception) {
+                // Never in the way of disabling an account: the database alone refuses the token.
+                report($exception);
+            }
+
+            $this->markRevoked($token, $by instanceof User ? $by : null);
+        }
     }
 
     /**
@@ -185,9 +202,10 @@ final class ApiTokens
         ($by === null ? $log->causedByAnonymous() : $log->causedBy($by))->log($description);
     }
 
-    private function alertOtherOwners(User $author, ApiToken $token): void
+    private function alertOwners(User $author, ApiToken $token): void
     {
-        User::query()->activeOwners()->whereKeyNot($author->id)->each(function (User $owner) use ($author, $token): void {
+        // The author too: the only way a single owner hears of a token made with a stolen session.
+        User::query()->activeOwners()->each(function (User $owner) use ($author, $token): void {
             [$subject, $lines] = Locales::run($owner->preferredLocale(), fn (): array => [
                 __('api.alert.subject'),
                 [

@@ -146,13 +146,15 @@ Details in `docs/api.md`.
 - A token is revoked for good when its creator is disabled or no longer owner. It is also refused
   when its fingerprint is missing from `storage/app/api/token-seals.json` (outside database and
   backups), so that loading an older database cannot revive a revoked token.
-- Backups made by Folio and the full export contain no token; a restore or a data reset destroys
+- The full export and the dump Folio restores from leave the tokens out (the native database dump
+  holds fingerprints only, useless without the seal file); a restore or a data reset destroys
   the tokens and turns the API off.
 - No session, no cookie, no CORS; `Cache-Control: no-store`; rate limits per token and per address
   for refused attempts.
 - Responses are built field by field (`App\Support\Api\ApiPayload`), never from a whole model.
 - Activity log: on and off, token creation and revocation, one use entry per token and per day,
-  without token or address. Other owners are alerted by e-mail when a token is created.
+  without token or address. Every owner, the author included, is alerted by e-mail when a token is
+  created. Recovering a compromised account includes revoking its tokens in **Settings > API**.
 
 ## HTTP headers
 

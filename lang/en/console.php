@@ -7,6 +7,9 @@ return [
         'password' => 'Password (12 characters minimum)',
         'password_confirmation' => 'Confirm the password',
     ],
+    'reset_api' => [
+        'done' => 'API tokens destroyed and API turned off. Check the sharing choice of your companies before turning it on again.',
+    ],
     'create_accountant' => [
         'owner_first' => 'Create the owner account first (php artisan folio:create-owner).',
         'created' => 'Accountant account created. Two-factor authentication will be set up at the first sign-in on /app.',

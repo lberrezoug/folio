@@ -202,7 +202,7 @@ class Restorer
 
             $commit = function () use ($name, $requestedBy, $files, $staging, $previous, &$swapped): void {
                 $this->forgetSessionsAndJobs();
-                $this->apiAccess->reset();
+                $this->apiAccess->closeInDatabase();
 
                 activity('compliance')
                     ->event('restored')
@@ -229,6 +229,9 @@ class Restorer
         } finally {
             File::deleteDirectory($staging);
         }
+
+        // Only now: a failed restore must leave the tokens as they were.
+        $this->apiAccess->forgetSeals();
 
         // Only the folder replaced by this restore is kept.
         foreach (File::glob($files.'.before-restore-*') as $old) {
@@ -305,7 +308,8 @@ class Restorer
     public function writeSafetyDump(): void
     {
         File::ensureDirectoryExists(dirname(self::safetyDumpPath()), 0700);
-        $this->dumper->write(self::safetyDumpPath());
+        // The way back after a failure: the API tokens too, unlike a backup.
+        $this->dumper->write(self::safetyDumpPath(), withTokens: true);
         chmod(self::safetyDumpPath(), 0600);
     }
 

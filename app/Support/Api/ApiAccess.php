@@ -16,7 +16,16 @@ final class ApiAccess
 
     public function reset(): void
     {
-        $this->seal->clear();
+        $this->closeInDatabase();
+        $this->forgetSeals();
+    }
+
+    /**
+     * The database part, safe inside a transaction: a rollback brings the tokens back, and they
+     * still have their seals.
+     */
+    public function closeInDatabase(): void
+    {
         ApiToken::query()->delete();
 
         $settings = app(ApiSettings::class);
@@ -24,5 +33,11 @@ final class ApiAccess
         $settings->enabled = false;
         $settings->dataset_id = (string) Str::uuid();
         $settings->save();
+    }
+
+    /** The file part, once nothing can roll back. */
+    public function forgetSeals(): void
+    {
+        $this->seal->clear();
     }
 }

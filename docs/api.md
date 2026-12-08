@@ -70,6 +70,9 @@ A company is shared when its **Sharing with the API** field says "Always", or sa
 (default) and the company is a client: issued invoice, accepted quote, signed contract other than a
 non-disclosure agreement, or mission that is not cancelled. Contacts, contracts and missions follow their company.
 
+Once a company has become a client it stays one, even if the mission is later cancelled or deleted
+or the contract cancelled. To stop sharing it, choose "Never".
+
 ## Lists
 
 ```bash
@@ -119,7 +122,7 @@ JSON, in English: `{"error": {"code": "...", "message": "..."}}`.
 | 403 | `missing_permission` | The token lacks the permission of the route |
 | 404 | `not_found` | API off, unknown path, other method than GET, record not shared |
 | 422 | `invalid_parameter` | Bad `updated_since`, `per_page` or `cursor` |
-| 429 | `too_many_requests` | 60 requests a minute per token, or 10 refused attempts a minute per address. See `Retry-After` |
+| 429 | `too_many_requests` | 60 requests a minute per token, or more than 10 refused attempts a minute from one address (valid tokens are not held back). See `Retry-After` |
 | 503 | - | Maintenance (update, restore) |
 
 ## Security
@@ -132,7 +135,8 @@ JSON, in English: `{"error": {"code": "...", "message": "..."}}`.
 - A token works only while its fingerprint is both in the database and in
   `storage/app/api/token-seals.json`, which backups do not contain. No restore brings a revoked
   token back; on a new server, create new tokens. A restore or a data reset made in Folio also
-  destroys the tokens and turns the API off.
+  destroys the tokens and turns the API off. After a database loaded by hand, run
+  `php artisan folio:api:reset`.
 - The activity log records creation, revocation and, once a day per token, use: never the token or
   an address.
 

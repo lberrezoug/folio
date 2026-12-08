@@ -12,7 +12,6 @@ use Spatie\Activitylog\Models\Activity;
 require_once __DIR__.'/Helpers.php';
 
 beforeEach(function () {
-    apiIsolateSeal();
     apiEnable();
 });
 
@@ -170,16 +169,15 @@ it('limits the requests of a token', function () {
         ->assertJsonPath('error.code', 'too_many_requests')->assertHeader('Retry-After');
 });
 
-it('limits failed attempts from one address', function () {
+it('limits failed attempts from one address only', function () {
     config(['folio.api.failures_per_minute' => 3]);
-    [, $plain] = apiToken();
 
     foreach (range(1, 3) as $i) {
         $this->withToken('folio_wrong')->getJson('/api/v1/status')->assertUnauthorized();
     }
 
-    $this->withToken($plain)->getJson('/api/v1/status')->assertTooManyRequests();
-    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->withToken($plain)->getJson('/api/v1/status')->assertOk();
+    $this->withToken('folio_wrong')->getJson('/api/v1/status')->assertTooManyRequests();
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->withToken('folio_wrong')->getJson('/api/v1/status')->assertUnauthorized();
 });
 
 it('never lets a panel session open the API', function () {
@@ -247,3 +245,49 @@ it('revokes the tokens for good when their owner is disabled or demoted', functi
     'disabled then enabled' => [['disabled_at' => '2026-01-01 00:00:00'], ['disabled_at' => null]],
     'demoted then promoted' => [['role' => Role::Accountant], ['role' => Role::Owner]],
 ]);
+
+it('checks the owner again, on the database, when a token is created', function () {
+    $owner = User::factory()->create();
+    // The object a request loaded before another owner disabled the account.
+    $stale = User::query()->findOrFail($owner->id);
+    $owner->forceFill(['disabled_at' => now()])->save();
+
+    expect(fn () => apiToken(owner: $stale))->toThrow(InvalidArgumentException::class)
+        ->and(ApiToken::query()->count())->toBe(0);
+});
+
+it('still disables an owner when the seal file cannot be written', function () {
+    $owner = User::factory()->create();
+    [$token, $plain] = apiToken(owner: $owner);
+    // A directory where the lock file should be: nothing can be written.
+    File::delete(config('folio.api.seal_path').'.lock');
+    File::makeDirectory(config('folio.api.seal_path').'.lock');
+
+    $owner->forceFill(['disabled_at' => now()])->save();
+
+    expect($owner->fresh()->isActive())->toBeFalse()
+        ->and($token->fresh()->revoked_at)->not->toBeNull();
+    $this->withToken($plain)->getJson('/api/v1/status')->assertUnauthorized();
+    File::deleteDirectory(config('folio.api.seal_path').'.lock');
+});
+
+it('does not let refused attempts block a valid token of the same address', function () {
+    config(['folio.api.failures_per_minute' => 3]);
+    [, $plain] = apiToken();
+
+    foreach (range(1, 3) as $i) {
+        $this->withToken('folio_wrong')->getJson('/api/v1/status')->assertUnauthorized();
+    }
+
+    $this->withToken('folio_wrong')->getJson('/api/v1/status')->assertTooManyRequests();
+    $this->withToken($plain)->getJson('/api/v1/status')->assertOk();
+});
+
+it('answers 404 to an unknown method when the API is off', function () {
+    apiEnable(false);
+
+    foreach (['/api/v1/status', '/api/v1/companies'] as $url) {
+        $response = $this->call('FOO', $url)->assertNotFound()->assertJsonPath('error.code', 'not_found');
+        expect($response->headers->has('Allow'))->toBeFalse();
+    }
+});

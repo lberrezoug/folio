@@ -17,7 +17,6 @@ use Spatie\Activitylog\Models\Activity;
 require_once __DIR__.'/Helpers.php';
 
 beforeEach(function () {
-    apiIsolateSeal();
     apiEnable();
     $this->travelTo('2026-10-01 09:00:00');
     [, $this->plain] = apiToken(days: 365);
@@ -317,4 +316,18 @@ it('makes a client of a mission that stops being cancelled, not of a cancelled o
     $mission->fresh()->update(['status' => MissionStatus::Planned]);
 
     expect(apiIds($this, '/api/v1/companies'))->toBe([$company->public_id]);
+});
+
+it('keeps a client shared after its mission is cancelled or deleted, until the owner says never', function () {
+    $company = Company::factory()->create();
+    $mission = Mission::factory()->create([
+        'company_id' => $company->id, 'sales_document_id' => SalesDocument::factory()->for($company)->create()->id,
+    ]);
+
+    $mission->update(['status' => MissionStatus::Cancelled]);
+    $mission->delete();
+    expect(apiIds($this, '/api/v1/companies'))->toBe([$company->public_id]);
+
+    $company->fresh()->update(['api_sharing' => 'never']);
+    expect(apiIds($this, '/api/v1/companies'))->toBe([]);
 });

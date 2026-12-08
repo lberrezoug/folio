@@ -33,9 +33,3 @@ function apiToken(?array $abilities = null, array $ips = [], ?User $owner = null
 
     return [$issued->token, $issued->plainText];
 }
-
-/** Keeps the seal file of the test suite away from the one of the development instance. */
-function apiIsolateSeal(): void
-{
-    config(['folio.api.seal_path' => storage_path('framework/testing/api-seal-'.uniqid().'.json')]);
-}

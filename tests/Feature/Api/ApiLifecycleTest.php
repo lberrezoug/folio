@@ -1,9 +1,11 @@
 <?php
 
+use App\Exceptions\RestoreFailed;
 use App\Models\ApiToken;
 use App\Models\Company;
 use App\Settings\ApiSettings;
 use App\Support\Backup\BackupArchives;
+use App\Support\Backup\DatabaseLoader;
 use App\Support\Backup\ManualBackup;
 use App\Support\Backup\PortableDump;
 use App\Support\Backup\Restorer;
@@ -17,7 +19,6 @@ use Spatie\Backup\Config\Config;
 require_once __DIR__.'/Helpers.php';
 
 beforeEach(function () {
-    apiIsolateSeal();
     Storage::fake('backups');
     $this->root = storage_path('framework/testing/api-restore-'.uniqid());
     File::ensureDirectoryExists($this->root.'/private');
@@ -95,4 +96,31 @@ it('keeps the tokens out of the full export', function () {
     foreach (array_keys($export->datasets()) as $dataset) {
         expect(json_encode($export->rows($dataset)))->not->toContain($token->token_hash);
     }
+});
+
+it('keeps the tokens working when a restore fails', function () {
+    [, $plain] = apiToken();
+    app(ManualBackup::class)->run('manual-');
+    $archive = app(BackupArchives::class)->all()[0]['id'];
+    // Fails while the archive is being loaded.
+    $loader = Mockery::mock(DatabaseLoader::class, [app(PortableDump::class)])->makePartial();
+    $loader->shouldReceive('verifyEncrypted')->andThrow(new RestoreFailed('forced'));
+    $this->app->instance(DatabaseLoader::class, $loader);
+
+    expect(fn () => app(Restorer::class)->restore($archive, 'owner@folio.test'))->toThrow(RestoreFailed::class);
+
+    $this->withToken($plain)->getJson('/api/v1/status')->assertOk();
+});
+
+it('has a command to close the API after a database loaded by hand', function () {
+    apiToken();
+    $dataset = app(ApiSettings::class)->dataset_id;
+
+    $this->artisan('folio:api:reset')->assertSuccessful();
+
+    $settings = app(ApiSettings::class)->refresh();
+    expect(ApiToken::query()->count())->toBe(0)
+        ->and(File::exists(config('folio.api.seal_path')))->toBeFalse()
+        ->and($settings->enabled)->toBeFalse()
+        ->and($settings->dataset_id)->not->toBe($dataset);
 });

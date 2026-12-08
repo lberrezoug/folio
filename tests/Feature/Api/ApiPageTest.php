@@ -17,7 +17,6 @@ use Spatie\Activitylog\Models\Activity;
 require_once __DIR__.'/Helpers.php';
 
 beforeEach(function () {
-    apiIsolateSeal();
     Mail::fake();
     Filament::setCurrentPanel('app');
     $this->owner = User::factory()->withAppAuthentication()->create();
@@ -57,7 +56,7 @@ it('turns the API on only with the password, and off without it', function () {
         ->and(Activity::query()->whereIn('event', ['api enabled', 'api disabled'])->count())->toBe(2);
 });
 
-it('creates a token only with the password, shows it once and tells the other owners', function () {
+it('creates a token only with the password, shows it once and tells every owner', function () {
     $other = User::factory()->create();
 
     Livewire::test(ApiPage::class)->callAction('createToken', apiPageForm(['current_password' => 'wrong']))
@@ -75,6 +74,8 @@ it('creates a token only with the password, shows it once and tells the other ow
     $page->assertSee($plain);
     Mail::assertQueued(SecurityAlertMail::class, fn (SecurityAlertMail $mail): bool => $mail->hasTo($other->email)
         && ! str_contains(implode(' ', $mail->lines), $plain));
+
+    Mail::assertQueued(SecurityAlertMail::class, fn (SecurityAlertMail $mail): bool => $mail->hasTo($this->owner->email));
 
     Livewire::test(ApiPage::class)->assertDontSee($plain)->assertSee('Other program');
 });

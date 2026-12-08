@@ -1,7 +1,10 @@
 <?php
 
+use App\Enums\ApiAbility;
 use App\Exceptions\RestoreFailed;
 use App\Models\Company;
+use App\Models\User;
+use App\Support\Api\ApiTokens;
 use App\Support\Backup\BackupArchives;
 use App\Support\Backup\DatabaseLoader;
 use App\Support\Backup\ManualBackup;
@@ -81,6 +84,23 @@ it('puts the current database back when the older backup cannot be loaded', func
     expect(Company::query()->pluck('legal_name')->all())->toBe(['Current SPA'])
         ->and(DB::table('migrations')->where('migration', $this->latest)->exists())->toBeTrue()
         ->and(app()->isDownForMaintenance())->toBeFalse();
+});
+
+it('keeps the API tokens when the older backup cannot be loaded', function () {
+    $owner = User::factory()->create();
+    app(ApiTokens::class)->issue($owner, 'Other program', [ApiAbility::Companies]);
+    $calls = 0;
+    $loader = Mockery::mock(DatabaseLoader::class, [app(PortableDump::class)])->makePartial();
+    $loader->shouldReceive('verifyCounts')->andReturnUsing(function () use (&$calls): void {
+        if (++$calls === 1) {
+            throw new RestoreFailed('forced');
+        }
+    });
+    $this->app->instance(DatabaseLoader::class, $loader);
+
+    expect(fn () => app(Restorer::class)->restore($this->archive, 'owner@folio.test'))->toThrow(RestoreFailed::class);
+
+    expect(DB::table('api_tokens')->count())->toBe(1);
 });
 
 it('rebuilds the database after a restore killed half way', function () {

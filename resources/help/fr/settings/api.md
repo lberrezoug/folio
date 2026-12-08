@@ -36,7 +36,9 @@ montant saisi dans le titre d'un contrat ou d'une mission part avec lui.
 
 Les clients seulement : une société est partagée dès sa première facture émise, son premier devis
 accepté, contrat signé (un accord de confidentialité ne compte pas) ou sa première mission. Chaque
-fiche société a un champ **Partage avec l'API** : Automatique, Toujours ou Jamais. Les
+fiche société a un champ **Partage avec l'API** : Automatique, Toujours ou Jamais.
+Une société devenue cliente reste partagée, même si la mission ou le contrat est ensuite annulé :
+choisissez Jamais pour arrêter. Les
 suppressions, les retraits et les anonymisations sont signalés au logiciel pour qu'il mette sa
 copie à jour.
 

@@ -34,7 +34,9 @@ into a contract or mission title is sent with it.
 
 Clients only: a company is shared from its first issued invoice, accepted quote, signed contract
 (a non-disclosure agreement does not count) or mission. Each company file has a **Sharing with the
-API** field: Automatic, Always or Never. Deletions, withdrawals and anonymisations are reported to
+API** field: Automatic, Always or Never.
+Once a client, a company stays shared even if the mission or contract is later cancelled: choose
+Never to stop. Deletions, withdrawals and anonymisations are reported to
 the program so that it can update its copy.
 
 *After a restore or a data reset*

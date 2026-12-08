@@ -11,6 +11,7 @@ Each version is also published as a GitHub release and as a Docker image
   See `docs/api.md`.
 - Companies have a "Sharing with the API" field (owner): automatic (clients only), always or never.
 - Restoring a backup or resetting the data destroys the API tokens and turns the API off.
+- New command `folio:api:reset`, to run after loading a database by hand.
 
 ## 1.17.0
 

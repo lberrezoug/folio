@@ -66,6 +66,7 @@ class DataReset
             }
 
             $this->erase($catalogue, $requestedBy);
+            app(ApiAccess::class)->forgetSeals();
             $this->deleteFiles();
         } finally {
             if (! $wasDown) {
@@ -91,7 +92,7 @@ class DataReset
                     DB::table($table)->delete();
                 }
 
-                app(ApiAccess::class)->reset();
+                app(ApiAccess::class)->closeInDatabase();
 
                 // Queued e-mails would refer to erased records.
                 DB::table('jobs')->where('queue', '!=', 'backups')->delete();

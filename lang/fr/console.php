@@ -7,6 +7,9 @@ return [
         'password' => 'Mot de passe (12 caractères minimum)',
         'password_confirmation' => 'Confirmez le mot de passe',
     ],
+    'reset_api' => [
+        'done' => 'Jetons d’API détruits et API désactivée. Vérifiez le partage de vos sociétés avant de la réactiver.',
+    ],
     'create_accountant' => [
         'owner_first' => 'Créez d\'abord le compte du propriétaire (php artisan folio:create-owner).',
         'created' => 'Compte comptable créé. La double authentification sera configurée à sa première connexion sur /app.',

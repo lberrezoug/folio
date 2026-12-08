@@ -25,6 +25,12 @@ it('gives existing records stable identifiers and finds the existing clients', f
         $cancelled = DB::table('companies')->insertGetId(['legal_name' => 'Cancelled SPA', ...$times]);
         DB::table('missions')->insert(['company_id' => $cancelled, 'title' => 'Dropped', 'status' => 'cancelled', ...$times]);
 
+        $of = fn (string $name): int => DB::table('companies')->insertGetId(['legal_name' => $name, ...$times]);
+        DB::table('invoices')->insert(['type' => 'standard', 'status' => 'issued', 'number' => 'FAC-2026-001', 'company_id' => $of('Invoiced SPA'), 'subject' => 'x', ...$times]);
+        DB::table('sales_documents')->insert(['type' => 'quote', 'status' => 'accepted', 'number' => 'DEV-2026-001', 'company_id' => $of('Quoted SPA'), 'subject' => 'x', ...$times]);
+        DB::table('missions')->insert(['company_id' => $of('Mission SPA'), 'title' => 'Work', 'status' => 'planned', ...$times]);
+        DB::table('contracts')->insert(['type' => 'nda', 'status' => 'signed', 'number' => 'CTR-2026-002', 'company_id' => $of('Nda SPA'), 'title' => 'Nda', ...$times]);
+
         $this->artisan('migrate', ['--force' => true])->assertSuccessful();
 
         return [
@@ -36,10 +42,10 @@ it('gives existing records stable identifiers and finds the existing clients', f
 
     $first = $seed();
 
-    expect(array_filter(array_merge(...$first)))->toHaveCount(5)
-        ->and(array_unique(array_merge(...$first)))->toHaveCount(5)
-        ->and(Company::query()->sharedByApi()->pluck('legal_name')->all())->toBe(['Client SPA'])
-        ->and(Company::query()->whereNotNull('api_shared_at')->count())->toBe(1)
+    expect(array_filter(array_merge(...$first)))->toHaveCount(10)
+        ->and(array_unique(array_merge(...$first)))->toHaveCount(10)
+        ->and(Company::query()->sharedByApi()->pluck('legal_name')->all())->toBe(['Client SPA', 'Invoiced SPA', 'Quoted SPA', 'Mission SPA'])
+        ->and(Company::query()->whereNotNull('api_shared_at')->count())->toBe(4)
         // The same older database migrated again, as after a restore: the same identifiers.
         ->and($seed())->toBe($first);
 });

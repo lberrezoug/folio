@@ -68,7 +68,7 @@ return [
     ],
     'sharing' => [
         'field' => 'Partage avec l’API',
-        'help' => 'Automatique : partagée dès que la société est cliente (facture émise, devis accepté, contrat signé ou mission).',
+        'help' => 'Automatique : partagée dès que la société est cliente (facture émise, devis accepté, contrat signé ou mission), et elle le reste.',
         'auto' => 'Automatique',
         'always' => 'Toujours',
         'never' => 'Jamais',

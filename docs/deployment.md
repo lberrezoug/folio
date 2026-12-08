@@ -280,6 +280,11 @@ gunzip -c storage/backups/pre-migrate/<file>.sql.gz | \
   docker compose exec -T mariadb sh -c 'MYSQL_PWD="$MARIADB_PASSWORD" mariadb -u "$MARIADB_USER" "$MARIADB_DATABASE"'
 ```
 
+If the version you return to has the read-only API (command `folio:api:reset`), close it before
+Folio is reachable again: after loading the dump and setting `FOLIO_VERSION` in `.env`, run
+`docker compose run --rm web php artisan folio:api:reset`, and only then `docker compose up -d` or
+`install.sh`.
+
 Failed migration: the web container stops and writes `storage/backups/pre-migrate/MIGRATION-FAILED`
 (version, date, dump taken just before). It then refuses to restart, without taking another dump, as
 long as that file exists: restore the dump it names (above) or fix the cause, delete the

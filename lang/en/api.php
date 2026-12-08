@@ -68,7 +68,7 @@ return [
     ],
     'sharing' => [
         'field' => 'Sharing with the API',
-        'help' => 'Automatic: shared once the company is a client (issued invoice, accepted quote, signed contract or mission).',
+        'help' => 'Automatic: shared once the company is a client (issued invoice, accepted quote, signed contract or mission), and from then on.',
         'auto' => 'Automatic',
         'always' => 'Always',
         'never' => 'Never',
