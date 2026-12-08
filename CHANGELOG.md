@@ -4,7 +4,7 @@ All notable changes are listed here, newest first. Versions follow [Semantic Ver
 Each version is also published as a GitHub release and as a Docker image
 (`ghcr.io/lberrezoug/folio:<version>`).
 
-## Unreleased
+## 1.18.0
 
 - Optional read-only API (`/api/v1`) to give another program the clients, contacts, contracts and missions:
   off by default, tokens with permissions, expiry and IP restriction, managed in Settings > API (owner).
