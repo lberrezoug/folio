@@ -193,4 +193,4 @@ Re-evaluate at every Filament version upgrade: if Filament becomes compatible wi
 
 - `APP_DEBUG=false`, `.env` outside the web root (site root on `public/`), permissions `600`.
 - `URL::forceScheme('https')` in production; trusted proxies limited to the range set in `TRUSTED_PROXIES` (see `docs/deployment.md`).
-- `composer audit` and Larastan on every push (GitHub Actions), Dependabot weekly.
+- Larastan on every push, `composer audit` on every push and daily (GitHub Actions, separate job), Dependabot weekly.

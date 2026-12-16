@@ -6,6 +6,9 @@ on:
   pull_request:
   # Called by release.yml before building the image.
   workflow_call:
+  # Daily audit: a new advisory shows up without waiting for a push.
+  schedule:
+    - cron: '17 5 * * *'
 
 permissions:
   contents: read
@@ -15,8 +18,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Code checks (Pint, Larastan, Pest). The dependency audit runs in its own
+  # job below, so a newly published advisory is reported as such and is not
+  # mistaken for a broken test.
   check:
     name: composer check (mariadb)
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
@@ -69,5 +76,30 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
-      - name: composer check
-        run: composer check
+      - name: Code style (Pint)
+        run: composer lint
+
+      - name: Static analysis (Larastan)
+        run: composer analyse
+
+      - name: Tests (Pest)
+        run: composer test
+
+  audit:
+    name: composer audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Known vulnerabilities in composer.lock
+        run: composer audit --locked

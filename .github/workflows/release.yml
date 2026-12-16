@@ -1,5 +1,5 @@
 # Release: push a tag vX.Y.Z on main.
-#   1. composer check on MariaDB (ci.yml)
+#   1. composer check on MariaDB and composer audit (ci.yml)
 #   2. production image ghcr.io/<owner>/folio:X.Y.Z (+ latest)
 #   3. GitHub Release with generated notes
 #   4. only the last 3 image versions are kept
