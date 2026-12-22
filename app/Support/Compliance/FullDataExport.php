@@ -4,6 +4,7 @@ namespace App\Support\Compliance;
 
 use App\Models\AcceptanceReport;
 use App\Models\ActiveSession;
+use App\Models\ApiReference;
 use App\Models\ApiRemoval;
 use App\Models\ApiToken;
 use App\Models\Company;
@@ -27,6 +28,7 @@ use App\Models\MissionTask;
 use App\Models\Opportunity;
 use App\Models\Payment;
 use App\Models\PipelineStage;
+use App\Models\PreparedMission;
 use App\Models\ProcessingActivity;
 use App\Models\SalesDocument;
 use App\Models\SalesDocumentLine;
@@ -101,6 +103,7 @@ final class FullDataExport
         'contrats' => Contract::class,
         'documents' => Document::class,
         'versions_documents' => DocumentVersion::class,
+        'missions_preparees' => PreparedMission::class,
         'missions' => Mission::class,
         'taches_mission' => MissionTask::class,
         'checklist_mission' => MissionChecklistItem::class,
@@ -121,6 +124,7 @@ final class FullDataExport
     public const EXCLUDED_MODELS = [
         ActiveSession::class,
         // Access tokens and their bookkeeping: no use outside this installation.
+        ApiReference::class,
         ApiRemoval::class,
         ApiToken::class,
         UserDevice::class,

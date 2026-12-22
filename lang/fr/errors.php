@@ -26,6 +26,7 @@ return [
         'future_signature' => 'La date de signature ne peut pas être dans le futur.',
     ],
     'document' => [
+        'missing_price' => 'Le devis contient une ligne sans prix : complétez-la avant de générer une proposition.',
         'quote_required' => 'Une proposition se génère depuis un devis, pas depuis une proforma.',
         'manual_fields_left' => '[0,1] Il reste 1 champ [...] à compléter avant de finaliser.|[2,*] Il reste :count champs [...] à compléter avant de finaliser.',
         'quote_not_issued' => 'Émettez d\'abord le devis : la proposition reprend son numéro et ses montants.',
@@ -59,6 +60,7 @@ return [
         'numbered_feminine' => ':label est numérotée : elle ne peut pas être supprimée.',
         'in_use' => ':label est utilisé par :by : il ne peut pas être supprimé.',
         'accounting_record' => ':label est une pièce comptable : il ne peut être ni modifié ni supprimé.',
+        'missing_price' => ':label contient une ligne sans prix : complétez-la d\'abord.',
         'invalid_transition' => ':label doit être :expected pour cette opération.',
     ],
     'minutes' => [

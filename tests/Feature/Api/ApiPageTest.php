@@ -85,6 +85,17 @@ it('proposes 90 days and the companies permission only', function () {
         ->assertActionDataSet(['days' => 90, 'abilities' => [ApiAbility::Companies]]);
 });
 
+it('explains the write permission and mentions it in the alert', function () {
+    Livewire::test(ApiPage::class)->mountAction('createToken')->assertMountedActionModalSee(__('api.abilities.drafts_help'));
+
+    Livewire::test(ApiPage::class)->callAction('createToken', apiPageForm(['abilities' => ['drafts:write']]))->assertHasNoActionErrors();
+    Livewire::test(ApiPage::class)->callAction('createToken', apiPageForm())->assertHasNoActionErrors();
+
+    $writes = fn (SecurityAlertMail $mail): bool => in_array(__('api.alert.writes'), $mail->lines, true);
+    Mail::assertQueued(SecurityAlertMail::class, fn (SecurityAlertMail $mail): bool => $writes($mail));
+    Mail::assertQueued(SecurityAlertMail::class, fn (SecurityAlertMail $mail): bool => ! $writes($mail));
+});
+
 it('refuses an invalid form', function (array $overrides, string $field) {
     Livewire::test(ApiPage::class)->callAction('createToken', apiPageForm($overrides))->assertHasActionErrors([$field]);
     expect(ApiToken::query()->count())->toBe(0);

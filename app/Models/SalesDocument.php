@@ -7,10 +7,13 @@ use App\Enums\LayoutDocumentType;
 use App\Enums\SalesDocumentStatus;
 use App\Enums\SalesDocumentType;
 use App\Exceptions\LockedDocumentException;
+use App\Models\Concerns\HasApiReference;
 use App\Models\Concerns\HasDocumentLayout;
 use App\Models\Concerns\HasDocumentLocale;
+use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
 use App\Models\Concerns\MarksCompanyAsClient;
+use App\Models\Concerns\ReportsApiRemoval;
 use App\Settings\DocumentSettings;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -22,6 +25,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Quote or proforma. The number, issue date and validity end are
@@ -50,11 +54,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $signed_file_path
  * @property int|null $terms_template_version_id
  * @property string|null $terms_file_path copy of the owner's own terms attached when first sent
+ * @property string $public_id
+ * @property string|null $api_token_name token that created the draft through the API
  * @property-read TemplateVersion|null $termsVersion
  * @property-read Company $company
  * @property-read Contact|null $contact
  * @property-read Opportunity|null $opportunity
  * @property-read SalesDocument|null $sourceQuote
+ * @property-read ApiReference|null $apiReference
+ * @property-read PreparedMission|null $preparedMission
+ * @property-read Collection<int, Mission> $missions
  * @property-read Collection<int, SalesDocumentLine> $lines
  */
 #[Fillable([
@@ -63,13 +72,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class SalesDocument extends Model
 {
     /** @use HasFactory<SalesDocumentFactory> */
-    use HasDocumentLayout, HasDocumentLocale, HasFactory, LogsModelActivity, MarksCompanyAsClient;
+    use HasApiReference, HasDocumentLayout, HasDocumentLocale, HasFactory, HasPublicId, LogsModelActivity, MarksCompanyAsClient, ReportsApiRemoval;
 
     /** @var list<string> */
     protected array $sensitiveAttributes = [];
 
     /** @var array<string, mixed> */
     protected $attributes = [
+        'api_token_name' => null,
         'document_layout_id' => null,
         'status' => 'draft',
         'total' => '0.00',
@@ -135,6 +145,14 @@ class SalesDocument extends Model
         return $this->type === SalesDocumentType::Quote ? LayoutDocumentType::Quote : LayoutDocumentType::Proforma;
     }
 
+    /**
+     * Is a line still waiting for its price? A price of 0 is a price.
+     */
+    public function hasMissingPrice(): bool
+    {
+        return $this->lines()->whereNull('unit_price')->exists();
+    }
+
     public function isLocked(): bool
     {
         return $this->status->isLocked();
@@ -181,7 +199,7 @@ class SalesDocument extends Model
      */
     public function extraLoggedAttributes(): array
     {
-        return ['number', 'status', 'total', 'issued_on', 'valid_until', 'sent_at', 'accepted_at', 'source_quote_id', 'terms_template_version_id', 'terms_file_path', 'document_layout_id'];
+        return ['number', 'status', 'total', 'issued_on', 'valid_until', 'sent_at', 'accepted_at', 'source_quote_id', 'terms_template_version_id', 'terms_file_path', 'document_layout_id', 'api_token_name'];
     }
 
     /**
@@ -256,6 +274,29 @@ class SalesDocument extends Model
     public function lines(): HasMany
     {
         return $this->hasMany(SalesDocumentLine::class)->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * Mission described through the API, created when this quote is accepted.
+     *
+     * @return HasOne<PreparedMission, $this>
+     */
+    public function preparedMission(): HasOne
+    {
+        return $this->hasOne(PreparedMission::class);
+    }
+
+    public function apiType(): string
+    {
+        return 'quote';
+    }
+
+    /**
+     * Quotes only: proformas are not part of the API.
+     */
+    protected function isListedByApi(): bool
+    {
+        return $this->type === SalesDocumentType::Quote;
     }
 
     public function makesClient(): bool

@@ -35,8 +35,8 @@ final readonly class PricingSnapshot
                 'description' => (string) $line->description,
                 'quantity' => $line->displayQuantity(),
                 'unit' => $line->unit->getLabel(),
-                'unit_price' => Money::number($line->unit_price),
-                'total' => Money::number($line->total),
+                'unit_price' => $line->unit_price === null ? __('client_documents.common.to_complete') : Money::number($line->unit_price),
+                'total' => $line->unit_price === null ? '' : Money::number($line->total),
             ];
         }
 

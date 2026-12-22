@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\SalesDocuments\Schemas;
 
+use App\Filament\Resources\SalesDocuments\Actions\PreparedMissionActions;
 use App\Models\SalesDocument;
 use App\Models\SalesDocumentLine;
 use App\Support\AmountInWords;
@@ -24,6 +25,8 @@ class SalesDocumentInfolist
                     ->schema([
                         TextEntry::make('number')->label(__('sales.fields.number'))->placeholder(__('sales.infolist.draft_number')),
                         TextEntry::make('status')->label(__('sales.fields.status'))->badge(),
+                        TextEntry::make('api_token_name')->label(__('api.origin.label'))->badge()->color('info')
+                            ->visible(fn (SalesDocument $record): bool => $record->api_token_name !== null),
                         TextEntry::make('sourceQuote.number')->label(__('sales.fields.source_quote'))->placeholder('—')
                             ->visible(fn (SalesDocument $record): bool => $record->source_quote_id !== null),
                         TextEntry::make('company.legal_name')->label(__('sales.fields.company')),
@@ -54,6 +57,8 @@ class SalesDocumentInfolist
                                     ->formatStateUsing(fn (SalesDocumentLine $record): string => $record->displayQuantity()),
                                 TextEntry::make('unit'),
                                 TextEntry::make('unit_price')
+                                    // No formatting of an empty state: the placeholder shows instead.
+                                    ->placeholder(__('sales.price_missing'))
                                     ->formatStateUsing(fn (SalesDocumentLine $record): string => Money::format($record->unit_price)),
                                 TextEntry::make('total')
                                     ->formatStateUsing(fn (SalesDocumentLine $record): string => Money::format($record->total)),
@@ -61,6 +66,18 @@ class SalesDocumentInfolist
                         TextEntry::make('total')->label(__('sales.fields.total'))
                             ->formatStateUsing(fn (SalesDocument $record): string => Money::format($record->total))
                             ->helperText(fn (SalesDocument $record): string => ucfirst(AmountInWords::dinars($record->total)).'.'),
+                    ]),
+                Section::make(__('sales.prepared_mission.section'))
+                    ->key('prepared-mission')
+                    ->description(__('sales.prepared_mission.description'))
+                    ->visible(fn (SalesDocument $record): bool => $record->preparedMission !== null)
+                    ->headerActions([PreparedMissionActions::create(), PreparedMissionActions::delete()])
+                    ->schema([
+                        TextEntry::make('preparedMission.api_token_name')->label(__('api.origin.label'))->badge()->color('info'),
+                        TextEntry::make('preparedMission.title')->label(__('missions.fields.title')),
+                        TextEntry::make('prepared_tasks')->label(__('missions.tasks.title'))
+                            ->state(fn (SalesDocument $record): array => array_column($record->preparedMission->tasks ?? [], 'title'))
+                            ->listWithLineBreaks()->bulleted(),
                     ]),
                 Section::make(__('sales.infolist.payment_terms_section'))
                     ->collapsible()

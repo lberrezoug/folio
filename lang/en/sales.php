@@ -10,6 +10,7 @@ return [
         'plural' => 'proforma invoices',
     ],
     'draft' => 'Draft',
+    'price_missing' => 'To be completed',
     'fields' => [
         'number' => 'Number',
         'company' => 'Company',
@@ -107,5 +108,15 @@ return [
             'description' => 'The balance invoice takes the quote lines and deducts each issued deposit.',
             'created' => 'Draft balance invoice created',
         ],
+    ],
+    'prepared_mission' => [
+        'section' => 'Prepared mission',
+        'description' => 'Prepared through the API. The mission and its tasks are created when the quote is accepted.',
+        'create' => 'Create the mission',
+        'create_description' => 'This quote already has a mission. The prepared mission is added to it, with its tasks.',
+        'created' => 'Mission created',
+        'delete' => 'Delete the preparation',
+        'delete_description' => 'No mission will be created from it. The quote does not change.',
+        'deleted' => 'Preparation deleted',
     ],
 ];

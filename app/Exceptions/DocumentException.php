@@ -25,6 +25,11 @@ class DocumentException extends RuntimeException
         return new self(__('errors.document.quote_not_issued'));
     }
 
+    public static function missingPrice(): self
+    {
+        return new self(__('errors.document.missing_price'));
+    }
+
     public static function fileMissing(): self
     {
         return new self(__('errors.document.file_missing'), 404);

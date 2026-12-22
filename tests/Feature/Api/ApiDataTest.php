@@ -10,6 +10,7 @@ use App\Models\Contact;
 use App\Models\Contract;
 use App\Models\Invoice;
 use App\Models\Mission;
+use App\Models\MissionTask;
 use App\Models\SalesDocument;
 use Illuminate\Support\Facades\File;
 use Spatie\Activitylog\Models\Activity;
@@ -62,7 +63,7 @@ it('returns exactly the listed fields, and no sensitive value', function () {
         '/api/v1/companies' => ['id', 'legal_name', 'locale', ...$dates],
         '/api/v1/contacts' => ['id', 'company_id', 'first_name', 'last_name', 'job_title', 'email', 'anonymized_at', ...$dates],
         '/api/v1/contracts' => ['id', 'company_id', 'type', 'reference', 'title', 'status', 'issued_on', 'signed_on', 'starts_on', 'ends_on', ...$dates],
-        '/api/v1/missions' => ['id', 'company_id', 'title', 'status', 'starts_on', 'planned_end_on', 'ended_on', ...$dates],
+        '/api/v1/missions' => ['id', 'company_id', 'title', 'status', 'starts_on', 'planned_end_on', 'ended_on', 'external_reference', 'url', ...$dates],
     ];
 
     foreach ($expected as $url => $keys) {
@@ -262,7 +263,7 @@ it('describes every returned field in the OpenAPI file, and no other', function 
     apiFullCompany();
     $spec = (string) file_get_contents(base_path('docs/openapi.yaml'));
 
-    foreach (['Company' => 'companies', 'Contact' => 'contacts', 'Contract' => 'contracts', 'Mission' => 'missions', 'Status' => 'status'] as $schema => $path) {
+    foreach (['Company' => 'companies', 'Contact' => 'contacts', 'Contract' => 'contracts', 'Mission' => 'missions', 'Quote' => 'quotes', 'Task' => 'missions/'.MissionTask::factory()->for(Mission::query()->sole())->create()->mission->public_id.'/tasks', 'Status' => 'status'] as $schema => $path) {
         $data = $this->withToken($this->plain)->getJson('/api/v1/'.$path)->json('data');
         preg_match('/^    '.$schema.':\n(?:      .*\n)*?      properties:\n((?:        .*\n)+)/m', $spec, $block);
         preg_match_all('/^        (\w+):/m', $block[1] ?? '', $documented);

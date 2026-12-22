@@ -5,7 +5,7 @@ namespace App\Enums;
 use Filament\Support\Contracts\HasLabel;
 
 /**
- * Whether the read-only API returns a company. Automatic: once it is a client.
+ * Whether the API returns a company. Automatic: once it is a client.
  */
 enum ApiSharing: string implements HasLabel
 {

@@ -11,6 +11,7 @@ use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Contract;
 use App\Models\Mission;
+use App\Models\PreparedMission;
 use App\Models\SalesDocument;
 use App\Models\SalesDocumentLine;
 use App\Settings\MissionSettings;
@@ -28,8 +29,9 @@ final class CreateMission
 
     /**
      * @param  array<string, mixed>  $data  title, contact_id, starts_on, planned_end_on, daily_rate
+     * @param  PreparedMission|null  $prepared  described through the API: gives its identifiers and tasks
      */
-    public function handle(Company $company, array $data, ?SalesDocument $quote = null, ?Contract $contract = null): Mission
+    public function handle(Company $company, array $data, ?SalesDocument $quote = null, ?Contract $contract = null, ?PreparedMission $prepared = null): Mission
     {
         if ($quote === null && $contract === null) {
             throw MissionException::needsQuoteOrContract();
@@ -79,7 +81,11 @@ final class CreateMission
         ]);
         $mission->status = MissionStatus::Planned;
 
-        return DB::transaction(function () use ($mission): Mission {
+        if ($prepared !== null) {
+            $mission->forceFill(['public_id' => $prepared->public_id, 'api_token_name' => $prepared->api_token_name]);
+        }
+
+        return DB::transaction(function () use ($mission, $prepared): Mission {
             $mission->save();
 
             $lists = [
@@ -93,6 +99,11 @@ final class CreateMission
                 }
             }
 
+            foreach ($prepared->tasks ?? [] as $position => $task) {
+                $mission->tasks()->make(['title' => $task['title'], 'position' => $position])
+                    ->forceFill(['public_id' => $task['id']])->save();
+            }
+
             return $mission->load('checklistItems');
         });
     }
@@ -101,6 +112,6 @@ final class CreateMission
     {
         $line = $quote?->lines->first(fn (SalesDocumentLine $line): bool => $line->unit === ServiceUnit::Day);
 
-        return $line !== null ? (string) $line->unit_price : null;
+        return $line?->unit_price === null ? null : (string) $line->unit_price;
     }
 }

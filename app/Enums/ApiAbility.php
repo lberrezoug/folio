@@ -5,13 +5,16 @@ namespace App\Enums;
 use Filament\Support\Contracts\HasLabel;
 
 /**
- * Permissions of an API token. All of them are read permissions.
+ * Permissions of an API token. Drafts is the only one that writes; none includes another.
  */
 enum ApiAbility: string implements HasLabel
 {
     case Companies = 'companies:read';
     case Contacts = 'contacts:read';
     case Engagements = 'engagements:read';
+    case Tasks = 'tasks:read';
+    case Quotes = 'quotes:read';
+    case Drafts = 'drafts:write';
 
     public function getLabel(): string
     {
@@ -19,7 +22,15 @@ enum ApiAbility: string implements HasLabel
             self::Companies => __('api.abilities.companies'),
             self::Contacts => __('api.abilities.contacts'),
             self::Engagements => __('api.abilities.engagements'),
+            self::Tasks => __('api.abilities.tasks'),
+            self::Quotes => __('api.abilities.quotes'),
+            self::Drafts => __('api.abilities.drafts'),
         };
+    }
+
+    public function writes(): bool
+    {
+        return $this === self::Drafts;
     }
 
     /**
@@ -31,9 +42,10 @@ enum ApiAbility: string implements HasLabel
     public function removalTypes(): array
     {
         return match ($this) {
-            self::Companies => [],
+            self::Companies, self::Tasks, self::Drafts => [],
             self::Contacts => ['contact'],
             self::Engagements => ['contract', 'mission'],
+            self::Quotes => ['quote'],
         };
     }
 }

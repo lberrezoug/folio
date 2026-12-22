@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Issuing a draft: number (DEV-/PRO-), date, validity end, status
- * "sent". A quote advances its opportunity to "proposal sent".
+ * "sent". Every line needs a price. A quote advances its opportunity to "proposal sent".
  */
 final class IssueSalesDocument
 {
@@ -29,6 +29,10 @@ final class IssueSalesDocument
 
             if ($current->status !== SalesDocumentStatus::Draft) {
                 throw LockedDocumentException::invalidTransition($current->label(), __('actions.states.draft'));
+            }
+
+            if ($current->hasMissingPrice()) {
+                throw LockedDocumentException::missingPrice($current->label());
             }
 
             $today = CarbonImmutable::today();

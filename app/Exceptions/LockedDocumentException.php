@@ -37,6 +37,11 @@ class LockedDocumentException extends RuntimeException
         return new self(__('errors.locked.accounting_record', ['label' => $label]));
     }
 
+    public static function missingPrice(string $label): self
+    {
+        return new self(__('errors.locked.missing_price', ['label' => $label]));
+    }
+
     public static function invalidTransition(string $label, string $expected): self
     {
         return new self(__('errors.locked.invalid_transition', ['label' => $label, 'expected' => $expected]));

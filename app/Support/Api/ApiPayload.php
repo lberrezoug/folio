@@ -2,11 +2,17 @@
 
 namespace App\Support\Api;
 
+use App\Filament\Resources\Missions\MissionResource;
+use App\Filament\Resources\Quotes\QuoteResource;
+use App\Models\ApiReference;
 use App\Models\ApiRemoval;
 use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Contract;
 use App\Models\Mission;
+use App\Models\MissionTask;
+use App\Models\PreparedMission;
+use App\Models\SalesDocument;
 use App\Support\Locales;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -84,7 +90,73 @@ final class ApiPayload
             'starts_on' => $mission->starts_on?->toDateString(),
             'planned_end_on' => $mission->planned_end_on?->toDateString(),
             'ended_on' => $mission->ended_on?->toDateString(),
+            'external_reference' => $mission->apiReference?->reference,
+            'url' => self::missionUrl($mission),
             ...self::dates($mission),
+        ];
+    }
+
+    /**
+     * Neither number nor amount: the state of the quote, and where to find it in Folio.
+     *
+     * @return array<string, mixed>
+     */
+    public static function quote(SalesDocument $quote): array
+    {
+        // The one waiting for the acceptance first, then the latest mission.
+        $mission = $quote->preparedMission ?? $quote->missions->first();
+
+        return [
+            'id' => $quote->public_id,
+            'company_id' => $quote->company->public_id,
+            'subject' => $quote->subject,
+            'status' => $quote->status->value,
+            'external_reference' => $quote->apiReference?->reference,
+            'url' => self::quoteUrl($quote),
+            'mission' => $mission === null ? null : ['id' => $mission->public_id, 'state' => self::missionState($mission)],
+            ...self::dates($quote),
+        ];
+    }
+
+    /**
+     * Answer to the preparation of a mission. The identifiers stay the same once the mission
+     * is created.
+     *
+     * @return array<string, mixed>
+     */
+    public static function quoteMission(PreparedMission|Mission $mission): array
+    {
+        /** @var SalesDocument $quote */
+        $quote = $mission->quote;
+        $reference = ApiReference::query()->where('type', ApiReferences::MISSION)->where('public_id', $mission->public_id)->first();
+
+        return [
+            'id' => $mission->public_id,
+            'quote_id' => $quote->public_id,
+            'title' => $mission->title,
+            'state' => self::missionState($mission),
+            'external_reference' => $reference?->reference,
+            // A preparation is shown on the page of its quote.
+            'url' => $mission instanceof Mission ? self::missionUrl($mission) : self::quoteUrl($quote),
+            'tasks' => $mission instanceof Mission
+                ? $mission->tasks()->get()->map(fn (MissionTask $task): array => ['id' => $task->public_id, 'title' => $task->title, 'status' => $task->status->value])->all()
+                : array_map(fn (array $task): array => [...$task, 'status' => 'todo'], $mission->tasks),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function task(MissionTask $task): array
+    {
+        return [
+            'id' => $task->public_id,
+            'mission_id' => $task->mission->public_id,
+            'title' => $task->title,
+            'status' => $task->status->value,
+            'due_on' => $task->due_on?->toDateString(),
+            'done_on' => $task->done_on?->toDateString(),
+            ...self::dates($task),
         ];
     }
 
@@ -99,6 +171,21 @@ final class ApiPayload
             'reason' => $removal->reason,
             'removed_at' => self::time($removal->removed_at),
         ];
+    }
+
+    private static function missionState(PreparedMission|Mission $mission): string
+    {
+        return $mission instanceof Mission ? 'created' : 'prepared';
+    }
+
+    private static function missionUrl(Mission $mission): string
+    {
+        return MissionResource::getUrl('view', ['record' => $mission->id], panel: 'app');
+    }
+
+    private static function quoteUrl(SalesDocument $quote): string
+    {
+        return QuoteResource::getUrl('view', ['record' => $quote->id], panel: 'app');
     }
 
     /**

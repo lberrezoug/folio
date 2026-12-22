@@ -1,7 +1,8 @@
 **What it is for**
 
-The API lets another program read your clients, so that you do not type them twice. Folio stays
-the reference: the other program reads, it never changes anything.
+The API lets another program read your clients, so that you do not type them twice. It can
+also prepare drafts, if you allow it. Folio stays the reference: the other program never issues, sends,
+accepts or deletes anything.
 
 **Steps**
 
@@ -25,16 +26,35 @@ for good if the account that created it is disabled or is no longer an owner.
 | Companies | company name, language, creation and change dates |
 | Contacts | first and last name, job title, main e-mail address |
 | Contracts and missions | reference (contracts), title, status, dates, company; draft contracts are not sent |
+| Mission tasks | title, state, dates |
+| Quotes | subject, state, dates, company, drafts included; neither number nor amount |
 
-Never sent: tax identifiers (NIF, RC, NIS), addresses, phone numbers, notes, amounts, quotes,
+Never sent: tax identifiers (NIF, RC, NIS), addresses, phone numbers, notes, amounts,
 invoices, payments, files, user accounts, inbound requests. Take care with titles: an amount typed
-into a contract or mission title is sent with it.
+into a title or a subject is sent with it.
+
+*Letting a program prepare drafts*
+
+The **Prepare drafts (write)** permission is never ticked for you. With it, the program can:
+
+- create a **draft quote**, with or without prices. A line without a price shows "To be completed":
+  the quote cannot be issued or sent until you enter it;
+- **prepare the mission** of a quote. You see it on the quote page; the mission and its tasks are
+  created when you file the signed quote;
+- change the **state of the tasks** (to do, in progress, done) of the missions prepared this way.
+
+Everything it creates shows "Created by the API" with the name of the token, and is written in the
+activity log. If you delete a draft, the same request does not bring it back.
+
+If you had already created a mission by hand on the quote, Folio does not add a second one: choose
+**Create the mission** or **Delete the preparation** on the quote page.
 
 *Which companies*
 
-Clients only: a company is shared from its first issued invoice, accepted quote, signed contract
+Clients only, unless you choose otherwise: a company is shared from its first issued invoice, accepted quote, signed contract
 (a non-disclosure agreement does not count) or mission. Each company file has a **Sharing with the
-API** field: Automatic, Always or Never.
+API** field: Automatic, Always or Never. Choose Always to let a
+program prepare a first quote for a prospect.
 Once a client, a company stays shared even if the mission or contract is later cancelled: choose
 Never to stop. Deletions, withdrawals and anonymisations are reported to
 the program so that it can update its copy.
@@ -59,6 +79,9 @@ check what authorisation is required before you turn the API on.
 | 404 everywhere | The API is off |
 | 401 | Missing, wrong, expired or revoked token |
 | 403 | Address not allowed, or permission missing |
+| 409 | The record is not in a state that allows the request |
+| 410 | You deleted this draft: the program must use a new reference |
+| 422 | A field is wrong: the message names it |
 | 429 | Too many requests: wait the number of seconds given |
 
 `/api/v1/status` shows the address Folio sees for the caller: useful when an address restriction

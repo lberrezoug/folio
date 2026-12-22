@@ -210,6 +210,7 @@ final class ApiTokens
                 __('api.alert.subject'),
                 [
                     __('api.alert.created', ['author' => $author->name, 'name' => $token->name]),
+                    ...($token->can(ApiAbility::Drafts) ? [__('api.alert.writes')] : []),
                     __('api.alert.expires', ['date' => $token->expires_at->format('d/m/Y')]),
                     __('api.alert.check'),
                 ],

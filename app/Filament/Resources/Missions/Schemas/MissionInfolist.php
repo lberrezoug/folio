@@ -21,6 +21,8 @@ class MissionInfolist
                     ->schema([
                         TextEntry::make('title')->label(__('missions.fields.title'))->columnSpanFull(),
                         TextEntry::make('status')->label(__('missions.fields.status'))->badge(),
+                        TextEntry::make('api_token_name')->label(__('api.origin.label'))->badge()->color('info')
+                            ->visible(fn (Mission $record): bool => $record->api_token_name !== null),
                         TextEntry::make('company.legal_name')->label(__('missions.fields.company')),
                         TextEntry::make('contact.full_name')->label(__('missions.fields.contact'))->placeholder('—'),
                         TextEntry::make('quote.number')->label(__('missions.fields.quote'))->placeholder('—'),

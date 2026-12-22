@@ -28,7 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $description
  * @property BigDecimal $quantity
  * @property ServiceUnit $unit
- * @property BigDecimal $unit_price
+ * @property BigDecimal|null $unit_price null while a draft waits for its price: the quote cannot be issued
  * @property BigDecimal $total
  * @property-read SalesDocument $document
  */
@@ -51,7 +51,7 @@ class SalesDocumentLine extends Model
         static::saving(function (self $line): void {
             $line->ensureDocumentIsEditable();
 
-            $line->total = static::computeTotal($line->quantity, $line->unit_price);
+            $line->total = $line->unit_price === null ? BigDecimal::zero() : static::computeTotal($line->quantity, $line->unit_price);
         });
 
         static::deleting(fn (self $line) => $line->ensureDocumentIsEditable());
@@ -84,6 +84,9 @@ class SalesDocumentLine extends Model
 
     private function ensureDocumentIsEditable(): void
     {
+        // Lines read together (form of a quote) come without it.
+        $this->loadMissing('document');
+
         if ($this->document->isLocked()) {
             throw LockedDocumentException::locked($this->document->label());
         }

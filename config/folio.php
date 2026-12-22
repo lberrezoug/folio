@@ -18,13 +18,15 @@ return [
     ],
 
     /*
-    | Read-only API (/api/v1), turned on in the settings. The seal file lists the tokens that may
+    | API (/api/v1), turned on in the settings. The seal file lists the tokens that may
     | still be used. It is outside the database and outside the backed up folders, so that no
     | restore can bring a revoked token back.
     */
     'api' => [
         'seal_path' => storage_path('app/api/token-seals.json'),
         'rate_per_minute' => 60,
+        'writes_per_minute' => 20,
+        'max_body_bytes' => 512 * 1024,
         'failures_per_minute' => 10,
     ],
 

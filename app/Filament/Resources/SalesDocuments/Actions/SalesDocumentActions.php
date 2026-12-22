@@ -15,6 +15,7 @@ use App\Enums\TemplateType;
 use App\Exceptions\BillingException;
 use App\Exceptions\DocumentException;
 use App\Exceptions\LockedDocumentException;
+use App\Exceptions\MissionException;
 use App\Exceptions\TemplateRenderException;
 use App\Filament\Resources\Documents\DocumentResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
@@ -209,7 +210,7 @@ class SalesDocumentActions
             ->action(self::guarded(function (SalesDocument $record, Action $action, array $data): void {
                 try {
                     app(AcceptQuote::class)->handle($record, $data['signed_file']);
-                } catch (LockedDocumentException $exception) {
+                } catch (LockedDocumentException|MissionException $exception) {
                     // The scan is attached to nothing: do not keep it.
                     PrivateDocumentUpload::discard($data['signed_file']);
 
@@ -317,7 +318,7 @@ class SalesDocumentActions
         return function (SalesDocument $record, Action $action, array $data) use ($callback): void {
             try {
                 $callback($record, $action, $data);
-            } catch (BillingException|LockedDocumentException|TemplateRenderException $exception) {
+            } catch (BillingException|LockedDocumentException|MissionException|TemplateRenderException $exception) {
                 Notification::make()->danger()->title($exception->getMessage())->send();
                 $action->halt();
             }

@@ -5,14 +5,17 @@ namespace App\Models\Concerns;
 use Illuminate\Support\Str;
 
 /**
- * Stable identifier given outside Folio (read-only API) instead of the numeric key.
+ * Stable identifier given outside Folio (API) instead of the numeric key.
  */
 trait HasPublicId
 {
     public static function bootHasPublicId(): void
     {
         static::creating(function (self $model): void {
-            $model->setAttribute('public_id', (string) Str::uuid());
+            // Already set on a mission prepared through the API: its client knows the identifier.
+            if ($model->getAttribute('public_id') === null) {
+                $model->setAttribute('public_id', (string) Str::uuid());
+            }
         });
     }
 

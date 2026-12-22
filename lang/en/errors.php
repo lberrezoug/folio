@@ -26,6 +26,7 @@ return [
         'future_signature' => 'The signature date cannot be in the future.',
     ],
     'document' => [
+        'missing_price' => 'The quote has a line without a price: complete it before generating a proposal.',
         'quote_required' => 'A proposal is generated from a quote, not from a proforma.',
         'manual_fields_left' => '[0,1] 1 [...] field is left to complete before finalizing.|[2,*] :count [...] fields are left to complete before finalizing.',
         'quote_not_issued' => 'Issue the quote first: the proposal reuses its number and amounts.',
@@ -59,6 +60,7 @@ return [
         'numbered_feminine' => ':label is numbered: it cannot be deleted.',
         'in_use' => ':label is used by :by: it cannot be deleted.',
         'accounting_record' => ':label is an accounting record: it can be neither modified nor deleted.',
+        'missing_price' => ':label has a line without a price: complete it first.',
         'invalid_transition' => ':label must be :expected for this operation.',
     ],
     'minutes' => [
