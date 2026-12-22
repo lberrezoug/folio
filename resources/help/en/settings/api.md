@@ -27,10 +27,11 @@ for good if the account that created it is disabled or is no longer an owner.
 | Contacts | first and last name, job title, main e-mail address |
 | Contracts and missions | reference (contracts), title, status, dates, company; draft contracts are not sent |
 | Mission tasks | title, state, dates |
-| Quotes | subject, state, dates, company, drafts included; neither number nor amount |
+| Quotes, with amounts | number, subject, state, dates, company, total and lines, drafts included |
+| Invoices, with amounts and payment state | number, subject, state (paid, partly paid, overdue), dates, company, total, amount paid and remaining, lines, drafts included |
 
-Never sent: tax identifiers (NIF, RC, NIS), addresses, phone numbers, notes, amounts,
-invoices, payments, files, user accounts, inbound requests. Take care with titles: an amount typed
+Never sent: tax identifiers (NIF, RC, NIS), addresses, phone numbers, notes, details
+of payments, files, user accounts, inbound requests. Take care with titles: an amount typed
 into a title or a subject is sent with it.
 
 *Letting a program prepare drafts*
@@ -42,6 +43,10 @@ The **Prepare drafts (write)** permission is never ticked for you. With it, the 
 - **prepare the mission** of a quote. You see it on the quote page; the mission and its tasks are
   created when you file the signed quote;
 - change the **state of the tasks** (to do, in progress, done) of the missions prepared this way.
+
+The **Prepare draft invoices (write)** permission is separate. The program can then create a plain draft
+invoice, or the deposit or the balance of an accepted quote, computed by Folio. The number is assigned only
+when you issue the invoice.
 
 Everything it creates shows "Created by the API" with the name of the token, and is written in the
 activity log. If you delete a draft, the same request does not bring it back.

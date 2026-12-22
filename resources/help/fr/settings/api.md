@@ -29,10 +29,11 @@ est aussi révoqué définitivement si le compte qui l'a créé est désactivé 
 | Contacts | prénom et nom, fonction, e-mail principal |
 | Contrats et missions | référence (contrats), titre, statut, dates, société ; les contrats en brouillon ne sont pas envoyés |
 | Tâches des missions | titre, état, dates |
-| Devis | objet, état, dates, société, brouillons compris ; ni numéro ni montant |
+| Devis, avec les montants | numéro, objet, état, dates, société, total et lignes, brouillons compris |
+| Factures, avec les montants et les règlements | numéro, objet, état (payée, partiellement payée, en retard), dates, société, total, montant payé et reste dû, lignes, brouillons compris |
 
-Jamais envoyés : identifiants fiscaux (NIF, RC, NIS), adresses, téléphones, notes, montants,
-factures, paiements, fichiers, comptes utilisateurs, demandes entrantes. Attention : un
+Jamais envoyés : identifiants fiscaux (NIF, RC, NIS), adresses, téléphones, notes, détail
+des paiements, fichiers, comptes utilisateurs, demandes entrantes. Attention : un
 montant saisi dans un titre ou un objet part avec lui.
 
 *Laisser un logiciel préparer des brouillons*
@@ -45,6 +46,10 @@ logiciel peut :
 - **préparer la mission** d'un devis. Vous la voyez sur la fiche du devis ; la mission et ses tâches
   sont créées quand vous déposez le devis signé ;
 - changer l'**état des tâches** (à faire, en cours, faite) des missions préparées ainsi.
+
+La permission **Préparer des factures brouillons (écriture)** est séparée. Le logiciel peut alors créer une
+facture brouillon simple, ou l'acompte ou le solde d'un devis accepté, calculés par Folio. Le numéro n'est
+attribué que lorsque vous émettez la facture.
 
 Tout ce qu'il crée affiche « Créé par l'API » avec le nom du jeton, et figure au journal
 d'activité. Si vous supprimez un brouillon, la même demande ne le fait pas revenir.

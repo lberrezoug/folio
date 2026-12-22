@@ -48,7 +48,7 @@ Each module is a Filament resource: everything that is a setting, a text or a te
 | Dashboard | Revenue collected for the month and year, remaining room under the 5,000,000 DA (Algerian dinar) ceiling, estimated IFU (single flat-rate tax), weighted pipeline, overdue invoices, conversion rate, today's actions | Period, targets |
 | Tax | Book of collected revenue, CSV/PDF export by month, deadline reminders | Deadlines |
 | Compliance | Processing register, export of a contact's data, anonymization after the retention period | Retention periods |
-| API | Optional API (`/api/v1`) giving another program the clients, contacts, quotes, contracts, missions and tasks, without amounts or tax identifiers, and letting it prepare draft quotes and missions with a separate permission; off by default (`docs/api.md`) | On or off, tokens, sharing per company |
+| API | Optional API (`/api/v1`) giving another program the clients, contacts, quotes, invoices, contracts, missions and tasks, without tax identifiers, and letting it prepare draft quotes, missions and invoices; one permission per kind of data; off by default (`docs/api.md`) | On or off, tokens, sharing per company |
 | Administration | Four roles (owner, accountant, read-only administrator, sales), any number of accounts per role, invitations, per-user invoicing right, audit log, active sessions | Users and roles |
 
 Built-in accounting rule: an issued invoice can be neither modified nor deleted; it is kept for 10 years even if the contact requests erasure of their data.

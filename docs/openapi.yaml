@@ -3,7 +3,7 @@ info:
   title: Folio API
   version: "1"
   description: >-
-    Reads companies, contacts, contracts, missions, tasks and quotes, and prepares drafts. Off by
+    Reads companies, contacts, contracts, missions, tasks, quotes and invoices, and prepares drafts. Off by
     default: every path then answers 404.
     See docs/api.md.
 servers:
@@ -256,7 +256,7 @@ paths:
                 type: object
                 required: [data]
                 properties:
-                  data: {$ref: '#/components/schemas/Quote'}
+                  data: {$ref: '#/components/schemas/QuoteReceipt'}
         "201":
           description: Created
           content:
@@ -265,7 +265,7 @@ paths:
                 type: object
                 required: [data]
                 properties:
-                  data: {$ref: '#/components/schemas/Quote'}
+                  data: {$ref: '#/components/schemas/QuoteReceipt'}
         "401": {$ref: '#/components/responses/E401'}
         "403": {$ref: '#/components/responses/E403'}
         "404": {$ref: '#/components/responses/E404'}
@@ -277,7 +277,7 @@ paths:
         "429": {$ref: '#/components/responses/E429'}
   /quotes/{id}:
     get:
-      summary: One quote
+      summary: One quote, with its lines
       description: "Permission quotes:read."
       parameters:
         - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
@@ -290,7 +290,7 @@ paths:
                 type: object
                 required: [data]
                 properties:
-                  data: {$ref: '#/components/schemas/Quote'}
+                  data: {$ref: '#/components/schemas/QuoteDetails'}
         "401": {$ref: '#/components/responses/E401'}
         "403": {$ref: '#/components/responses/E403'}
         "404": {$ref: '#/components/responses/E404'}
@@ -333,6 +333,164 @@ paths:
         "413": {$ref: '#/components/responses/E413'}
         "415": {$ref: '#/components/responses/E415'}
         "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+  /quotes/{id}/deposit-invoice:
+    post:
+      summary: Create the draft deposit invoice of an accepted quote
+      description: "Permission invoices:write."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NewDeposit'}
+      responses:
+        "200":
+          description: The reference is already known; existing record, unchanged
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/InvoiceReceipt'}
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/InvoiceReceipt'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "409": {$ref: '#/components/responses/E409'}
+        "410": {$ref: '#/components/responses/E410'}
+        "413": {$ref: '#/components/responses/E413'}
+        "415": {$ref: '#/components/responses/E415'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+  /quotes/{id}/balance-invoice:
+    post:
+      summary: Create the draft balance invoice of an accepted quote, deposits deducted
+      description: "Permission invoices:write."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NewBalance'}
+      responses:
+        "200":
+          description: The reference is already known; existing record, unchanged
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/InvoiceReceipt'}
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/InvoiceReceipt'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "409": {$ref: '#/components/responses/E409'}
+        "410": {$ref: '#/components/responses/E410'}
+        "413": {$ref: '#/components/responses/E413'}
+        "415": {$ref: '#/components/responses/E415'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+  /invoices:
+    get:
+      summary: Invoices, drafts included
+      description: "Permission invoices:read."
+      parameters:
+        - {$ref: '#/components/parameters/UpdatedSince'}
+        - {$ref: '#/components/parameters/PerPage'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/Invoice'}}
+                  meta: {$ref: '#/components/schemas/Meta'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+    post:
+      summary: Create a plain draft invoice
+      description: "Permission invoices:write."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NewInvoice'}
+      responses:
+        "200":
+          description: The reference is already known; existing record, unchanged
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/InvoiceReceipt'}
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/InvoiceReceipt'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "409": {$ref: '#/components/responses/E409'}
+        "410": {$ref: '#/components/responses/E410'}
+        "413": {$ref: '#/components/responses/E413'}
+        "415": {$ref: '#/components/responses/E415'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+  /invoices/{id}:
+    get:
+      summary: One invoice, with its lines
+      description: "Permission invoices:read."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/InvoiceDetails'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
         "429": {$ref: '#/components/responses/E429'}
   /tasks/{id}:
     patch:
@@ -509,7 +667,7 @@ components:
         url: {type: string, format: uri}
         created_at: {type: [string, 'null'], format: date-time}
         updated_at: {type: [string, 'null'], format: date-time}
-    Quote:
+    QuoteReceipt:
       type: object
       additionalProperties: false
       required: [id, company_id, subject, status, external_reference, url, mission, created_at, updated_at]
@@ -523,6 +681,132 @@ components:
         mission: {type: [object, 'null'], additionalProperties: false, required: [id, state], properties: {id: {type: string, format: uuid}, state: {type: string, enum: [prepared, created]}}}
         created_at: {type: [string, 'null'], format: date-time}
         updated_at: {type: [string, 'null'], format: date-time}
+    Quote:
+      type: object
+      additionalProperties: false
+      required: [id, company_id, subject, status, number, issued_on, valid_until, accepted_at, currency, total, external_reference, url, mission, created_at, updated_at]
+      properties:
+        id: {type: string, format: uuid}
+        company_id: {type: string, format: uuid}
+        subject: {type: string}
+        status: {type: string, enum: [draft, sent, accepted, refused, expired]}
+        number: {type: [string, 'null']}
+        issued_on: {type: [string, 'null'], format: date}
+        valid_until: {type: [string, 'null'], format: date}
+        accepted_at: {type: [string, 'null'], format: date-time}
+        currency: {type: string, enum: [DZD]}
+        total: {type: string, pattern: '^-?[0-9]+\.[0-9]{2}$'}
+        external_reference: {type: [string, 'null']}
+        url: {type: string, format: uri}
+        mission: {type: [object, 'null'], additionalProperties: false, required: [id, state], properties: {id: {type: string, format: uuid}, state: {type: string, enum: [prepared, created]}}}
+        created_at: {type: [string, 'null'], format: date-time}
+        updated_at: {type: [string, 'null'], format: date-time}
+    QuoteDetails:
+      type: object
+      additionalProperties: false
+      required: [id, company_id, subject, status, number, issued_on, valid_until, accepted_at, currency, total, external_reference, url, mission, created_at, updated_at, lines]
+      properties:
+        id: {type: string, format: uuid}
+        company_id: {type: string, format: uuid}
+        subject: {type: string}
+        status: {type: string, enum: [draft, sent, accepted, refused, expired]}
+        number: {type: [string, 'null']}
+        issued_on: {type: [string, 'null'], format: date}
+        valid_until: {type: [string, 'null'], format: date}
+        accepted_at: {type: [string, 'null'], format: date-time}
+        currency: {type: string, enum: [DZD]}
+        total: {type: string, pattern: '^-?[0-9]+\.[0-9]{2}$'}
+        external_reference: {type: [string, 'null']}
+        url: {type: string, format: uri}
+        mission: {type: [object, 'null'], additionalProperties: false, required: [id, state], properties: {id: {type: string, format: uuid}, state: {type: string, enum: [prepared, created]}}}
+        created_at: {type: [string, 'null'], format: date-time}
+        updated_at: {type: [string, 'null'], format: date-time}
+        lines: {type: array, items: {$ref: '#/components/schemas/Line'}}
+    Line:
+      type: object
+      additionalProperties: false
+      required: [description, quantity, unit, unit_price, total]
+      properties:
+        description: {type: string}
+        quantity: {type: string, pattern: '^-?[0-9]+\.[0-9]{2}$'}
+        unit: {type: string, enum: [flat, day, month, hour, session, unit]}
+        unit_price: {type: [string, 'null'], pattern: '^-?[0-9]+\.[0-9]{2}$'}
+        total: {type: string, pattern: '^-?[0-9]+\.[0-9]{2}$'}
+    InvoiceReceipt:
+      type: object
+      additionalProperties: false
+      required: [id, company_id, quote_id, type, subject, status, external_reference, url, created_at, updated_at]
+      properties:
+        id: {type: string, format: uuid}
+        company_id: {type: string, format: uuid}
+        quote_id: {type: [string, 'null'], format: uuid}
+        type: {type: string, enum: [standard, deposit, balance, time_materials]}
+        subject: {type: string}
+        status: {type: string, enum: [draft, issued, cancelled]}
+        external_reference: {type: [string, 'null']}
+        url: {type: string, format: uri}
+        created_at: {type: [string, 'null'], format: date-time}
+        updated_at: {type: [string, 'null'], format: date-time}
+    Invoice:
+      type: object
+      additionalProperties: false
+      required: [id, company_id, quote_id, type, subject, status, mission_id, number, issued_on, due_on, currency, total, paid_total, credited_total, remaining, external_reference, url, created_at, updated_at]
+      properties:
+        id: {type: string, format: uuid}
+        company_id: {type: string, format: uuid}
+        quote_id: {type: [string, 'null'], format: uuid}
+        type: {type: string, enum: [standard, deposit, balance, time_materials]}
+        subject: {type: string}
+        status: {type: string, enum: [draft, issued, partially_paid, paid, overdue, cancelled]}
+        mission_id: {type: [string, 'null'], format: uuid}
+        number: {type: [string, 'null']}
+        issued_on: {type: [string, 'null'], format: date}
+        due_on: {type: [string, 'null'], format: date}
+        currency: {type: string, enum: [DZD]}
+        total: {type: string, pattern: '^-?[0-9]+\.[0-9]{2}$'}
+        paid_total: {type: string, pattern: '^-?[0-9]+\.[0-9]{2}$'}
+        credited_total: {type: string, pattern: '^-?[0-9]+\.[0-9]{2}$'}
+        remaining: {type: string, pattern: '^-?[0-9]+\.[0-9]{2}$'}
+        external_reference: {type: [string, 'null']}
+        url: {type: string, format: uri}
+        created_at: {type: [string, 'null'], format: date-time}
+        updated_at: {type: [string, 'null'], format: date-time}
+    InvoiceDetails:
+      type: object
+      additionalProperties: false
+      required: [id, company_id, quote_id, type, subject, status, mission_id, number, issued_on, due_on, currency, total, paid_total, credited_total, remaining, external_reference, url, created_at, updated_at, lines]
+      properties:
+        id: {type: string, format: uuid}
+        company_id: {type: string, format: uuid}
+        quote_id: {type: [string, 'null'], format: uuid}
+        type: {type: string, enum: [standard, deposit, balance, time_materials]}
+        subject: {type: string}
+        status: {type: string, enum: [draft, issued, partially_paid, paid, overdue, cancelled]}
+        mission_id: {type: [string, 'null'], format: uuid}
+        number: {type: [string, 'null']}
+        issued_on: {type: [string, 'null'], format: date}
+        due_on: {type: [string, 'null'], format: date}
+        currency: {type: string, enum: [DZD]}
+        total: {type: string, pattern: '^-?[0-9]+\.[0-9]{2}$'}
+        paid_total: {type: string, pattern: '^-?[0-9]+\.[0-9]{2}$'}
+        credited_total: {type: string, pattern: '^-?[0-9]+\.[0-9]{2}$'}
+        remaining: {type: string, pattern: '^-?[0-9]+\.[0-9]{2}$'}
+        external_reference: {type: [string, 'null']}
+        url: {type: string, format: uri}
+        created_at: {type: [string, 'null'], format: date-time}
+        updated_at: {type: [string, 'null'], format: date-time}
+        lines: {type: array, items: {$ref: '#/components/schemas/InvoiceLine'}}
+    InvoiceLine:
+      type: object
+      additionalProperties: false
+      required: [description, quantity, unit, unit_price, total, deducted_invoice_id]
+      properties:
+        description: {type: string}
+        quantity: {type: string, pattern: '^-?[0-9]+\.[0-9]{2}$'}
+        unit: {type: string, enum: [flat, day, month, hour, session, unit]}
+        unit_price: {type: [string, 'null'], pattern: '^-?[0-9]+\.[0-9]{2}$'}
+        total: {type: string, pattern: '^-?[0-9]+\.[0-9]{2}$'}
+        deducted_invoice_id: {type: [string, 'null'], format: uuid}
     QuoteMission:
       type: object
       additionalProperties: false
@@ -557,6 +841,28 @@ components:
         subject: {type: string, minLength: 1, maxLength: 255}
         external_reference: {type: string, maxLength: 100, pattern: '^[A-Za-z0-9._:/-]+$'}
         lines: {type: array, minItems: 1, maxItems: 100, items: {$ref: '#/components/schemas/NewLine'}}
+    NewInvoice:
+      type: object
+      additionalProperties: false
+      required: [company_id, subject, external_reference, lines]
+      properties:
+        company_id: {type: string, format: uuid}
+        subject: {type: string, minLength: 1, maxLength: 255}
+        external_reference: {type: string, maxLength: 100, pattern: '^[A-Za-z0-9._:/-]+$'}
+        lines: {type: array, minItems: 1, maxItems: 100, items: {$ref: '#/components/schemas/NewLine'}}
+    NewDeposit:
+      type: object
+      additionalProperties: false
+      required: [external_reference]
+      properties:
+        external_reference: {type: string, maxLength: 100, pattern: '^[A-Za-z0-9._:/-]+$'}
+        percent: {type: integer, minimum: 1, maximum: 99, description: By default the rate set in Folio.}
+    NewBalance:
+      type: object
+      additionalProperties: false
+      required: [external_reference]
+      properties:
+        external_reference: {type: string, maxLength: 100, pattern: '^[A-Za-z0-9._:/-]+$'}
     NewLine:
       type: object
       additionalProperties: false
@@ -586,7 +892,7 @@ components:
       additionalProperties: false
       required: [type, id, reason, removed_at]
       properties:
-        type: {type: string, enum: [company, contact, contract, mission, quote]}
+        type: {type: string, enum: [company, contact, contract, mission, quote, invoice]}
         id: {type: string, format: uuid}
         reason: {type: string, enum: [deleted, withdrawn]}
         removed_at: {type: [string, 'null'], format: date-time}
@@ -598,7 +904,7 @@ components:
         api_version: {type: string}
         server_time: {type: string, format: date-time}
         dataset_id: {type: string, format: uuid}
-        permissions: {type: array, items: {type: string, enum: ['companies:read', 'contacts:read', 'engagements:read', 'tasks:read', 'quotes:read', 'drafts:write']}}
+        permissions: {type: array, items: {type: string, enum: ['companies:read', 'contacts:read', 'engagements:read', 'tasks:read', 'quotes:read', 'invoices:read', 'drafts:write', 'invoices:write']}}
         token_expires_at: {type: string, format: date-time}
         client_ip: {type: [string, 'null']}
     Meta:
