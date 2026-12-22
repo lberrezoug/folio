@@ -101,6 +101,6 @@ final class CreateMission
     {
         $line = $quote?->lines->first(fn (SalesDocumentLine $line): bool => $line->unit === ServiceUnit::Day);
 
-        return $line !== null ? (string) $line->unit_price : null;
+        return $line?->unit_price === null ? null : (string) $line->unit_price;
     }
 }

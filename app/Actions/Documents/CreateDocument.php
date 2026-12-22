@@ -26,6 +26,10 @@ final class CreateDocument
             throw DocumentException::quoteRequired();
         }
 
+        if ($quote->hasMissingPrice()) {
+            throw DocumentException::missingPrice();
+        }
+
         if ($template->type !== TemplateType::Brochure || ! $template->is_active) {
             throw DocumentException::brochureRequired();
         }

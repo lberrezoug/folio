@@ -17,6 +17,7 @@ return [
         'number_line' => 'Numéro : :number',
         'attention' => 'À l\'attention de : :name',
         'draft' => 'BROUILLON',
+        'to_complete' => 'À compléter',
         'col_description' => 'Désignation',
         'col_quantity' => 'Qté',
         'col_unit' => 'Unité',

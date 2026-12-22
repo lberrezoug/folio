@@ -54,6 +54,8 @@ class SalesDocumentInfolist
                                     ->formatStateUsing(fn (SalesDocumentLine $record): string => $record->displayQuantity()),
                                 TextEntry::make('unit'),
                                 TextEntry::make('unit_price')
+                                    // No formatting of an empty state: the placeholder shows instead.
+                                    ->placeholder(__('sales.price_missing'))
                                     ->formatStateUsing(fn (SalesDocumentLine $record): string => Money::format($record->unit_price)),
                                 TextEntry::make('total')
                                     ->formatStateUsing(fn (SalesDocumentLine $record): string => Money::format($record->total)),

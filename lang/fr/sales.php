@@ -10,6 +10,7 @@ return [
         'plural' => 'proformas',
     ],
     'draft' => 'Brouillon',
+    'price_missing' => 'À compléter',
     'fields' => [
         'number' => 'Numéro',
         'company' => 'Entreprise',

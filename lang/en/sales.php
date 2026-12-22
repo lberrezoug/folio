@@ -10,6 +10,7 @@ return [
         'plural' => 'proforma invoices',
     ],
     'draft' => 'Draft',
+    'price_missing' => 'To be completed',
     'fields' => [
         'number' => 'Number',
         'company' => 'Company',

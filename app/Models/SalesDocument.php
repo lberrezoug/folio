@@ -142,6 +142,14 @@ class SalesDocument extends Model
         return $this->type === SalesDocumentType::Quote ? LayoutDocumentType::Quote : LayoutDocumentType::Proforma;
     }
 
+    /**
+     * Is a line still waiting for its price? A price of 0 is a price.
+     */
+    public function hasMissingPrice(): bool
+    {
+        return $this->lines()->whereNull('unit_price')->exists();
+    }
+
     public function isLocked(): bool
     {
         return $this->status->isLocked();

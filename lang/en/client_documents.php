@@ -17,6 +17,7 @@ return [
         'number_line' => 'Number: :number',
         'attention' => 'For the attention of: :name',
         'draft' => 'DRAFT',
+        'to_complete' => 'To be completed',
         'col_description' => 'Description',
         'col_quantity' => 'Qty',
         'col_unit' => 'Unit',
