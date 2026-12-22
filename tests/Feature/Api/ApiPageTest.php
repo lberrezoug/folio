@@ -103,7 +103,7 @@ it('refuses an invalid form', function (array $overrides, string $field) {
     'no name' => [['name' => ''], 'name'],
     'name on two lines' => [['name' => "a\nb"], 'name'],
     'no permission' => [['abilities' => []], 'abilities'],
-    'unknown permission' => [['abilities' => ['invoices:read']], 'abilities.0'],
+    'unknown permission' => [['abilities' => ['payments:write']], 'abilities.0'],
     'free expiry' => [['days' => 4000], 'days'],
     'not an address' => [['allowed_ips' => 'office'], 'allowed_ips'],
     'everyone as a range' => [['allowed_ips' => '0.0.0.0/0'], 'allowed_ips'],

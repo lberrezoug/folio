@@ -6,7 +6,7 @@ use App\Models\ApiRemoval;
 use App\Models\Company;
 
 /**
- * Records of a company (contacts, contracts, missions, quotes): tells the API clients when one of
+ * Records of a company (contacts, contracts, missions, quotes, invoices): tells the API clients when one of
  * them disappears or leaves the shared companies.
  */
 trait ReportsApiRemoval

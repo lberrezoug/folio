@@ -8,10 +8,13 @@ Each version is also published as a GitHub release and as a Docker image
 
 - API: a program holding the new `drafts:write` permission can create draft quotes, prepare their mission
   and tasks, and change the state of those tasks. Nothing is issued, sent or accepted by the API.
-- API: quotes (`quotes:read`) and mission tasks (`tasks:read`) can be read, without amounts. Existing tokens
-  do not get these permissions.
+- API: draft invoices with the new `invoices:write` permission: plain, or deposit and balance of an accepted
+  quote. The number is still assigned when a person issues the invoice.
+- API: quotes (`quotes:read`), invoices with their payment state (`invoices:read`) and mission tasks
+  (`tasks:read`) can be read, with their amounts and lines. Existing tokens do not get these permissions.
 - A mission prepared through the API is created when its quote is accepted.
-- A line of a draft quote may wait for its price; the quote cannot be issued or sent until it has one.
+- A line of a draft quote or invoice may wait for its price; the document cannot be issued or sent until it
+  has one.
 - Records created by the API show the name of the token.
 
 ## 1.18.0

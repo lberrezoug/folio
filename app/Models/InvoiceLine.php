@@ -26,7 +26,7 @@ use InvalidArgumentException;
  * @property string $description
  * @property BigDecimal $quantity
  * @property ServiceUnit $unit
- * @property BigDecimal $unit_price
+ * @property BigDecimal|null $unit_price null while a draft waits for its price: the invoice cannot be issued
  * @property BigDecimal $total
  * @property-read Invoice $invoice
  * @property-read Invoice|null $deductedInvoice
@@ -50,11 +50,11 @@ class InvoiceLine extends Model
         static::saving(function (self $line): void {
             $line->ensureInvoiceIsEditable();
 
-            if ($line->unit_price->isNegative() && $line->deducted_invoice_id === null) {
+            if ($line->unit_price?->isNegative() && $line->deducted_invoice_id === null) {
                 throw new InvalidArgumentException('Un prix unitaire négatif est réservé aux déductions d\'acompte.');
             }
 
-            $line->total = SalesDocumentLine::computeTotal($line->quantity, $line->unit_price);
+            $line->total = $line->unit_price === null ? BigDecimal::zero() : SalesDocumentLine::computeTotal($line->quantity, $line->unit_price);
         });
 
         static::deleting(fn (self $line) => $line->ensureInvoiceIsEditable());
@@ -84,6 +84,9 @@ class InvoiceLine extends Model
 
     private function ensureInvoiceIsEditable(): void
     {
+        // Lines read together (form of an invoice) come without it.
+        $this->loadMissing('invoice');
+
         if ($this->invoice->isLocked()) {
             throw LockedDocumentException::locked($this->invoice->label(), feminine: true);
         }

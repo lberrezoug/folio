@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Issuing a draft: FAC- number, date, due date (on receipt for a
- * deposit), status "issued". A balance invoice first recalculates its
+ * deposit), status "issued". Every line needs a price. A balance invoice first recalculates its
  * deposit deductions. The invoice is then frozen; the linked opportunity
  * advances to the "invoiced" stage.
  */
@@ -36,6 +36,10 @@ final class IssueInvoice
 
             if ($current->status !== InvoiceStatus::Draft) {
                 throw LockedDocumentException::invalidTransition($current->label(), __('actions.states.draft'));
+            }
+
+            if ($current->hasMissingPrice()) {
+                throw LockedDocumentException::missingPrice($current->label());
             }
 
             $this->deductions->handle($current);

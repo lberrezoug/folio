@@ -2,6 +2,7 @@
 
 use App\Enums\ApiAbility;
 use App\Http\Controllers\Api\V1\DraftController;
+use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\ReadController;
 use App\Http\Middleware\Api\AuthenticateApiToken;
 use App\Http\Middleware\Api\EnsureApiEnabled;
@@ -29,6 +30,8 @@ Route::middleware(EnsureApiEnabled::class)->group(function () use ($token, $need
         Route::get('missions/{mission}/tasks', 'missionTasks')->middleware($needs(ApiAbility::Tasks));
         Route::get('quotes', 'quotes')->middleware($needs(ApiAbility::Quotes));
         Route::get('quotes/{quote}', 'quote')->middleware($needs(ApiAbility::Quotes));
+        Route::get('invoices', 'invoices')->middleware($needs(ApiAbility::Invoices));
+        Route::get('invoices/{invoice}', 'invoice')->middleware($needs(ApiAbility::Invoices));
         Route::get('deletions', 'deletions')->middleware($token);
     });
 
@@ -36,6 +39,12 @@ Route::middleware(EnsureApiEnabled::class)->group(function () use ($token, $need
         Route::post('quotes', 'quote');
         Route::post('quotes/{quote}/mission', 'mission');
         Route::patch('tasks/{task}', 'task');
+    });
+
+    Route::prefix('v1')->controller(InvoiceController::class)->middleware($needs(ApiAbility::InvoiceDrafts))->group(function (): void {
+        Route::post('invoices', 'standard');
+        Route::post('quotes/{quote}/deposit-invoice', 'deposit');
+        Route::post('quotes/{quote}/balance-invoice', 'balance');
     });
 
     // Everything else under /api, any method: a JSON 404, never the redirect of the web fallback.

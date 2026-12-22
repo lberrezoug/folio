@@ -3,6 +3,7 @@
 use App\Enums\ApiAbility;
 use App\Models\ApiReference;
 use App\Models\Company;
+use App\Models\Invoice;
 use App\Models\SalesDocument;
 use App\Models\User;
 use App\Settings\ApiSettings;
@@ -32,13 +33,19 @@ afterEach(function () {
     }
 });
 
-it('creates one draft for 15 simultaneous identical requests', function () {
+/**
+ * Sends the bodies to the path at the same instant; returns the answers ("status id") counted.
+ *
+ * @param  list<array<string, mixed>>  $bodies
+ * @return array<string, int>
+ */
+function simultaneousDrafts(string $path, array $bodies, ApiAbility $ability): array
+{
     Mail::fake();
     $settings = app(ApiSettings::class);
     $settings->enabled = true;
     $settings->save();
-    $company = Company::factory()->create(['api_sharing' => 'always']);
-    $issued = app(ApiTokens::class)->issue(User::factory()->create(), 'Test client', [ApiAbility::Drafts]);
+    $issued = app(ApiTokens::class)->issue(User::factory()->create(), 'Test client', [$ability]);
 
     $connection = (string) config('database.default');
     $database = (array) config("database.connections.{$connection}");
@@ -57,16 +64,40 @@ it('creates one draft for 15 simultaneous identical requests', function () {
     ];
     $startAt = (string) (microtime(true) + 4);
 
-    $results = Process::pool(function (Pool $pool) use ($company, $env, $startAt): void {
-        foreach (range(1, 15) as $ignored) {
+    $results = Process::pool(function (Pool $pool) use ($path, $bodies, $env, $startAt): void {
+        foreach ($bodies as $body) {
             $pool->path(base_path())->env($env)->timeout(60)
-                ->command([PHP_BINARY, 'tests/Support/create-api-draft.php', $company->public_id, $startAt]);
+                ->command([PHP_BINARY, 'tests/Support/create-api-draft.php', $path, (string) json_encode($body), $startAt]);
         }
     })->start()->wait();
 
-    $answers = $results->collect()->map(fn ($result): string => trim($result->output().$result->errorOutput()))->countBy();
+    return $results->collect()->map(fn ($result): string => trim($result->output().$result->errorOutput()))->countBy()->all();
+}
+
+it('creates one draft for 15 simultaneous identical requests', function () {
+    $company = Company::factory()->create(['api_sharing' => 'always']);
+    $body = [
+        'company_id' => $company->public_id, 'subject' => 'Same request', 'external_reference' => 'SAME-1',
+        'lines' => [['label' => 'Item', 'quantity' => '1', 'unit' => 'flat']],
+    ];
+
+    $answers = simultaneousDrafts('/api/v1/quotes', array_fill(0, 15, $body), ApiAbility::Drafts);
     $id = SalesDocument::query()->sole()->public_id;
 
-    expect($answers->all())->toEqual(["201 {$id}" => 1, "200 {$id}" => 14])
+    expect($answers)->toEqual(["201 {$id}" => 1, "200 {$id}" => 14])
+        ->and(ApiReference::query()->count())->toBe(1);
+})->group('concurrency');
+
+it('creates one balance invoice for 10 simultaneous requests with different references', function () {
+    $quote = SalesDocument::factory()->for(Company::factory()->create(['api_sharing' => 'always']))->hasLines(1)->accepted()->create();
+
+    $answers = simultaneousDrafts(
+        "/api/v1/quotes/{$quote->public_id}/balance-invoice",
+        array_map(fn (int $i): array => ['external_reference' => "B-{$i}"], range(1, 10)),
+        ApiAbility::InvoiceDrafts,
+    );
+    $id = Invoice::query()->sole()->public_id;
+
+    expect($answers)->toEqual(["201 {$id}" => 1, '409' => 9])
         ->and(ApiReference::query()->count())->toBe(1);
 })->group('concurrency');

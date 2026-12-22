@@ -24,7 +24,8 @@ class InvoicesTable
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('number')->label(__('sales.fields.number'))->placeholder(__('sales.draft'))->searchable()->sortable(),
-                TextColumn::make('company.legal_name')->label(__('sales.fields.company'))->searchable()->sortable(),
+                TextColumn::make('company.legal_name')->label(__('sales.fields.company'))->searchable()->sortable()
+                    ->description(fn (Invoice $record): ?string => $record->api_token_name === null ? null : __('api.origin.by', ['name' => $record->api_token_name])),
                 TextColumn::make('type')->label(__('invoices.fields.type'))->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('subject')->label(__('sales.fields.subject'))->searchable()->limit(40)->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('issued_on')->label(__('sales.fields.date'))->date()->sortable()->placeholder('—'),

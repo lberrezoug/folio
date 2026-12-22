@@ -3,7 +3,7 @@
 return [
     'navigation' => 'API',
     'title' => 'API',
-    'intro' => 'Lets another program read your clients, contacts, quotes, contracts and missions and, with a separate permission, prepare drafts. It can never issue, send, accept or delete anything. Amounts, tax identifiers, notes, invoices and files are never sent.',
+    'intro' => 'Lets another program read your clients, contacts, quotes, invoices, contracts and missions and, with separate permissions, prepare drafts. It can never issue, send, accept or delete anything. Each permission says what it sends; tax identifiers, notes and files are never sent.',
     'address' => 'Address of the API:',
     'privacy' => 'Personal data (law 18-07): the program that reads them becomes a recipient. Update your processing register (recipients, purpose, retention), and check the rules on transfers if it is hosted outside Algeria.',
     'state' => [
@@ -37,9 +37,14 @@ return [
         'contacts' => 'Contacts (name, job title, e-mail)',
         'engagements' => 'Contracts and missions (no amount)',
         'tasks' => 'Mission tasks',
-        'quotes' => 'Quotes, drafts included (no amount)',
+        'quotes' => 'Quotes, with amounts',
+        'quotes_help' => 'Number, state, dates, total and lines, drafts included.',
+        'invoices' => 'Invoices, with amounts and payment state',
+        'invoices_help' => 'Number, state (paid, partly paid, overdue), dates, total, amount paid and remaining, lines, drafts included.',
         'drafts' => 'Prepare drafts (write)',
         'drafts_help' => 'Lets the program create draft quotes, prepare their missions and change the state of the tasks of those missions. You check and issue the drafts yourself.',
+        'invoice_drafts' => 'Prepare draft invoices (write)',
+        'invoice_drafts_help' => 'Lets the program create draft invoices: plain, deposit or balance of an accepted quote. No number is assigned until you issue them yourself.',
     ],
     'new' => [
         'heading' => 'Your new token',
@@ -85,6 +90,7 @@ return [
         'subject' => 'Folio: a new API token was created',
         'created' => ':author created the API token ":name".',
         'writes' => 'It may prepare drafts: quotes, missions and task states.',
+        'writes_invoices' => 'It may prepare draft invoices.',
         'expires' => 'It expires on :date.',
         'check' => 'If this was not expected, revoke it in Settings > API.',
     ],

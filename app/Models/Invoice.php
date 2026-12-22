@@ -7,10 +7,13 @@ use App\Enums\InvoiceStatus;
 use App\Enums\InvoiceType;
 use App\Enums\LayoutDocumentType;
 use App\Exceptions\LockedDocumentException;
+use App\Models\Concerns\HasApiReference;
 use App\Models\Concerns\HasDocumentLayout;
 use App\Models\Concerns\HasDocumentLocale;
+use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
 use App\Models\Concerns\MarksCompanyAsClient;
+use App\Models\Concerns\ReportsApiRemoval;
 use App\Support\InvoiceStatusResolver;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -48,6 +51,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property BigDecimal $paid_total
  * @property BigDecimal $credited_total
  * @property array<string, string|null>|null $client_snapshot
+ * @property string $public_id
+ * @property string|null $api_token_name token that created the draft through the API
+ * @property-read ApiReference|null $apiReference
+ * @property-read Mission|null $mission
  * @property-read Company $company
  * @property-read Contact|null $contact
  * @property-read Opportunity|null $opportunity
@@ -63,7 +70,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Invoice extends Model
 {
     /** @use HasFactory<InvoiceFactory> */
-    use HasDocumentLayout, HasDocumentLocale, HasFactory, LogsModelActivity, MarksCompanyAsClient;
+    use HasApiReference, HasDocumentLayout, HasDocumentLocale, HasFactory, HasPublicId, LogsModelActivity, MarksCompanyAsClient, ReportsApiRemoval;
 
     /**
      * Only attributes that still change after issuing.
@@ -75,6 +82,7 @@ class Invoice extends Model
 
     /** @var array<string, mixed> */
     protected $attributes = [
+        'api_token_name' => null,
         'document_layout_id' => null,
         'status' => 'draft',
         'total' => '0.00',
@@ -114,6 +122,14 @@ class Invoice extends Model
     public function layoutType(): LayoutDocumentType
     {
         return LayoutDocumentType::Invoice;
+    }
+
+    /**
+     * Is a line still waiting for its price? A price of 0 is a price.
+     */
+    public function hasMissingPrice(): bool
+    {
+        return $this->lines()->whereNull('unit_price')->exists();
     }
 
     public function isLocked(): bool
@@ -203,7 +219,7 @@ class Invoice extends Model
      */
     public function extraLoggedAttributes(): array
     {
-        return ['number', 'status', 'total', 'paid_total', 'credited_total', 'issued_on', 'due_on', 'document_layout_id'];
+        return ['number', 'status', 'total', 'paid_total', 'credited_total', 'issued_on', 'due_on', 'document_layout_id', 'api_token_name'];
     }
 
     /**

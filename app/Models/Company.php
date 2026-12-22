@@ -113,7 +113,7 @@ class Company extends Model
      */
     private function forgetRemovalsOfRecords(): void
     {
-        foreach (['contact' => $this->contacts(), 'contract' => $this->contracts(), 'mission' => $this->missions(), 'quote' => $this->quotes()] as $type => $records) {
+        foreach (['contact' => $this->contacts(), 'contract' => $this->contracts(), 'mission' => $this->missions(), 'quote' => $this->quotes(), 'invoice' => $this->invoices()] as $type => $records) {
             ApiRemoval::query()->where('type', $type)
                 ->whereIn('public_id', $records->reorder()->select('public_id')->toBase())
                 ->delete();
@@ -173,6 +173,14 @@ class Company extends Model
     public function quotes(): HasMany
     {
         return $this->hasMany(SalesDocument::class)->where('type', SalesDocumentType::Quote->value)->orderByDesc('id');
+    }
+
+    /**
+     * @return HasMany<Invoice, $this>
+     */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class)->orderByDesc('id');
     }
 
     /**

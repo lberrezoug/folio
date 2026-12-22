@@ -3,7 +3,7 @@
 return [
     'navigation' => 'API',
     'title' => 'API',
-    'intro' => 'Permet à un autre logiciel de lire vos clients, contacts, devis, contrats et missions et, avec une permission séparée, de préparer des brouillons. Il ne peut jamais émettre, envoyer, accepter ni supprimer quoi que ce soit. Les montants, identifiants fiscaux, notes, factures et fichiers ne sont jamais envoyés.',
+    'intro' => 'Permet à un autre logiciel de lire vos clients, contacts, devis, factures, contrats et missions et, avec des permissions séparées, de préparer des brouillons. Il ne peut jamais émettre, envoyer, accepter ni supprimer quoi que ce soit. Chaque permission dit ce qu’elle envoie ; les identifiants fiscaux, notes et fichiers ne sont jamais envoyés.',
     'address' => 'Adresse de l’API :',
     'privacy' => 'Données personnelles (loi 18-07) : le logiciel qui les lit devient un destinataire. Mettez à jour votre registre des traitements (destinataires, finalité, durée), et vérifiez les règles de transfert s’il est hébergé hors d’Algérie.',
     'state' => [
@@ -37,9 +37,14 @@ return [
         'contacts' => 'Contacts (nom, fonction, e-mail)',
         'engagements' => 'Contrats et missions (sans montant)',
         'tasks' => 'Tâches des missions',
-        'quotes' => 'Devis, brouillons compris (sans montant)',
+        'quotes' => 'Devis, avec les montants',
+        'quotes_help' => 'Numéro, état, dates, total et lignes, brouillons compris.',
+        'invoices' => 'Factures, avec les montants et les règlements',
+        'invoices_help' => 'Numéro, état (payée, partiellement payée, en retard), dates, total, montant payé et reste dû, lignes, brouillons compris.',
         'drafts' => 'Préparer des brouillons (écriture)',
         'drafts_help' => 'Le logiciel peut créer des devis brouillons, préparer leur mission et changer l’état des tâches de ces missions. Vous vérifiez et émettez les brouillons vous-même.',
+        'invoice_drafts' => 'Préparer des factures brouillons (écriture)',
+        'invoice_drafts_help' => 'Le logiciel peut créer des factures brouillons : simples, acompte ou solde d’un devis accepté. Aucun numéro n’est attribué tant que vous ne les émettez pas vous-même.',
     ],
     'new' => [
         'heading' => 'Votre nouveau jeton',
@@ -85,6 +90,7 @@ return [
         'subject' => 'Folio : un nouveau jeton d’API a été créé',
         'created' => ':author a créé le jeton d’API « :name ».',
         'writes' => 'Il peut préparer des brouillons : devis, missions et état des tâches.',
+        'writes_invoices' => 'Il peut préparer des factures brouillons.',
         'expires' => 'Il expire le :date.',
         'check' => 'Si ce n’était pas prévu, révoquez-le dans Paramètres > API.',
     ],

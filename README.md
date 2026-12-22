@@ -83,8 +83,9 @@ translation.
   optional off-site copy over SFTP.
 - Demo data and a guarded data reset, a full data export, and invitations by a single-use link.
 - A built-in user guide in French and English, with screenshots.
-- An optional [API](docs/api.md) to give another program your clients, contacts, quotes, contracts and
-  missions, and to let it prepare draft quotes and missions that you check and issue. Off by default; no amount, tax identifier or accounting record is sent.
+- An optional [API](docs/api.md) to give another program your clients, contacts, quotes, invoices,
+  contracts and missions, and to let it prepare draft quotes, missions and invoices that you check and issue. Off by
+  default, with one permission per kind of data; no tax identifier is sent.
 
 ## Screenshots
 
