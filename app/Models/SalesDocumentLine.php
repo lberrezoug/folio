@@ -84,6 +84,9 @@ class SalesDocumentLine extends Model
 
     private function ensureDocumentIsEditable(): void
     {
+        // Lines read together (form of a quote) come without it.
+        $this->loadMissing('document');
+
         if ($this->document->isLocked()) {
             throw LockedDocumentException::locked($this->document->label());
         }

@@ -108,3 +108,14 @@ it('notifies the refusal on the quote page and asks for the price on the form', 
 
     expect(DB::table('sales_document_lines')->whereNull('unit_price')->count())->toBe(1);
 });
+
+it('saves the missing price from the form of a quote with several lines', function () {
+    $this->actingAs(missionOwner());
+    $quote = unpricedQuote();
+    $page = Livewire::test(EditQuote::class, ['record' => $quote->getKey()]);
+    $key = array_key_last($page->get('data.lines'));
+
+    $page->set("data.lines.{$key}.unit_price", '500.00')->call('save')->assertHasNoFormErrors();
+
+    expect((string) $quote->fresh()->total)->toBe('2500.00');
+});
