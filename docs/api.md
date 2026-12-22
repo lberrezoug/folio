@@ -79,11 +79,11 @@ each need the permission of the route that returns them. Titles are sent as type
 
 | Record | Fields |
 | --- | --- |
-| company | `id`, `legal_name`, `locale`, `external_reference`, `url`, `created_at`, `updated_at` |
+| company | `id`, `legal_name`, `locale`, `external_reference`, `url`, `revision`, `created_at`, `updated_at` |
 | company details | the same, plus `legal_form`, `address`, `nif`, `rc`, `nis` |
-| contact | `id`, `company_id`, `first_name`, `last_name`, `job_title`, `email`, `anonymized_at`, `external_reference`, `url`, `created_at`, `updated_at` |
+| contact | `id`, `company_id`, `first_name`, `last_name`, `job_title`, `email`, `anonymized_at`, `external_reference`, `url`, `revision`, `created_at`, `updated_at` |
 | contact details | the same, plus `phone`, `is_signatory`, `is_billing_contact`, `locale` (`null`: the language of the company) |
-| contract | `id`, `company_id`, `type` (`contract`, `addendum`, `nda`), `reference`, `title`, `status` (`issued`, `signed`, `cancelled`), `issued_on`, `signed_on`, `starts_on`, `ends_on`, `external_reference`, `url`, `created_at`, `updated_at` |
+| contract | `id`, `company_id`, `type` (`contract`, `addendum`, `nda`), `reference`, `title`, `status` (`issued`, `signed`, `cancelled`), `issued_on`, `signed_on`, `starts_on`, `ends_on`, `external_reference`, `url`, `revision`, `created_at`, `updated_at` |
 | contract, one | the same, plus `contact_id`, `quote_id`, `parent_id`, `currency`, `amount`; `status` may be `draft` |
 | mission | `id`, `company_id`, `title`, `status` (`planned`, `in_progress`, `delivered`, `closed`, `cancelled`), `starts_on`, `planned_end_on`, `ended_on`, `external_reference`, `url`, `created_at`, `updated_at` |
 | task | `id`, `mission_id`, `title`, `status` (`todo`, `doing`, `done`), `due_on`, `done_on`, `created_at`, `updated_at` |
@@ -134,6 +134,9 @@ curl -sS -H "Authorization: Bearer $FOLIO_TOKEN" \
       "id": "7b0c2f0a-0000-4000-8000-000000000000",
       "legal_name": "Example Company",
       "locale": "fr",
+      "external_reference": null,
+      "url": "https://folio.example.com/app/companies/1",
+      "revision": "0123456789abcdef0123456789abcdef",
       "created_at": "2026-11-20T09:00:00+01:00",
       "updated_at": "2026-12-02T14:30:00+01:00"
     }
@@ -150,7 +153,8 @@ curl -sS -H "Authorization: Bearer $FOLIO_TOKEN" \
 
 ## Companies, contacts and contracts
 
-`POST` creates, `PATCH` changes. Both answer with `id`, `external_reference`, `url`, `created_at` and `updated_at`.
+`POST` creates, `PATCH` changes. Both answer with `id`, `external_reference`, `url`, `revision`,
+`created_at` and `updated_at`.
 Creations take an `external_reference` and can be repeated safely, as explained below.
 
 | Record | Fields |
@@ -162,13 +166,13 @@ Creations take an `external_reference` and can be repeated safely, as explained 
 `PATCH` changes the fields you send and leaves the others alone; `null` clears an optional field. It works on every
 shared company and its contacts, whoever created them, and on contracts that are still drafts.
 
-**No lost change.** `PATCH` requires `updated_at`: the value you last read or received for this record. If someone
-changed the record since, the answer is 409 `changed_since` and nothing is written: read it again, then decide.
+**No lost change.** `PATCH` requires `revision`: the value you last read or received for this record. It differs as
+soon as one of the fields above changes. If someone changed the record since, the answer is 409 `changed_since` and nothing is written: read it again, then decide.
 
 ```bash
 curl -sS -X PATCH -H "Authorization: Bearer $FOLIO_TOKEN" -H "Content-Type: application/json" \
   "$FOLIO_URL/api/v1/companies/7b0c2f0a-0000-4000-8000-000000000000" \
-  -d '{"updated_at": "2026-12-02T14:30:00+01:00", "address": "1 Example Street, Algiers"}'
+  -d '{"revision": "0123456789abcdef0123456789abcdef", "address": "1 Example Street, Algiers"}'
 ```
 
 - The notes of a company, its sharing choice and the company of a contact cannot be written.
@@ -272,7 +276,7 @@ JSON, in English: `{"error": {"code": "...", "message": "..."}}`.
 | 403 | `missing_permission` | The token lacks the permission of the route |
 | 404 | `not_found` | API off, unknown path or method, record unknown or not shared |
 | 409 | `reference_conflict` | Reference already used for another record (other company, other quote, other type of invoice) |
-| 409 | `changed_since` | The record changed after the `updated_at` sent |
+| 409 | `changed_since` | The record changed since the `revision` sent |
 | 409 | `invalid_state` | Quote refused, mission already prepared, mission not created yet, closed, cancelled or not prepared through the API, contact of the quote moved to another company, quote not accepted, balance invoice already there, deposit invoice still a draft, contract no longer a draft, contact anonymised |
 | 410 | `draft_deleted` | The record created with this reference was deleted in Folio |
 | 413 | `payload_too_large` | Body over 512 KB |

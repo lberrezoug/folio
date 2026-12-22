@@ -918,25 +918,27 @@ components:
     Company:
       type: object
       additionalProperties: false
-      required: [id, legal_name, locale, external_reference, url, created_at, updated_at]
+      required: [id, legal_name, locale, external_reference, url, revision, created_at, updated_at]
       properties:
         id: {type: string, format: uuid}
         legal_name: {type: string}
         locale: {type: string}
         external_reference: {type: [string, 'null']}
         url: {type: string, format: uri}
+        revision: {type: string, pattern: '^[0-9a-f]{32}$', description: Send it back to change the record.}
         created_at: {type: [string, 'null'], format: date-time}
         updated_at: {type: [string, 'null'], format: date-time}
     CompanyDetails:
       type: object
       additionalProperties: false
-      required: [id, legal_name, locale, external_reference, url, created_at, updated_at, legal_form, address, nif, rc, nis]
+      required: [id, legal_name, locale, external_reference, url, revision, created_at, updated_at, legal_form, address, nif, rc, nis]
       properties:
         id: {type: string, format: uuid}
         legal_name: {type: string}
         locale: {type: string}
         external_reference: {type: [string, 'null']}
         url: {type: string, format: uri}
+        revision: {type: string, pattern: '^[0-9a-f]{32}$', description: Send it back to change the record.}
         created_at: {type: [string, 'null'], format: date-time}
         updated_at: {type: [string, 'null'], format: date-time}
         legal_form: {type: [string, 'null']}
@@ -947,7 +949,7 @@ components:
     Contact:
       type: object
       additionalProperties: false
-      required: [id, company_id, first_name, last_name, job_title, email, anonymized_at, external_reference, url, created_at, updated_at]
+      required: [id, company_id, first_name, last_name, job_title, email, anonymized_at, external_reference, url, revision, created_at, updated_at]
       properties:
         id: {type: string, format: uuid}
         company_id: {type: string, format: uuid}
@@ -958,12 +960,13 @@ components:
         anonymized_at: {type: [string, 'null'], format: date-time}
         external_reference: {type: [string, 'null']}
         url: {type: string, format: uri}
+        revision: {type: string, pattern: '^[0-9a-f]{32}$', description: Send it back to change the record.}
         created_at: {type: [string, 'null'], format: date-time}
         updated_at: {type: [string, 'null'], format: date-time}
     ContactDetails:
       type: object
       additionalProperties: false
-      required: [id, company_id, first_name, last_name, job_title, email, anonymized_at, external_reference, url, created_at, updated_at, phone, is_signatory, is_billing_contact, locale]
+      required: [id, company_id, first_name, last_name, job_title, email, anonymized_at, external_reference, url, revision, created_at, updated_at, phone, is_signatory, is_billing_contact, locale]
       properties:
         id: {type: string, format: uuid}
         company_id: {type: string, format: uuid}
@@ -974,6 +977,7 @@ components:
         anonymized_at: {type: [string, 'null'], format: date-time}
         external_reference: {type: [string, 'null']}
         url: {type: string, format: uri}
+        revision: {type: string, pattern: '^[0-9a-f]{32}$', description: Send it back to change the record.}
         created_at: {type: [string, 'null'], format: date-time}
         updated_at: {type: [string, 'null'], format: date-time}
         phone: {type: [string, 'null']}
@@ -983,7 +987,7 @@ components:
     Contract:
       type: object
       additionalProperties: false
-      required: [id, company_id, type, reference, title, status, issued_on, signed_on, starts_on, ends_on, external_reference, url, created_at, updated_at]
+      required: [id, company_id, type, reference, title, status, issued_on, signed_on, starts_on, ends_on, external_reference, url, revision, created_at, updated_at]
       properties:
         id: {type: string, format: uuid}
         company_id: {type: string, format: uuid}
@@ -997,12 +1001,13 @@ components:
         ends_on: {type: [string, 'null'], format: date}
         external_reference: {type: [string, 'null']}
         url: {type: string, format: uri}
+        revision: {type: string, pattern: '^[0-9a-f]{32}$', description: Send it back to change the record.}
         created_at: {type: [string, 'null'], format: date-time}
         updated_at: {type: [string, 'null'], format: date-time}
     ContractDetails:
       type: object
       additionalProperties: false
-      required: [id, company_id, type, reference, title, status, issued_on, signed_on, starts_on, ends_on, external_reference, url, created_at, updated_at, contact_id, quote_id, parent_id, currency, amount]
+      required: [id, company_id, type, reference, title, status, issued_on, signed_on, starts_on, ends_on, external_reference, url, revision, created_at, updated_at, contact_id, quote_id, parent_id, currency, amount]
       properties:
         id: {type: string, format: uuid}
         company_id: {type: string, format: uuid}
@@ -1016,6 +1021,7 @@ components:
         ends_on: {type: [string, 'null'], format: date}
         external_reference: {type: [string, 'null']}
         url: {type: string, format: uri}
+        revision: {type: string, pattern: '^[0-9a-f]{32}$', description: Send it back to change the record.}
         created_at: {type: [string, 'null'], format: date-time}
         updated_at: {type: [string, 'null'], format: date-time}
         contact_id: {type: [string, 'null'], format: uuid}
@@ -1240,11 +1246,12 @@ components:
     Receipt:
       type: object
       additionalProperties: false
-      required: [id, external_reference, url, created_at, updated_at]
+      required: [id, external_reference, url, revision, created_at, updated_at]
       properties:
         id: {type: string, format: uuid}
         external_reference: {type: [string, 'null']}
         url: {type: string, format: uri}
+        revision: {type: string, pattern: '^[0-9a-f]{32}$', description: Send it back to change the record.}
         created_at: {type: [string, 'null'], format: date-time}
         updated_at: {type: [string, 'null'], format: date-time}
     NewCompany:
@@ -1263,9 +1270,9 @@ components:
     CompanyChange:
       type: object
       additionalProperties: false
-      required: [updated_at]
+      required: [revision]
       properties:
-        updated_at: {type: string, format: date-time, description: The last value read or received for this record.}
+        revision: {type: string, pattern: '^[0-9a-f]{32}$', description: The last value read or received for this record.}
         legal_name: {type: string, minLength: 1, maxLength: 255}
         legal_form: {type: [string, 'null'], enum: [sarl, eurl, spa, snc, scs, ei, ae, public, association, other, null]}
         address: {type: [string, 'null'], maxLength: 500}
@@ -1290,9 +1297,9 @@ components:
     ContactChange:
       type: object
       additionalProperties: false
-      required: [updated_at]
+      required: [revision]
       properties:
-        updated_at: {type: string, format: date-time, description: The last value read or received for this record.}
+        revision: {type: string, pattern: '^[0-9a-f]{32}$', description: The last value read or received for this record.}
         first_name: {type: [string, 'null'], maxLength: 100}
         last_name: {type: string, minLength: 1, maxLength: 100}
         job_title: {type: [string, 'null'], maxLength: 150}
@@ -1319,9 +1326,9 @@ components:
     ContractChange:
       type: object
       additionalProperties: false
-      required: [updated_at]
+      required: [revision]
       properties:
-        updated_at: {type: string, format: date-time, description: The last value read or received for this record.}
+        revision: {type: string, pattern: '^[0-9a-f]{32}$', description: The last value read or received for this record.}
         title: {type: string, minLength: 1, maxLength: 255}
         starts_on: {type: [string, 'null'], format: date}
         ends_on: {type: [string, 'null'], format: date}
