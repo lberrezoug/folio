@@ -48,7 +48,7 @@ Each module is a Filament resource: everything that is a setting, a text or a te
 | Dashboard | Revenue collected for the month and year, remaining room under the 5,000,000 DA (Algerian dinar) ceiling, estimated IFU (single flat-rate tax), weighted pipeline, overdue invoices, conversion rate, today's actions | Period, targets |
 | Tax | Book of collected revenue, CSV/PDF export by month, deadline reminders | Deadlines |
 | Compliance | Processing register, export of a contact's data, anonymization after the retention period | Retention periods |
-| API | Optional read-only API (`/api/v1`) giving another program the clients, contacts, contracts and missions, without amounts or tax identifiers; off by default (`docs/api.md`) | On or off, tokens, sharing per company |
+| API | Optional API (`/api/v1`) giving another program the clients, contacts, quotes, contracts, missions and tasks, without amounts or tax identifiers, and letting it prepare draft quotes and missions with a separate permission; off by default (`docs/api.md`) | On or off, tokens, sharing per company |
 | Administration | Four roles (owner, accountant, read-only administrator, sales), any number of accounts per role, invitations, per-user invoicing right, audit log, active sessions | Users and roles |
 
 Built-in accounting rule: an issued invoice can be neither modified nor deleted; it is kept for 10 years even if the contact requests erasure of their data.
@@ -73,7 +73,7 @@ The measures the code enforces are listed in `docs/security.md`. This section st
 ### Access
 
 - HTTPS on a dedicated domain, provided by the reverse proxy; HTTP redirected to HTTPS
-- No public page: every URL redirects to the login, except `/api`, which answers 404 until the owner turns the read-only API on, then asks for a token; `X-Robots-Tag: noindex` header and a closed `robots.txt`
+- No public page: every URL redirects to the login, except `/api`, which answers 404 until the owner turns the API on, then asks for a token; `X-Robots-Tag: noindex` header and a closed `robots.txt`
 - No self-registration: accounts are created by the owner, by invitation
 - Mandatory two-factor authentication: authenticator app (TOTP) with recovery codes kept offline, and/or a code sent by e-mail
 - Login rate limiting (5 attempts per minute, then escalating lockout), passwords hashed with Argon2id

@@ -19,6 +19,7 @@ Offering the client a price with all the legal mentions, as a PDF. The **proform
 
 - The number is assigned **at issue** and never changes: a deleted draft leaves no gap in the numbering.
 - An accepted, declined or expired quote is locked: make a new one if the terms change (an expired quote can still be accepted if the client signs it late). A sent quote can still be edited.
+- A line showing "To be completed" has no price yet (draft prepared by another program): enter it before issuing or sending the quote.
 - An expired quote (validity date passed) automatically becomes "expired".
 - Check the recipient before "Send": the message really goes out.
 - The general terms of service (CGP) attached when sending are the ones in force at that moment: the quote keeps the version that was sent.

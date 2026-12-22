@@ -1,8 +1,9 @@
-# Read-only API
+# API
 
-Version 1, under `/api/v1`. It lets another program read companies, contacts, contracts and
-missions from Folio. Folio stays the reference: the API has no write operation. The machine
-readable description is [`openapi.yaml`](openapi.yaml).
+Version 1, under `/api/v1`. It lets another program read companies, contacts, contracts, missions,
+tasks and quotes from Folio and, with a separate permission, prepare drafts. A person checks and
+issues them in Folio: the API never issues, sends, accepts, refuses or deletes anything, and never
+changes an existing document. The machine readable description is [`openapi.yaml`](openapi.yaml).
 
 ## Turn it on
 
@@ -44,14 +45,24 @@ curl -sS -H "Authorization: Bearer $FOLIO_TOKEN" "$FOLIO_URL/api/v1/status"
 | `/api/v1/companies/{id}/contacts` | `contacts:read` |
 | `/api/v1/contacts` | `contacts:read` |
 | `/api/v1/contracts` | `engagements:read` |
-| `/api/v1/missions` | `engagements:read` |
+| `/api/v1/missions`, `/api/v1/missions/{id}` | `engagements:read` |
+| `/api/v1/missions/{id}/tasks` | `tasks:read` |
+| `/api/v1/quotes`, `/api/v1/quotes/{id}` | `quotes:read` |
 | `/api/v1/deletions` | any valid token; removed companies, plus the types its permissions cover |
+
+| Write | Permission |
+| --- | --- |
+| `POST /api/v1/quotes` | `drafts:write` |
+| `POST /api/v1/quotes/{id}/mission` | `drafts:write` |
+| `PATCH /api/v1/tasks/{id}` | `drafts:write` |
+
+No permission includes another: a program that writes and reads back needs both.
 
 ## Fields
 
 Identifiers are UUIDs that do not change. Times are ISO 8601 with their offset, dates `YYYY-MM-DD`.
 Every field below is always present and may be `null` when Folio has no value. Nothing else is sent:
-no tax identifier, address, phone, note, amount, invoice, quote, payment, file or user account.
+no tax identifier, address, phone, note, amount, quote number, invoice, payment, file or user account.
 Titles are sent as typed.
 
 | Record | Fields |
@@ -59,16 +70,23 @@ Titles are sent as typed.
 | company | `id`, `legal_name`, `locale`, `created_at`, `updated_at` |
 | contact | `id`, `company_id`, `first_name`, `last_name`, `job_title`, `email`, `anonymized_at`, `created_at`, `updated_at` |
 | contract | `id`, `company_id`, `type` (`contract`, `addendum`, `nda`), `reference`, `title`, `status` (`issued`, `signed`, `cancelled`), `issued_on`, `signed_on`, `starts_on`, `ends_on`, `created_at`, `updated_at` |
-| mission | `id`, `company_id`, `title`, `status` (`planned`, `in_progress`, `delivered`, `closed`, `cancelled`), `starts_on`, `planned_end_on`, `ended_on`, `created_at`, `updated_at` |
-| deletion | `type` (`company`, `contact`, `contract`, `mission`), `id`, `reason` (`deleted`, `withdrawn`), `removed_at` |
+| mission | `id`, `company_id`, `title`, `status` (`planned`, `in_progress`, `delivered`, `closed`, `cancelled`), `starts_on`, `planned_end_on`, `ended_on`, `external_reference`, `url`, `created_at`, `updated_at` |
+| task | `id`, `mission_id`, `title`, `status` (`todo`, `doing`, `done`), `due_on`, `done_on`, `created_at`, `updated_at` |
+| quote | `id`, `company_id`, `subject`, `status` (`draft`, `sent`, `accepted`, `refused`, `expired`), `external_reference`, `url`, `mission` (`null`, or its `id` and `state`: `prepared`, `created`), `created_at`, `updated_at` |
+| deletion | `type` (`company`, `contact`, `contract`, `mission`, `quote`), `id`, `reason` (`deleted`, `withdrawn`), `removed_at` |
 
-Draft contracts are not sent. Missions have no reference number: use their `id`.
+Draft contracts are not sent; draft quotes are. Proformas are not part of the API. `url` is the page
+of the record in Folio, for a signed-in user. `external_reference` is the one given by the program
+that created the record, `null` for a record created in Folio.
 
 ## Which companies
 
 A company is shared when its **Sharing with the API** field says "Always", or says "Automatic"
 (default) and the company is a client: issued invoice, accepted quote, signed contract other than a
-non-disclosure agreement, or mission that is not cancelled. Contacts, contracts and missions follow their company.
+non-disclosure agreement, or mission that is not cancelled. Contacts, contracts, missions, tasks and quotes follow their company.
+
+A company that is not a client yet is therefore not shared by default: to let a program prepare a
+first quote for it, choose "Always".
 
 Once a company has become a client it stays one, even if the mission is later cancelled or deleted
 or the contract cancelled. To stop sharing it, choose "Never".
@@ -100,6 +118,60 @@ curl -sS -H "Authorization: Bearer $FOLIO_TOKEN" \
   changed at or after it, plus all records of a company that started being shared since then.
   On `/deletions` it filters `removed_at`.
 
+## Preparing drafts
+
+Send a JSON object with `Content-Type: application/json`, at most 512 KB. Unknown fields are refused.
+Texts are plain text: no control character, and no template mark (`{{`, `{%`, `{#`).
+
+```bash
+curl -sS -X POST -H "Authorization: Bearer $FOLIO_TOKEN" -H "Content-Type: application/json" \
+  "$FOLIO_URL/api/v1/quotes" -d '{
+    "company_id": "7b0c2f0a-0000-4000-8000-000000000000",
+    "subject": "Example service",
+    "external_reference": "EXAMPLE-1",
+    "lines": [
+      {"label": "First item", "description": "Details", "quantity": "2", "unit": "day", "unit_price": "1500.00"},
+      {"label": "Second item", "quantity": "1", "unit": "flat"}
+    ]
+  }'
+```
+
+| Field | Rule |
+| --- | --- |
+| `company_id` | a shared company |
+| `subject` | one line, 255 characters |
+| `external_reference` | 1 to 100 characters among letters, digits and `. _ : / -`; capitals matter |
+| `lines` | 1 to 100 |
+| `label` | one line, 255 characters |
+| `description` | optional, 2000 characters, line breaks allowed; printed under the label |
+| `quantity` | string, more than 0, 2 decimals at most |
+| `unit` | `flat`, `day`, `month`, `hour`, `session`, `unit` |
+| `unit_price` | optional string in Algerian dinars, 2 decimals at most, not negative |
+
+Numbers are strings (`"1500.00"`) so that no program rounds them. Folio computes the totals and does
+not return them. A line without a price is completed in Folio: until then the quote can be neither
+issued nor sent.
+
+`POST /quotes/{id}/mission` describes the mission of a quote, created in Folio or through the API:
+`title` (255 characters), `external_reference`, `tasks` (1 to 100 titles of 255 characters).
+
+- The mission and its tasks are created **when the quote is accepted**. Until then `state` is
+  `prepared`. The `id` of the mission and of its tasks do not change at that moment.
+- On a quote already accepted, the mission is created at once.
+- If a mission was created by hand on the quote in the meantime, the preparation keeps waiting: the
+  user creates the mission, or deletes the preparation, on the page of the quote.
+- One prepared mission per quote; none on a refused quote.
+
+`PATCH /tasks/{id}` takes `{"status": "todo"}`, `"doing"` or `"done"` and nothing else. It works on the
+tasks of a mission prepared through the API, not closed or cancelled.
+
+**Repeated requests are safe.** A reference identifies one quote (and, separately, one mission) in the
+whole of Folio, whatever the token. The first request answers 201; the same reference again answers 200
+with the existing record, unchanged even if the content sent differs. If the record was deleted in
+Folio, the answer is 410: use a new reference to create it again.
+
+Records created this way show the name of the token in Folio, and each write is in the activity log.
+
 ## Keeping a copy up to date
 
 1. Call `/status` and keep `dataset_id` and `server_time`.
@@ -108,7 +180,7 @@ curl -sS -H "Authorization: Bearer $FOLIO_TOKEN" \
 3. Otherwise read each list with `updated_since` set to the previous `server_time`, minus a few
    minutes of overlap. Writes are idempotent on `id`.
 4. Read `/deletions` the same way and remove those records. A removed company takes its contacts,
-   contracts and missions with it: they are not listed one by one.
+   contracts, missions and quotes with it: they are not listed one by one.
 5. A contact with `anonymized_at` set has lost its name and address: erase yours too.
 
 ## Errors
@@ -120,9 +192,14 @@ JSON, in English: `{"error": {"code": "...", "message": "..."}}`.
 | 401 | `unauthenticated` | Missing, unknown, expired or revoked token, or its owner is disabled or no longer owner |
 | 403 | `ip_not_allowed` | Address outside the token's list |
 | 403 | `missing_permission` | The token lacks the permission of the route |
-| 404 | `not_found` | API off, unknown path, other method than GET, record not shared |
-| 422 | `invalid_parameter` | Bad `updated_since`, `per_page` or `cursor` |
-| 429 | `too_many_requests` | 60 requests a minute per token, or more than 10 refused attempts a minute from one address (valid tokens are not held back). See `Retry-After` |
+| 404 | `not_found` | API off, unknown path or method, record unknown or not shared |
+| 409 | `reference_conflict` | Reference already used for another company or another quote |
+| 409 | `invalid_state` | Quote refused, mission already prepared, mission not created yet, closed, cancelled or not prepared through the API |
+| 410 | `draft_deleted` | The record created with this reference was deleted in Folio |
+| 413 | `payload_too_large` | Body over 512 KB |
+| 415 | `unsupported_media_type` | Body not sent as JSON |
+| 422 | `invalid_parameter` | Bad query parameter or field; the message names it |
+| 429 | `too_many_requests` | 60 requests a minute per token, of which 20 writes, or more than 10 refused attempts a minute from one address (valid tokens are not held back). See `Retry-After` |
 | 503 | - | Maintenance (update, restore) |
 
 ## Security
@@ -137,8 +214,10 @@ JSON, in English: `{"error": {"code": "...", "message": "..."}}`.
   token back; on a new server, create new tokens. A restore or a data reset made in Folio also
   destroys the tokens and turns the API off. After a database loaded by hand, run
   `php artisan folio:api:reset`.
-- The activity log records creation, revocation and, once a day per token, use: never the token or
-  an address.
+- The activity log records creation, revocation, each write and, once a day per token, use: never
+  the token or an address.
+- Give `drafts:write` only to a program that needs it. The worst a stolen token of that kind can do
+  is fill Folio with drafts and change task states: revoke it and delete the drafts.
 
 ## Personal data
 

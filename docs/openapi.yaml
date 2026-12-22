@@ -1,9 +1,10 @@
 openapi: 3.1.0
 info:
-  title: Folio read-only API
+  title: Folio API
   version: "1"
   description: >-
-    Reads companies, contacts, contracts and missions. Off by default: every path then answers 404.
+    Reads companies, contacts, contracts, missions, tasks and quotes, and prepares drafts. Off by
+    default: every path then answers 404.
     See docs/api.md.
 servers:
   - url: https://folio.example.com/api/v1
@@ -169,6 +170,199 @@ paths:
         "404": {$ref: '#/components/responses/E404'}
         "422": {$ref: '#/components/responses/E422'}
         "429": {$ref: '#/components/responses/E429'}
+  /missions/{id}:
+    get:
+      summary: One mission
+      description: "Permission engagements:read."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/Mission'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "429": {$ref: '#/components/responses/E429'}
+  /missions/{id}/tasks:
+    get:
+      summary: Tasks of one mission
+      description: "Permission tasks:read."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/UpdatedSince'}
+        - {$ref: '#/components/parameters/PerPage'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/Task'}}
+                  meta: {$ref: '#/components/schemas/Meta'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+  /quotes:
+    get:
+      summary: Quotes, drafts included
+      description: "Permission quotes:read."
+      parameters:
+        - {$ref: '#/components/parameters/UpdatedSince'}
+        - {$ref: '#/components/parameters/PerPage'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/Quote'}}
+                  meta: {$ref: '#/components/schemas/Meta'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+    post:
+      summary: Create a draft quote
+      description: "Permission drafts:write."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NewQuote'}
+      responses:
+        "200":
+          description: The reference is already known; existing record, unchanged
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/Quote'}
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/Quote'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "409": {$ref: '#/components/responses/E409'}
+        "410": {$ref: '#/components/responses/E410'}
+        "413": {$ref: '#/components/responses/E413'}
+        "415": {$ref: '#/components/responses/E415'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+  /quotes/{id}:
+    get:
+      summary: One quote
+      description: "Permission quotes:read."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/Quote'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "429": {$ref: '#/components/responses/E429'}
+  /quotes/{id}/mission:
+    post:
+      summary: Prepare the mission of a quote, created when the quote is accepted
+      description: "Permission drafts:write."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NewMission'}
+      responses:
+        "200":
+          description: The reference is already known; existing record, unchanged
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/QuoteMission'}
+        "201":
+          description: Prepared, or created if the quote is already accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/QuoteMission'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "409": {$ref: '#/components/responses/E409'}
+        "410": {$ref: '#/components/responses/E410'}
+        "413": {$ref: '#/components/responses/E413'}
+        "415": {$ref: '#/components/responses/E415'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+  /tasks/{id}:
+    patch:
+      summary: Change the state of a task of a mission prepared through the API
+      description: "Permission drafts:write."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TaskState'}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/Task'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "409": {$ref: '#/components/responses/E409'}
+        "413": {$ref: '#/components/responses/E413'}
+        "415": {$ref: '#/components/responses/E415'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
   /deletions:
     get:
       summary: Records deleted or withdrawn from sharing
@@ -227,8 +421,28 @@ components:
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
+    E409:
+      description: Reference used elsewhere, or state that does not allow the request
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    E410:
+      description: The record created with this reference was deleted in Folio
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    E413:
+      description: Body over 512 KB
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    E415:
+      description: Body not sent as JSON
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
     E422:
-      description: Invalid parameter
+      description: Invalid parameter or field
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
@@ -282,7 +496,7 @@ components:
     Mission:
       type: object
       additionalProperties: false
-      required: [id, company_id, title, status, starts_on, planned_end_on, ended_on, created_at, updated_at]
+      required: [id, company_id, title, status, starts_on, planned_end_on, ended_on, external_reference, url, created_at, updated_at]
       properties:
         id: {type: string, format: uuid}
         company_id: {type: string, format: uuid}
@@ -291,14 +505,88 @@ components:
         starts_on: {type: [string, 'null'], format: date}
         planned_end_on: {type: [string, 'null'], format: date}
         ended_on: {type: [string, 'null'], format: date}
+        external_reference: {type: [string, 'null']}
+        url: {type: string, format: uri}
         created_at: {type: [string, 'null'], format: date-time}
         updated_at: {type: [string, 'null'], format: date-time}
+    Quote:
+      type: object
+      additionalProperties: false
+      required: [id, company_id, subject, status, external_reference, url, mission, created_at, updated_at]
+      properties:
+        id: {type: string, format: uuid}
+        company_id: {type: string, format: uuid}
+        subject: {type: string}
+        status: {type: string, enum: [draft, sent, accepted, refused, expired]}
+        external_reference: {type: [string, 'null']}
+        url: {type: string, format: uri}
+        mission: {type: [object, 'null'], additionalProperties: false, required: [id, state], properties: {id: {type: string, format: uuid}, state: {type: string, enum: [prepared, created]}}}
+        created_at: {type: [string, 'null'], format: date-time}
+        updated_at: {type: [string, 'null'], format: date-time}
+    QuoteMission:
+      type: object
+      additionalProperties: false
+      required: [id, quote_id, title, state, external_reference, url, tasks]
+      properties:
+        id: {type: string, format: uuid, description: Unchanged once the mission is created.}
+        quote_id: {type: string, format: uuid}
+        title: {type: string}
+        state: {type: string, enum: [prepared, created]}
+        external_reference: {type: [string, 'null']}
+        url: {type: string, format: uri}
+        tasks: {type: array, items: {type: object, additionalProperties: false, required: [id, title, status], properties: {id: {type: string, format: uuid}, title: {type: string}, status: {type: string, enum: [todo, doing, done]}}}}
+    Task:
+      type: object
+      additionalProperties: false
+      required: [id, mission_id, title, status, due_on, done_on, created_at, updated_at]
+      properties:
+        id: {type: string, format: uuid}
+        mission_id: {type: string, format: uuid}
+        title: {type: string}
+        status: {type: string, enum: [todo, doing, done]}
+        due_on: {type: [string, 'null'], format: date}
+        done_on: {type: [string, 'null'], format: date}
+        created_at: {type: [string, 'null'], format: date-time}
+        updated_at: {type: [string, 'null'], format: date-time}
+    NewQuote:
+      type: object
+      additionalProperties: false
+      required: [company_id, subject, external_reference, lines]
+      properties:
+        company_id: {type: string, format: uuid}
+        subject: {type: string, minLength: 1, maxLength: 255}
+        external_reference: {type: string, maxLength: 100, pattern: '^[A-Za-z0-9._:/-]+$'}
+        lines: {type: array, minItems: 1, maxItems: 100, items: {$ref: '#/components/schemas/NewLine'}}
+    NewLine:
+      type: object
+      additionalProperties: false
+      required: [label, quantity, unit]
+      properties:
+        label: {type: string, minLength: 1, maxLength: 255}
+        description: {type: [string, 'null'], maxLength: 2000}
+        quantity: {type: string, pattern: '^[0-9]{1,8}(\.[0-9]{1,2})?$', description: More than 0.}
+        unit: {type: string, enum: [flat, day, month, hour, session, unit]}
+        unit_price: {type: [string, 'null'], pattern: '^[0-9]{1,12}(\.[0-9]{1,2})?$', description: 'In Algerian dinars. Without it, the quote cannot be issued until the price is entered in Folio.'}
+    NewMission:
+      type: object
+      additionalProperties: false
+      required: [title, external_reference, tasks]
+      properties:
+        title: {type: string, minLength: 1, maxLength: 255}
+        external_reference: {type: string, maxLength: 100, pattern: '^[A-Za-z0-9._:/-]+$'}
+        tasks: {type: array, minItems: 1, maxItems: 100, items: {type: string, minLength: 1, maxLength: 255}}
+    TaskState:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: {type: string, enum: [todo, doing, done]}
     Deletion:
       type: object
       additionalProperties: false
       required: [type, id, reason, removed_at]
       properties:
-        type: {type: string, enum: [company, contact, contract, mission]}
+        type: {type: string, enum: [company, contact, contract, mission, quote]}
         id: {type: string, format: uuid}
         reason: {type: string, enum: [deleted, withdrawn]}
         removed_at: {type: [string, 'null'], format: date-time}
@@ -310,7 +598,7 @@ components:
         api_version: {type: string}
         server_time: {type: string, format: date-time}
         dataset_id: {type: string, format: uuid}
-        permissions: {type: array, items: {type: string, enum: ['companies:read', 'contacts:read', 'engagements:read']}}
+        permissions: {type: array, items: {type: string, enum: ['companies:read', 'contacts:read', 'engagements:read', 'tasks:read', 'quotes:read', 'drafts:write']}}
         token_expires_at: {type: string, format: date-time}
         client_ip: {type: [string, 'null']}
     Meta:

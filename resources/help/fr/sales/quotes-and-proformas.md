@@ -19,6 +19,7 @@ Proposer un prix au client avec toutes les mentions légales, en PDF. La **profo
 
 - Le numéro est attribué **à l'émission** et ne change jamais : un brouillon supprimé ne laisse aucun trou dans la numérotation.
 - Un devis accepté, refusé ou expiré est verrouillé : faites-en un nouveau si les conditions changent (un devis expiré peut encore être accepté si le client le signe en retard). Un devis envoyé reste modifiable.
+- Une ligne « À compléter » n'a pas encore de prix (brouillon préparé par un autre logiciel) : saisissez-le avant d'émettre ou d'envoyer le devis.
 - Un devis expiré (date de validité dépassée) passe automatiquement en « expiré ».
 - Vérifiez le destinataire avant « Envoyer » : le message part vraiment.
 - Les conditions générales de prestation (CGP) jointes à l'envoi sont celles en vigueur à ce moment-là : le devis garde la version envoyée.

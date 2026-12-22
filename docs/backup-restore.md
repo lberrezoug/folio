@@ -108,7 +108,7 @@ Follow this when the production database or files are lost. It starts from the *
 
 Payments and invoices entered after the backup must be re-entered from paper records or e-mails. The next invoice number resumes after the last restored number; if invoices had been issued after the backup, re-enter them **in order and with their original number** before any new issuance, so as not to create a gap or a duplicate.
 
-## Read-only API tokens
+## API tokens
 
 The dump Folio restores from does not contain the API tokens, and `storage/app/api/` is not backed
 up. The native database dump of the same archive does hold the token fingerprints (never a token):

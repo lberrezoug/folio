@@ -1,7 +1,8 @@
 **À quoi ça sert**
 
-L'API permet à un autre logiciel de lire vos clients, pour ne pas les ressaisir. Folio reste la
-référence : l'autre logiciel lit, il ne modifie jamais rien.
+L'API permet à un autre logiciel de lire vos clients, pour ne pas les ressaisir. Il peut aussi
+préparer des brouillons, si vous l'autorisez. Folio reste la référence : l'autre logiciel n'émet,
+n'envoie, n'accepte et ne supprime jamais rien.
 
 **Étapes**
 
@@ -27,16 +28,36 @@ est aussi révoqué définitivement si le compte qui l'a créé est désactivé 
 | Sociétés | raison sociale, langue, dates de création et de modification |
 | Contacts | prénom et nom, fonction, e-mail principal |
 | Contrats et missions | référence (contrats), titre, statut, dates, société ; les contrats en brouillon ne sont pas envoyés |
+| Tâches des missions | titre, état, dates |
+| Devis | objet, état, dates, société, brouillons compris ; ni numéro ni montant |
 
-Jamais envoyés : identifiants fiscaux (NIF, RC, NIS), adresses, téléphones, notes, montants, devis,
-factures, paiements, fichiers, comptes utilisateurs, demandes entrantes. Attention aux titres : un
-montant saisi dans le titre d'un contrat ou d'une mission part avec lui.
+Jamais envoyés : identifiants fiscaux (NIF, RC, NIS), adresses, téléphones, notes, montants,
+factures, paiements, fichiers, comptes utilisateurs, demandes entrantes. Attention : un
+montant saisi dans un titre ou un objet part avec lui.
+
+*Laisser un logiciel préparer des brouillons*
+
+La permission **Préparer des brouillons (écriture)** n'est jamais cochée d'avance. Avec elle, le
+logiciel peut :
+
+- créer un **devis brouillon**, avec ou sans prix. Une ligne sans prix affiche « À compléter » : le
+  devis ne peut être ni émis ni envoyé tant que vous ne l'avez pas saisi ;
+- **préparer la mission** d'un devis. Vous la voyez sur la fiche du devis ; la mission et ses tâches
+  sont créées quand vous déposez le devis signé ;
+- changer l'**état des tâches** (à faire, en cours, faite) des missions préparées ainsi.
+
+Tout ce qu'il crée affiche « Créé par l'API » avec le nom du jeton, et figure au journal
+d'activité. Si vous supprimez un brouillon, la même demande ne le fait pas revenir.
+
+Si vous aviez déjà créé une mission à la main sur le devis, Folio n'en ajoute pas une deuxième :
+choisissez **Créer la mission** ou **Supprimer la préparation** sur la fiche du devis.
 
 *Quelles sociétés*
 
-Les clients seulement : une société est partagée dès sa première facture émise, son premier devis
+Les clients seulement, sauf autre choix : une société est partagée dès sa première facture émise, son premier devis
 accepté, contrat signé (un accord de confidentialité ne compte pas) ou sa première mission. Chaque
 fiche société a un champ **Partage avec l'API** : Automatique, Toujours ou Jamais.
+Choisissez Toujours pour laisser un logiciel préparer un premier devis pour un prospect.
 Une société devenue cliente reste partagée, même si la mission ou le contrat est ensuite annulé :
 choisissez Jamais pour arrêter. Les
 suppressions, les retraits et les anonymisations sont signalés au logiciel pour qu'il mette sa
@@ -63,6 +84,9 @@ n'y a aucun transfert ; vérifiez quelle autorisation est requise avant d'active
 | 404 partout | L'API est désactivée |
 | 401 | Jeton absent, faux, expiré ou révoqué |
 | 403 | Adresse non autorisée, ou permission manquante |
+| 409 | L'état du document ne permet pas la demande |
+| 410 | Vous avez supprimé ce brouillon : le logiciel doit utiliser une nouvelle référence |
+| 422 | Un champ est incorrect : le message le nomme |
 | 429 | Trop de requêtes : attendez le nombre de secondes indiqué |
 
 `/api/v1/status` affiche l'adresse que Folio voit pour l'appelant : utile quand une restriction
