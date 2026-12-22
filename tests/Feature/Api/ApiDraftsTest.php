@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Missions\CreateMission;
+use App\Actions\Missions\CreatePreparedMission;
 use App\Actions\Sales\AcceptQuote;
 use App\Actions\Sales\IssueSalesDocument;
 use App\Actions\Sales\RefuseQuote;
@@ -10,6 +11,7 @@ use App\Enums\SalesDocumentStatus;
 use App\Enums\TaskStatus;
 use App\Models\ApiReference;
 use App\Models\Company;
+use App\Models\Contact;
 use App\Models\Mission;
 use App\Models\MissionTask;
 use App\Models\PreparedMission;
@@ -369,4 +371,23 @@ it('changes the state of a task only, on a mission of the API only', function ()
     $mission->update(['status' => MissionStatus::Closed]);
     draftError($this->patchJson($url, ['status' => 'done']), 409, 'invalid_state');
     expect($task->fresh()->status)->toBe(TaskStatus::Doing)->and($task->fresh()->title)->toBe('Survey');
+});
+
+it('answers 409 when the contact of an accepted quote has moved, and keeps the reference free', function () {
+    $contact = Contact::factory()->for($this->company)->create();
+    $quote = SalesDocument::factory()->for($this->company)->hasLines(1)->accepted()->create(['contact_id' => $contact->id]);
+    $contact->update(['company_id' => Company::factory()->create()->id]);
+
+    draftError($this->postJson("/api/v1/quotes/{$quote->public_id}/mission", draftMissionBody()), 409, 'invalid_state');
+
+    expect(ApiReference::query()->count())->toBe(0)->and(PreparedMission::query()->count())->toBe(0);
+});
+
+it('creates nothing from a preparation deleted in the meantime', function () {
+    $quote = SalesDocument::factory()->for($this->company)->hasLines(1)->accepted()->create();
+    $stale = PreparedMission::factory()->for($quote, 'quote')->create();
+    PreparedMission::query()->delete();
+
+    expect(app(CreatePreparedMission::class)->handle($stale))->toBeNull()
+        ->and(Mission::query()->count())->toBe(0);
 });

@@ -7,6 +7,7 @@ use App\Enums\MissionStatus;
 use App\Enums\SalesDocumentStatus;
 use App\Enums\SalesDocumentType;
 use App\Enums\TaskStatus;
+use App\Exceptions\MissionException;
 use App\Models\ApiToken;
 use App\Models\Company;
 use App\Models\Mission;
@@ -80,9 +81,16 @@ final class ApiDrafts
         $prepared->forceFill(['sales_document_id' => $current->id, 'public_id' => $publicId, 'api_token_name' => $token->name])->save();
         $this->log($token, $current, 'api mission prepared', 'Mission préparée par l\'API');
 
-        return $current->status === SalesDocumentStatus::Accepted && ! $missions->exists()
-            ? $this->createPrepared->handle($prepared)
-            : $prepared;
+        if ($current->status !== SalesDocumentStatus::Accepted || $missions->exists()) {
+            return $prepared;
+        }
+
+        try {
+            return $this->createPrepared->handle($prepared) ?? $prepared;
+        } catch (MissionException) {
+            // Its message is for the panel. Nothing is kept: the reference stays free.
+            ApiResponse::abort(409, 'invalid_state', 'Folio cannot create the mission of this quote: check the quote and its contact.');
+        }
     }
 
     public function taskStatus(ApiToken $token, MissionTask $task, TaskStatus $status): MissionTask

@@ -17,9 +17,12 @@ final class CreatePreparedMission
 {
     public function __construct(private readonly CreateMission $missions) {}
 
-    public function handle(PreparedMission $prepared): Mission
+    /**
+     * Null when the preparation is gone: deleted, or already turned into a mission.
+     */
+    public function handle(PreparedMission $prepared): ?Mission
     {
-        return DB::transaction(function () use ($prepared): Mission {
+        return DB::transaction(function () use ($prepared): ?Mission {
             $quote = SalesDocument::query()->lockForUpdate()->findOrFail($prepared->sales_document_id);
 
             if ($quote->status !== SalesDocumentStatus::Accepted) {
@@ -27,7 +30,12 @@ final class CreatePreparedMission
             }
 
             // Read again under the lock: two clicks do not create two missions.
-            $current = PreparedMission::query()->findOrFail($prepared->id);
+            $current = PreparedMission::query()->lockForUpdate()->find($prepared->id);
+
+            if ($current === null) {
+                return null;
+            }
+
             $mission = $this->missions->handle($quote->company, ['title' => $current->title], $quote, prepared: $current);
             $current->delete();
 

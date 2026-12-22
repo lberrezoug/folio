@@ -194,7 +194,7 @@ JSON, in English: `{"error": {"code": "...", "message": "..."}}`.
 | 403 | `missing_permission` | The token lacks the permission of the route |
 | 404 | `not_found` | API off, unknown path or method, record unknown or not shared |
 | 409 | `reference_conflict` | Reference already used for another company or another quote |
-| 409 | `invalid_state` | Quote refused, mission already prepared, mission not created yet, closed, cancelled or not prepared through the API |
+| 409 | `invalid_state` | Quote refused, mission already prepared, mission not created yet, closed, cancelled or not prepared through the API, contact of the quote moved to another company |
 | 410 | `draft_deleted` | The record created with this reference was deleted in Folio |
 | 413 | `payload_too_large` | Body over 512 KB |
 | 415 | `unsupported_media_type` | Body not sent as JSON |

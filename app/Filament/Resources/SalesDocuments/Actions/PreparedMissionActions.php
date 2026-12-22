@@ -46,6 +46,10 @@ class PreparedMissionActions
                     return;
                 }
 
+                if ($mission === null) {
+                    return;
+                }
+
                 Notification::make()->success()->title(__('sales.prepared_mission.created'))->send();
                 $action->redirect(MissionResource::getUrl('view', ['record' => $mission]));
             });
