@@ -4,7 +4,7 @@ All notable changes are listed here, newest first. Versions follow [Semantic Ver
 Each version is also published as a GitHub release and as a Docker image
 (`ghcr.io/lberrezoug/folio:<version>`).
 
-## Unreleased
+## 1.19.0
 
 - API: a program holding the new `drafts:write` permission can create draft quotes, prepare their mission
   and tasks, and change the state of those tasks. Nothing is issued, sent or accepted by the API.
@@ -16,6 +16,8 @@ Each version is also published as a GitHub release and as a Docker image
 - A line of a draft quote or invoice may wait for its price; the document cannot be issued or sent until it
   has one.
 - Records created by the API show the name of the token.
+- Fix: with the glass style, a calendar or a list opened at the bottom of a form was hidden behind its buttons.
+- Security: packages with published advisories updated, Twig (sandbox of the editable templates) and Symfony included.
 
 ## 1.18.0
 
