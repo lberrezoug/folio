@@ -6,7 +6,6 @@ use App\Models\ApiToken;
 use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Contract;
-use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Facades\DB;
 
@@ -36,23 +35,30 @@ final class ApiRecords
      * @template TRecord of Company|Contact|Contract
      *
      * @param  TRecord  $record
-     * @param  CarbonImmutable  $seen  "updated_at" the client read before preparing the change
+     * @param  string  $seen  "revision" the client read before preparing the change
      * @param  array<string, mixed>  $changes
      * @param  Closure(TRecord): void|null  $guard  refuses a record in the wrong state
      * @return TRecord
      */
-    public function change(ApiToken $token, Company|Contact|Contract $record, CarbonImmutable $seen, array $changes, ?Closure $guard = null): Company|Contact|Contract
+    public function change(ApiToken $token, Company|Contact|Contract $record, string $seen, array $changes, ?Closure $guard = null): Company|Contact|Contract
     {
         return DB::transaction(function () use ($token, $record, $seen, $changes, $guard): Company|Contact|Contract {
-            /** @var TRecord $current */
-            $current = $record->newQuery()->lockForUpdate()->findOrFail($record->getKey());
+            // Again under the lock: the owner may have deleted or withdrawn it since it was found.
+            $companyId = $record instanceof Company ? $record->id : $record->company_id;
+            $company = Company::query()->lockForUpdate()->find($companyId);
+            /** @var TRecord|null $current */
+            $current = $record instanceof Company ? $company : $record->newQuery()->lockForUpdate()->find($record->getKey());
+
+            if ($company === null || ! $company->isSharedByApi() || $current === null) {
+                ApiResponse::abort(404, 'not_found', 'Not found.');
+            }
 
             if ($guard !== null) {
                 $guard($current);
             }
 
-            if ($current->updated_at === null || $current->updated_at->getTimestamp() !== $seen->getTimestamp()) {
-                ApiResponse::abort(409, 'changed_since', 'This record changed after the updated_at you sent. Read it again.');
+            if (! hash_equals(ApiRevision::of($current), $seen)) {
+                ApiResponse::abort(409, 'changed_since', 'This record changed since the revision you sent. Read it again.');
             }
 
             $current->fill($changes);

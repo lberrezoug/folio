@@ -12,6 +12,9 @@ use App\Models\Contact;
 use App\Models\Contract;
 use App\Models\Invoice;
 use App\Models\SalesDocument;
+use App\Support\Api\ApiRecords;
+use App\Support\Api\ApiRevision;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Testing\TestResponse;
@@ -34,10 +37,10 @@ function crmError(TestResponse $response, int $status, string $code): void
     $response->assertStatus($status)->assertJsonPath('error.code', $code);
 }
 
-/** The "updated_at" a client has just read. */
+/** The "revision" a client has just read. */
 function crmSeen(Company|Contact|Contract $record): string
 {
-    return $record->fresh()->updated_at->format(DateTimeInterface::ATOM);
+    return ApiRevision::of($record->fresh());
 }
 
 /** @return array<string, mixed> */
@@ -53,7 +56,7 @@ it('creates a company its program can read at once', function () {
     $response = $this->postJson('/api/v1/companies', crmCompany())->assertCreated();
     $company = Company::query()->where('legal_name', 'New SARL')->sole();
 
-    expect(array_keys($response->json('data')))->toBe(['id', 'external_reference', 'url', 'created_at', 'updated_at'])
+    expect(array_keys($response->json('data')))->toBe(['id', 'external_reference', 'url', 'revision', 'created_at', 'updated_at'])
         ->and($response->getContent())->not->toContain('123456789012345')
         ->and($company->api_sharing)->toBe(ApiSharing::Always)
         ->and($company->client_since)->toBeNull()
@@ -87,7 +90,7 @@ it('does not give back a company deleted or withdrawn since', function () {
 it('changes only the fields sent, on any shared company', function () {
     $this->company->update(['nif' => '111111111111111', 'address' => 'Old']);
 
-    $this->patchJson("/api/v1/companies/{$this->company->public_id}", ['updated_at' => crmSeen($this->company), 'address' => 'New', 'rc' => null])->assertOk();
+    $this->patchJson("/api/v1/companies/{$this->company->public_id}", ['revision' => crmSeen($this->company), 'address' => 'New', 'rc' => null])->assertOk();
 
     $company = $this->company->fresh();
     expect($company->address)->toBe('New')->and($company->rc)->toBeNull()
@@ -109,17 +112,48 @@ it('never overwrites a change made since the last read', function () {
 
     foreach ($records as [$path, $record, $change, $byHand]) {
         $seen = crmSeen($record);
-        $this->travel(1)->minutes();
         $byHand();
-        crmError($this->patchJson("/api/v1/{$path}", ['updated_at' => $seen, ...$change]), 409, 'changed_since');
-        $this->patchJson("/api/v1/{$path}", ['updated_at' => crmSeen($record), ...$change])->assertOk();
+        crmError($this->patchJson("/api/v1/{$path}", ['revision' => $seen, ...$change]), 409, 'changed_since');
+        $this->patchJson("/api/v1/{$path}", ['revision' => crmSeen($record), ...$change])->assertOk();
     }
 });
+
+it('gives the new revision with the answer, and ignores what the API cannot change', function () {
+    $url = "/api/v1/companies/{$this->company->public_id}";
+    $read = $this->getJson($url)->json('data.revision');
+    // Notes and bookkeeping are not what the client read.
+    $this->company->update(['notes' => 'Changed by hand']);
+    $this->company->fresh()->markAsClient();
+
+    $next = $this->patchJson($url, ['revision' => $read, 'rc' => 'one'])->assertOk()->json('data.revision');
+    $this->patchJson($url, ['revision' => $next, 'rc' => 'two'])->assertOk();
+    crmError($this->patchJson($url, ['revision' => $read, 'rc' => 'three']), 409, 'changed_since');
+
+    expect($this->company->fresh()->rc)->toBe('two')->and($this->company->fresh()->notes)->toBe('Changed by hand')
+        ->and($this->getJson($url.'/details')->json('data.revision'))->toBe($this->getJson('/api/v1/companies')->json('data.0.revision'));
+});
+
+it('refuses a change when the company is withdrawn or deleted at that very moment', function (string $how) {
+    $contact = Contact::factory()->for($this->company)->create()->fresh();
+    [$token] = apiToken();
+    $how === 'delete' ? $this->company->delete() : $this->company->update(['api_sharing' => 'never']);
+
+    foreach ([$this->company, $contact] as $record) {
+        try {
+            app(ApiRecords::class)->change($token, $record, ApiRevision::of($record), $record instanceof Contact ? ['last_name' => 'x'] : ['rc' => 'x']);
+            $this->fail('The change went through.');
+        } catch (HttpResponseException $exception) {
+            expect($exception->getResponse()->getStatusCode())->toBe(404);
+        }
+    }
+
+    expect($contact->fresh()->last_name)->not->toBe('x');
+})->with(['delete', 'withdraw']);
 
 it('logs nothing when nothing changes', function () {
     $this->company->update(['nif' => '111111111111111']);
 
-    $this->patchJson("/api/v1/companies/{$this->company->public_id}", ['updated_at' => crmSeen($this->company), 'nif' => '111111111111111'])->assertOk();
+    $this->patchJson("/api/v1/companies/{$this->company->public_id}", ['revision' => crmSeen($this->company), 'nif' => '111111111111111'])->assertOk();
 
     expect(Activity::query()->where('event', 'api record changed')->count())->toBe(0);
 });
@@ -130,7 +164,7 @@ it('validates companies, contacts and contracts strictly', function (string $pat
     $path = strtr($path, ['{company}' => $this->company->public_id, '{contact}' => $contact->public_id, '{contract}' => $contract->public_id]);
     $record = str_starts_with($path, 'contacts/') ? $contact : (str_starts_with($path, 'contracts/') ? $contract : $this->company);
     $patch = preg_match('/^(companies|contacts|contracts)\/[^\/]+$/', $path) === 1;
-    $body = $patch ? ['updated_at' => crmSeen($record), ...$body] : ['external_reference' => 'X-1', ...$body];
+    $body = $patch ? ['revision' => crmSeen($record), ...$body] : ['external_reference' => 'X-1', ...$body];
 
     $response = $patch ? $this->patchJson('/api/v1/'.$path, $body) : $this->postJson('/api/v1/'.$path, $body);
 
@@ -140,9 +174,8 @@ it('validates companies, contacts and contracts strictly', function (string $pat
     'notes' => ['companies/{company}', ['notes' => 'x'], 'unknown field'],
     'sharing' => ['companies/{company}', ['api_sharing' => 'never'], 'unknown field'],
     'nothing to change' => ['companies/{company}', [], 'at least one field'],
-    'no updated_at' => ['companies/{company}', ['updated_at' => null, 'rc' => 'x'], 'updated_at'],
-    'date without time' => ['companies/{company}', ['updated_at' => '2026-01-01', 'rc' => 'x'], 'updated_at'],
-    'impossible time' => ['companies/{company}', ['updated_at' => '2026-13-45T99:00:00Z', 'rc' => 'x'], 'updated_at'],
+    'no revision' => ['companies/{company}', ['revision' => null, 'rc' => 'x'], 'revision'],
+    'malformed revision' => ['companies/{company}', ['revision' => 'abc', 'rc' => 'x'], 'revision'],
     'empty name' => ['companies/{company}', ['legal_name' => null], 'legal_name'],
     'company without name' => ['companies', [], 'legal_name'],
     'short NIF' => ['companies/{company}', ['nif' => '123'], 'nif'],
@@ -168,7 +201,7 @@ it('creates and changes contacts, without leaking their details', function () {
     expect($response->getContent())->not->toContain('samia')->and($contact->email_hash)->not->toBeNull()
         ->and(Contact::findByEmail('SAMIA@example.com')?->is($contact))->toBeTrue();
 
-    $this->patchJson("/api/v1/contacts/{$contact->public_id}", ['updated_at' => crmSeen($contact), 'email' => 'new@example.com', 'phone' => null])->assertOk();
+    $this->patchJson("/api/v1/contacts/{$contact->public_id}", ['revision' => crmSeen($contact), 'email' => 'new@example.com', 'phone' => null])->assertOk();
 
     expect(Contact::findByEmail('new@example.com')?->is($contact))->toBeTrue()
         ->and($this->getJson("/api/v1/contacts/{$contact->public_id}/details")->json('data'))->toMatchArray([
@@ -181,7 +214,7 @@ it('never fills in an anonymised contact again', function () {
     $contact = Contact::factory()->for($this->company)->create(['phone' => '0555000000']);
     app(AnonymizeContact::class)->handle($contact);
 
-    crmError($this->patchJson("/api/v1/contacts/{$contact->public_id}", ['updated_at' => crmSeen($contact), 'last_name' => 'Back']), 409, 'invalid_state');
+    crmError($this->patchJson("/api/v1/contacts/{$contact->public_id}", ['revision' => crmSeen($contact), 'last_name' => 'Back']), 409, 'invalid_state');
     expect($this->getJson("/api/v1/contacts/{$contact->public_id}/details")->json('data.phone'))->toBeNull();
     crmError($this->postJson('/api/v1/quotes', [
         'company_id' => $this->company->public_id, 'contact_id' => $contact->public_id, 'subject' => 'x', 'external_reference' => 'Q',
@@ -217,11 +250,11 @@ it('creates a draft contract and changes it until it is issued', function () {
         ]);
     $this->getJson('/api/v1/contracts')->assertJsonCount(0, 'data');
 
-    $this->patchJson("/api/v1/contracts/{$id}", ['updated_at' => crmSeen($contract), 'amount' => '6000.50'])->assertOk();
+    $this->patchJson("/api/v1/contracts/{$id}", ['revision' => crmSeen($contract), 'amount' => '6000.50'])->assertOk();
     expect((string) $contract->fresh()->amount)->toBe('6000.50');
 
     $contract->fresh()->forceFill(['number' => 'CTR-2026-001', 'status' => ContractStatus::Issued])->save();
-    crmError($this->patchJson("/api/v1/contracts/{$id}", ['updated_at' => crmSeen($contract), 'title' => 'x']), 409, 'invalid_state');
+    crmError($this->patchJson("/api/v1/contracts/{$id}", ['revision' => crmSeen($contract), 'title' => 'x']), 409, 'invalid_state');
 });
 
 it('checks the records a contract is linked to', function () {
@@ -246,14 +279,14 @@ it('hides everything of a company that is not shared', function () {
     $hidden = Company::factory()->create(['api_sharing' => 'never']);
     $contact = Contact::factory()->for($hidden)->create();
     $contract = Contract::factory()->for($hidden)->create();
-    $now = now()->format(DateTimeInterface::ATOM);
+    $any = str_repeat('a', 32);
 
     foreach (["companies/{$hidden->public_id}/details", "contacts/{$contact->public_id}/details", "contracts/{$contract->public_id}"] as $path) {
         $this->getJson('/api/v1/'.$path)->assertNotFound();
     }
-    $this->patchJson("/api/v1/companies/{$hidden->public_id}", ['updated_at' => $now, 'rc' => 'x'])->assertNotFound();
-    $this->patchJson("/api/v1/contacts/{$contact->public_id}", ['updated_at' => $now, 'last_name' => 'x'])->assertNotFound();
-    $this->patchJson("/api/v1/contracts/{$contract->public_id}", ['updated_at' => $now, 'title' => 'x'])->assertNotFound();
+    $this->patchJson("/api/v1/companies/{$hidden->public_id}", ['revision' => $any, 'rc' => 'x'])->assertNotFound();
+    $this->patchJson("/api/v1/contacts/{$contact->public_id}", ['revision' => $any, 'last_name' => 'x'])->assertNotFound();
+    $this->patchJson("/api/v1/contracts/{$contract->public_id}", ['revision' => $any, 'title' => 'x'])->assertNotFound();
     $this->postJson("/api/v1/companies/{$hidden->public_id}/contacts", ['external_reference' => 'A', 'last_name' => 'x'])->assertNotFound();
     $this->postJson('/api/v1/contracts', ['external_reference' => 'A', 'type' => 'nda', 'company_id' => $hidden->public_id, 'title' => 'x'])->assertNotFound();
 });
@@ -264,7 +297,7 @@ it('leaves an issued invoice with the details it was issued with', function () {
     app(IssueInvoice::class)->handle($invoice);
     $before = $invoice->fresh()->clientDetails();
 
-    $this->patchJson("/api/v1/companies/{$this->company->public_id}", ['updated_at' => crmSeen($this->company), 'address' => 'New address', 'legal_name' => 'Renamed'])->assertOk();
+    $this->patchJson("/api/v1/companies/{$this->company->public_id}", ['revision' => crmSeen($this->company), 'address' => 'New address', 'legal_name' => 'Renamed'])->assertOk();
 
     expect($invoice->fresh()->clientDetails())->toBe($before);
 });

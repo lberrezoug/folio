@@ -47,6 +47,7 @@ final class ApiPayload
             'locale' => Locales::forClient($company->locale),
             'external_reference' => $company->apiReference?->reference,
             'url' => CompanyResource::getUrl('view', ['record' => $company->id], panel: 'app'),
+            'revision' => ApiRevision::of($company),
             ...self::dates($company),
         ];
     }
@@ -83,6 +84,7 @@ final class ApiPayload
                 $record instanceof Contact => ContactResource::getUrl('edit', ['record' => $record->id], panel: 'app'),
                 $record instanceof Contract => ContractResource::getUrl('view', ['record' => $record->id], panel: 'app'),
             },
+            'revision' => ApiRevision::of($record),
             ...self::dates($record),
         ];
     }
@@ -106,6 +108,7 @@ final class ApiPayload
             'anonymized_at' => self::time($contact->anonymized_at),
             'external_reference' => $contact->apiReference?->reference,
             'url' => ContactResource::getUrl('edit', ['record' => $contact->id], panel: 'app'),
+            'revision' => ApiRevision::of($contact),
             ...self::dates($contact),
         ];
     }
@@ -142,6 +145,7 @@ final class ApiPayload
             'ends_on' => $contract->ends_on?->toDateString(),
             'external_reference' => $contract->apiReference?->reference,
             'url' => ContractResource::getUrl('view', ['record' => $contract->id], panel: 'app'),
+            'revision' => ApiRevision::of($contract),
             ...self::dates($contract),
         ];
     }

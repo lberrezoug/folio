@@ -3,7 +3,6 @@
 namespace App\Support\Api;
 
 use App\Support\PlainText;
-use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Http\Request;
 
@@ -123,17 +122,10 @@ final class ApiInput
         return $value;
     }
 
-    /**
-     * Date and time with its offset, as the API returns them.
-     */
-    public function time(string $field): CarbonImmutable
+    public function revision(string $field): string
     {
-        $value = $this->data[$field] ?? null;
-        $time = is_string($value) && preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})\z/', $value) === 1
-            ? rescue(fn (): CarbonImmutable => CarbonImmutable::parse($value), report: false)
-            : null;
-
-        return $time ?? $this->invalid($field, 'the date and time returned by the API for this record');
+        return $this->optionalPattern($field, ApiRevision::PATTERN, 'the revision returned by the API for this record')
+            ?? $this->invalid($field, 'the revision returned by the API for this record');
     }
 
     public function boolean(string $field): bool

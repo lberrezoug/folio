@@ -83,8 +83,8 @@ class ContractController extends WriteController
 
     public function update(Request $request, string $contract): JsonResponse
     {
-        $input = ApiInput::read($request, ['updated_at', ...self::FIELDS]);
-        $seen = $input->time('updated_at');
+        $input = ApiInput::read($request, ['revision', ...self::FIELDS]);
+        $seen = $input->revision('revision');
         $input->requireOneOf(self::FIELDS);
         $values = $this->values($input);
         $found = Contract::query()->where('public_id', $contract)->whereHas('company', $this->shared(...))->first();

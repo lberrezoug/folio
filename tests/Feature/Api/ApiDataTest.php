@@ -62,9 +62,9 @@ it('returns exactly the listed fields, and no sensitive value', function () {
     $dates = ['created_at', 'updated_at'];
 
     $expected = [
-        '/api/v1/companies' => ['id', 'legal_name', 'locale', 'external_reference', 'url', ...$dates],
-        '/api/v1/contacts' => ['id', 'company_id', 'first_name', 'last_name', 'job_title', 'email', 'anonymized_at', 'external_reference', 'url', ...$dates],
-        '/api/v1/contracts' => ['id', 'company_id', 'type', 'reference', 'title', 'status', 'issued_on', 'signed_on', 'starts_on', 'ends_on', 'external_reference', 'url', ...$dates],
+        '/api/v1/companies' => ['id', 'legal_name', 'locale', 'external_reference', 'url', 'revision', ...$dates],
+        '/api/v1/contacts' => ['id', 'company_id', 'first_name', 'last_name', 'job_title', 'email', 'anonymized_at', 'external_reference', 'url', 'revision', ...$dates],
+        '/api/v1/contracts' => ['id', 'company_id', 'type', 'reference', 'title', 'status', 'issued_on', 'signed_on', 'starts_on', 'ends_on', 'external_reference', 'url', 'revision', ...$dates],
         '/api/v1/missions' => ['id', 'company_id', 'title', 'status', 'starts_on', 'planned_end_on', 'ended_on', 'external_reference', 'url', ...$dates],
     ];
 
