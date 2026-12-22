@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Locked;
 
 /**
- * Read-only API, reserved to the owner: on or off, tokens. Turning it on and creating a token
+ * API, reserved to the owner: on or off, tokens. Turning it on and creating a token
  * ask for the password again. A new token is shown once, until the page is left.
  */
 class ApiPage extends Page
@@ -95,7 +95,8 @@ class ApiPage extends Page
                     TextInput::make('name')->label(__('api.create.name'))->helperText(__('api.create.name_help'))
                         ->required()->maxLength(100)->regex(PlainText::LINE),
                     CheckboxList::make('abilities')->label(__('api.create.abilities'))
-                        ->options(ApiAbility::class)->default([ApiAbility::Companies])->required(),
+                        ->options(ApiAbility::class)->default([ApiAbility::Companies])->required()
+                        ->descriptions([ApiAbility::Drafts->value => __('api.abilities.drafts_help')]),
                     Select::make('days')->label(__('api.create.expiry'))
                         ->options(array_combine(self::DURATIONS, array_map(fn (int $days): string => __('api.create.days', ['count' => $days]), self::DURATIONS)))
                         ->default(ApiTokens::DEFAULT_DAYS)->selectablePlaceholder(false)->required(),

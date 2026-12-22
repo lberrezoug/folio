@@ -109,4 +109,14 @@ return [
             'created' => 'Facture de solde brouillon créée',
         ],
     ],
+    'prepared_mission' => [
+        'section' => 'Mission préparée',
+        'description' => 'Préparée par l’API. La mission et ses tâches sont créées à l’acceptation du devis.',
+        'create' => 'Créer la mission',
+        'create_description' => 'Ce devis a déjà une mission. La mission préparée s’y ajoute, avec ses tâches.',
+        'created' => 'Mission créée',
+        'delete' => 'Supprimer la préparation',
+        'delete_description' => 'Aucune mission ne sera créée à partir d’elle. Le devis ne change pas.',
+        'deleted' => 'Préparation supprimée',
+    ],
 ];

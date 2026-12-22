@@ -45,6 +45,11 @@ class MissionTask extends Model
                 $task->done_on = CarbonImmutable::today();
             }
         });
+
+        // The API clients look for changed missions by date.
+        $touch = fn (self $task) => Mission::query()->whereKey($task->mission_id)->update(['updated_at' => now()]);
+        static::saved($touch);
+        static::deleted($touch);
     }
 
     /**

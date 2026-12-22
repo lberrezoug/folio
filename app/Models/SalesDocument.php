@@ -7,6 +7,7 @@ use App\Enums\LayoutDocumentType;
 use App\Enums\SalesDocumentStatus;
 use App\Enums\SalesDocumentType;
 use App\Exceptions\LockedDocumentException;
+use App\Models\Concerns\HasApiReference;
 use App\Models\Concerns\HasDocumentLayout;
 use App\Models\Concerns\HasDocumentLocale;
 use App\Models\Concerns\HasPublicId;
@@ -60,7 +61,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property-read Contact|null $contact
  * @property-read Opportunity|null $opportunity
  * @property-read SalesDocument|null $sourceQuote
+ * @property-read ApiReference|null $apiReference
  * @property-read PreparedMission|null $preparedMission
+ * @property-read Collection<int, Mission> $missions
  * @property-read Collection<int, SalesDocumentLine> $lines
  */
 #[Fillable([
@@ -69,7 +72,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class SalesDocument extends Model
 {
     /** @use HasFactory<SalesDocumentFactory> */
-    use HasDocumentLayout, HasDocumentLocale, HasFactory, HasPublicId, LogsModelActivity, MarksCompanyAsClient, ReportsApiRemoval;
+    use HasApiReference, HasDocumentLayout, HasDocumentLocale, HasFactory, HasPublicId, LogsModelActivity, MarksCompanyAsClient, ReportsApiRemoval;
 
     /** @var list<string> */
     protected array $sensitiveAttributes = [];

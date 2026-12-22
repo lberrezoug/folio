@@ -27,6 +27,14 @@ class PreparedMission extends Model
     /** @use HasFactory<PreparedMissionFactory> */
     use HasFactory, HasPublicId;
 
+    protected static function booted(): void
+    {
+        // The API clients look for changed quotes by date. No model event: the quote itself is unchanged.
+        $touch = fn (self $mission) => SalesDocument::query()->whereKey($mission->sales_document_id)->update(['updated_at' => now()]);
+        static::saved($touch);
+        static::deleted($touch);
+    }
+
     /**
      * @return BelongsTo<SalesDocument, $this>
      */

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\ApiAbility;
+use App\Enums\SalesDocumentType;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\Api\AuthenticateApiToken;
 use App\Models\ApiRemoval;
@@ -11,6 +12,8 @@ use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Contract;
 use App\Models\Mission;
+use App\Models\MissionTask;
+use App\Models\SalesDocument;
 use App\Settings\ApiSettings;
 use App\Support\Api\ApiList;
 use App\Support\Api\ApiPayload;
@@ -23,7 +26,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * The read-only API (/api/v1). Records of a company are returned only while the company is
+ * The read part of the API (/api/v1). Records of a company are returned only while the company is
  * shared (Company::scopeSharedByApi) and not deleted.
  */
 class ReadController extends Controller
@@ -88,7 +91,41 @@ class ReadController extends Controller
 
     public function missions(Request $request): JsonResponse
     {
-        return ApiList::respond($request, $this->ofSharedCompanies(Mission::query(), $request), ApiPayload::mission(...));
+        return ApiList::respond($request, $this->ofSharedCompanies(Mission::query()->with('apiReference'), $request), ApiPayload::mission(...));
+    }
+
+    public function mission(string $mission): JsonResponse
+    {
+        $found = $this->sharedMission($mission);
+
+        return $found === null ? ApiResponse::notFound() : new JsonResponse(['data' => ApiPayload::mission($found)]);
+    }
+
+    public function missionTasks(Request $request, string $mission): JsonResponse
+    {
+        $found = $this->sharedMission($mission);
+
+        if ($found === null) {
+            return ApiResponse::notFound();
+        }
+
+        $since = ApiList::since($request);
+        $query = MissionTask::query()->with('mission')->where('mission_id', $found->id)
+            ->when($since, fn (Builder $q, CarbonImmutable $date) => $q->where('updated_at', '>=', $date));
+
+        return ApiList::respond($request, $query, ApiPayload::task(...));
+    }
+
+    public function quotes(Request $request): JsonResponse
+    {
+        return ApiList::respond($request, $this->ofSharedCompanies($this->quoteQuery(), $request), ApiPayload::quote(...));
+    }
+
+    public function quote(string $quote): JsonResponse
+    {
+        $found = $this->quoteQuery()->where('public_id', $quote)->whereHas('company', $this->shared(...))->first();
+
+        return $found === null ? ApiResponse::notFound() : new JsonResponse(['data' => ApiPayload::quote($found)]);
     }
 
     public function deletions(Request $request): JsonResponse
@@ -118,10 +155,9 @@ class ReadController extends Controller
     {
         $since = ApiList::since($request);
 
-        // company() includes deleted companies, for the panel: leave them out here.
         $shared = function (Builder $company): void {
             /** @var Builder<Company> $company */
-            $company->whereNull('companies.deleted_at')->sharedByApi();
+            $this->shared($company);
         };
 
         return $query->with('company')
@@ -129,6 +165,32 @@ class ReadController extends Controller
             ->when($since, fn (Builder $q, CarbonImmutable $date) => $q->where(fn (Builder $changed) => $changed
                 ->where($q->getModel()->qualifyColumn('updated_at'), '>=', $date)
                 ->orWhereHas('company', fn (Builder $company) => $company->where('api_shared_at', '>=', $date))));
+    }
+
+    /**
+     * company() includes deleted companies, for the panel: leave them out here.
+     *
+     * @param  Builder<Company>  $company
+     */
+    private function shared(Builder $company): void
+    {
+        $company->whereNull('companies.deleted_at')->sharedByApi();
+    }
+
+    /**
+     * Quotes, drafts included; never proformas.
+     *
+     * @return Builder<SalesDocument>
+     */
+    private function quoteQuery(): Builder
+    {
+        return SalesDocument::query()->where('type', SalesDocumentType::Quote->value)
+            ->with(['apiReference', 'company', 'missions', 'preparedMission']);
+    }
+
+    private function sharedMission(string $publicId): ?Mission
+    {
+        return Mission::query()->where('public_id', $publicId)->whereHas('company', $this->shared(...))->first();
     }
 
     private function sharedCompany(string $publicId): ?Company

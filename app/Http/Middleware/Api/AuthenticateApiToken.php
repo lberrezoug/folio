@@ -47,6 +47,11 @@ class AuthenticateApiToken
             return ApiResponse::error(403, 'missing_permission', "This token lacks the {$ability} permission.");
         }
 
+        // Writes have a lower limit of their own, on top of the general one.
+        if ($ability !== null && ApiAbility::from($ability)->writes() && RateLimiter::hit('api-write:'.$token->id) > (int) config('folio.api.writes_per_minute')) {
+            return ApiResponse::tooManyRequests(RateLimiter::availableIn('api-write:'.$token->id));
+        }
+
         $request->attributes->set(self::ATTRIBUTE, $token);
 
         return $next($request);

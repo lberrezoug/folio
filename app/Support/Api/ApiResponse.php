@@ -2,6 +2,7 @@
 
 namespace App\Support\Api;
 
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -15,6 +16,11 @@ final class ApiResponse
     public static function error(int $status, string $code, string $message, array $headers = []): JsonResponse
     {
         return new JsonResponse(['error' => ['code' => $code, 'message' => $message]], $status, $headers);
+    }
+
+    public static function abort(int $status, string $code, string $message): never
+    {
+        throw new HttpResponseException(self::error($status, $code, $message));
     }
 
     public static function notFound(): JsonResponse

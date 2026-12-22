@@ -81,7 +81,7 @@ class Company extends Model
     }
 
     /**
-     * Companies the read-only API returns.
+     * Companies the API returns.
      *
      * @param  Builder<Company>  $query
      * @return Builder<Company>

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Token of the read-only API. Created and revoked through App\Support\Api\ApiTokens only.
+ * Token of the API. Created and revoked through App\Support\Api\ApiTokens only.
  *
  * @property list<string> $abilities
  * @property list<string>|null $allowed_ips

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Casts\AsBigDecimal;
 use App\Enums\MissionStatus;
+use App\Models\Concerns\HasApiReference;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
 use App\Models\Concerns\MarksCompanyAsClient;
@@ -39,6 +40,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Contact|null $contact
  * @property-read SalesDocument|null $quote
  * @property-read Contract|null $contract
+ * @property-read ApiReference|null $apiReference
  * @property-read Collection<int, MissionChecklistItem> $checklistItems
  * @property-read Collection<int, MissionTask> $tasks
  * @property-read Collection<int, TimeEntry> $timeEntries
@@ -56,7 +58,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Mission extends Model
 {
     /** @use HasFactory<MissionFactory> */
-    use HasFactory, HasPublicId, LogsModelActivity, MarksCompanyAsClient, ReportsApiRemoval;
+    use HasApiReference, HasFactory, HasPublicId, LogsModelActivity, MarksCompanyAsClient, ReportsApiRemoval;
 
     /** @var list<string> */
     protected array $sensitiveAttributes = [];
@@ -66,6 +68,15 @@ class Mission extends Model
         'api_token_name' => null,
         'status' => 'planned',
     ];
+
+    protected static function booted(): void
+    {
+        // The API shows on a quote whether it has a mission: its clients look for changes by date.
+        $touch = fn (self $mission) => $mission->sales_document_id === null ? null
+            : SalesDocument::query()->whereKey($mission->sales_document_id)->update(['updated_at' => now()]);
+        static::created($touch);
+        static::deleted($touch);
+    }
 
     /**
      * "La mission 'Audit reseau'", for messages.

@@ -2,8 +2,8 @@
 
 return [
     'navigation' => 'API',
-    'title' => 'Read-only API',
-    'intro' => 'Lets another program read your clients, contacts, contracts and missions. It cannot change anything. Amounts, tax identifiers, notes, invoices and files are never sent.',
+    'title' => 'API',
+    'intro' => 'Lets another program read your clients, contacts, quotes, contracts and missions and, with a separate permission, prepare drafts. It can never issue, send, accept or delete anything. Amounts, tax identifiers, notes, invoices and files are never sent.',
     'address' => 'Address of the API:',
     'privacy' => 'Personal data (law 18-07): the program that reads them becomes a recipient. Update your processing register (recipients, purpose, retention), and check the rules on transfers if it is hosted outside Algeria.',
     'state' => [
@@ -12,12 +12,12 @@ return [
     ],
     'enable' => [
         'action' => 'Turn the API on',
-        'modal_description' => 'Programs holding a valid token will be able to read the shared companies.',
+        'modal_description' => 'Programs holding a valid token will be able to read the shared companies, and to prepare drafts for them if their token allows it.',
         'done' => 'API turned on.',
     ],
     'disable' => [
         'action' => 'Turn the API off',
-        'modal_description' => 'No program can read anything until you turn it on again. Tokens are kept.',
+        'modal_description' => 'No program can read or prepare anything until you turn it on again. Tokens are kept.',
         'done' => 'API turned off.',
     ],
     'create' => [
@@ -36,6 +36,10 @@ return [
         'companies' => 'Companies',
         'contacts' => 'Contacts (name, job title, e-mail)',
         'engagements' => 'Contracts and missions (no amount)',
+        'tasks' => 'Mission tasks',
+        'quotes' => 'Quotes, drafts included (no amount)',
+        'drafts' => 'Prepare drafts (write)',
+        'drafts_help' => 'Lets the program create draft quotes, prepare their missions and change the state of the tasks of those missions. You check and issue the drafts yourself.',
     ],
     'new' => [
         'heading' => 'Your new token',
@@ -73,9 +77,14 @@ return [
         'always' => 'Always',
         'never' => 'Never',
     ],
+    'origin' => [
+        'label' => 'Created by the API',
+        'by' => 'Created by the API: :name',
+    ],
     'alert' => [
         'subject' => 'Folio: a new API token was created',
         'created' => ':author created the API token ":name".',
+        'writes' => 'It may prepare drafts: quotes, missions and task states.',
         'expires' => 'It expires on :date.',
         'check' => 'If this was not expected, revoke it in Settings > API.',
     ],

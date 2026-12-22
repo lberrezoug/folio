@@ -2,8 +2,8 @@
 
 return [
     'navigation' => 'API',
-    'title' => 'API en lecture seule',
-    'intro' => 'Permet à un autre logiciel de lire vos clients, contacts, contrats et missions. Il ne peut rien modifier. Les montants, identifiants fiscaux, notes, factures et fichiers ne sont jamais envoyés.',
+    'title' => 'API',
+    'intro' => 'Permet à un autre logiciel de lire vos clients, contacts, devis, contrats et missions et, avec une permission séparée, de préparer des brouillons. Il ne peut jamais émettre, envoyer, accepter ni supprimer quoi que ce soit. Les montants, identifiants fiscaux, notes, factures et fichiers ne sont jamais envoyés.',
     'address' => 'Adresse de l’API :',
     'privacy' => 'Données personnelles (loi 18-07) : le logiciel qui les lit devient un destinataire. Mettez à jour votre registre des traitements (destinataires, finalité, durée), et vérifiez les règles de transfert s’il est hébergé hors d’Algérie.',
     'state' => [
@@ -12,12 +12,12 @@ return [
     ],
     'enable' => [
         'action' => 'Activer l’API',
-        'modal_description' => 'Les logiciels munis d’un jeton valide pourront lire les sociétés partagées.',
+        'modal_description' => 'Les logiciels munis d’un jeton valide pourront lire les sociétés partagées, et préparer des brouillons pour elles si leur jeton le permet.',
         'done' => 'API activée.',
     ],
     'disable' => [
         'action' => 'Désactiver l’API',
-        'modal_description' => 'Plus aucun logiciel ne peut lire quoi que ce soit tant que vous ne la réactivez pas. Les jetons sont conservés.',
+        'modal_description' => 'Plus aucun logiciel ne peut lire ni préparer quoi que ce soit tant que vous ne la réactivez pas. Les jetons sont conservés.',
         'done' => 'API désactivée.',
     ],
     'create' => [
@@ -36,6 +36,10 @@ return [
         'companies' => 'Sociétés',
         'contacts' => 'Contacts (nom, fonction, e-mail)',
         'engagements' => 'Contrats et missions (sans montant)',
+        'tasks' => 'Tâches des missions',
+        'quotes' => 'Devis, brouillons compris (sans montant)',
+        'drafts' => 'Préparer des brouillons (écriture)',
+        'drafts_help' => 'Le logiciel peut créer des devis brouillons, préparer leur mission et changer l’état des tâches de ces missions. Vous vérifiez et émettez les brouillons vous-même.',
     ],
     'new' => [
         'heading' => 'Votre nouveau jeton',
@@ -73,9 +77,14 @@ return [
         'always' => 'Toujours',
         'never' => 'Jamais',
     ],
+    'origin' => [
+        'label' => 'Créé par l’API',
+        'by' => 'Créé par l’API : :name',
+    ],
     'alert' => [
         'subject' => 'Folio : un nouveau jeton d’API a été créé',
         'created' => ':author a créé le jeton d’API « :name ».',
+        'writes' => 'Il peut préparer des brouillons : devis, missions et état des tâches.',
         'expires' => 'Il expire le :date.',
         'check' => 'Si ce n’était pas prévu, révoquez-le dans Paramètres > API.',
     ],

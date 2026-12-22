@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sales;
 
+use App\Actions\Missions\CreatePreparedMission;
 use App\Enums\SalesDocumentStatus;
 use App\Enums\SalesDocumentType;
 use App\Exceptions\LockedDocumentException;
@@ -11,10 +12,13 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Filing of the signed quote: the quote becomes "accepted" and its opportunity "signed".
- * An expired quote can still be accepted (late signature).
+ * An expired quote can still be accepted (late signature). A mission prepared through the API is
+ * created at the same time: both succeed, or neither.
  */
 final class AcceptQuote
 {
+    public function __construct(private readonly CreatePreparedMission $preparedMission) {}
+
     /**
      * @param  string  $signedFilePath  path of the scan on the private disk.
      */
@@ -36,6 +40,7 @@ final class AcceptQuote
             ])->save();
 
             $quote->opportunity?->advanceTo(PipelineStage::signed());
+            $this->preparedMission->afterAcceptance($quote);
         });
     }
 }
