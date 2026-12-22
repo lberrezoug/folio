@@ -263,7 +263,10 @@ it('describes every returned field in the OpenAPI file, and no other', function 
     apiFullCompany();
     $spec = (string) file_get_contents(base_path('docs/openapi.yaml'));
 
-    foreach (['Company' => 'companies', 'Contact' => 'contacts', 'Contract' => 'contracts', 'Mission' => 'missions', 'Quote' => 'quotes', 'Task' => 'missions/'.MissionTask::factory()->for(Mission::query()->sole())->create()->mission->public_id.'/tasks', 'Status' => 'status'] as $schema => $path) {
+    $quote = SalesDocument::query()->firstOrFail();
+    $invoice = Invoice::factory()->for($quote->company)->create();
+
+    foreach (['Company' => 'companies', 'Contact' => 'contacts', 'Contract' => 'contracts', 'Mission' => 'missions', 'Quote' => 'quotes', 'QuoteDetails' => "quotes/{$quote->public_id}", 'Invoice' => 'invoices', 'InvoiceDetails' => "invoices/{$invoice->public_id}", 'Task' => 'missions/'.MissionTask::factory()->for(Mission::query()->sole())->create()->mission->public_id.'/tasks', 'Status' => 'status'] as $schema => $path) {
         $data = $this->withToken($this->plain)->getJson('/api/v1/'.$path)->json('data');
         preg_match('/^    '.$schema.':\n(?:      .*\n)*?      properties:\n((?:        .*\n)+)/m', $spec, $block);
         preg_match_all('/^        (\w+):/m', $block[1] ?? '', $documented);

@@ -105,6 +105,17 @@ final class ApiInput
         return $value;
     }
 
+    public function optionalInteger(string $field, int $min, int $max): ?int
+    {
+        $value = $this->data[$field] ?? null;
+
+        if ($value !== null && (! is_int($value) || $value < $min || $value > $max)) {
+            $this->invalid($field, "a whole number from {$min} to {$max}");
+        }
+
+        return $value;
+    }
+
     /**
      * @param  list<string>  $values
      */

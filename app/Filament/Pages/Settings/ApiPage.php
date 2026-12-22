@@ -96,7 +96,12 @@ class ApiPage extends Page
                         ->required()->maxLength(100)->regex(PlainText::LINE),
                     CheckboxList::make('abilities')->label(__('api.create.abilities'))
                         ->options(ApiAbility::class)->default([ApiAbility::Companies])->required()
-                        ->descriptions([ApiAbility::Drafts->value => __('api.abilities.drafts_help')]),
+                        ->descriptions([
+                            ApiAbility::Quotes->value => __('api.abilities.quotes_help'),
+                            ApiAbility::Invoices->value => __('api.abilities.invoices_help'),
+                            ApiAbility::Drafts->value => __('api.abilities.drafts_help'),
+                            ApiAbility::InvoiceDrafts->value => __('api.abilities.invoice_drafts_help'),
+                        ]),
                     Select::make('days')->label(__('api.create.expiry'))
                         ->options(array_combine(self::DURATIONS, array_map(fn (int $days): string => __('api.create.days', ['count' => $days]), self::DURATIONS)))
                         ->default(ApiTokens::DEFAULT_DAYS)->selectablePlaceholder(false)->required(),

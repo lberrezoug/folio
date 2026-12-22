@@ -119,8 +119,8 @@ final class InvoicePdf
                     'description' => $line->description,
                     'quantity' => $line->displayQuantity(),
                     'unit' => $line->unit->getLabel(),
-                    'unitPrice' => Money::number($line->unit_price),
-                    'total' => Money::number($line->total),
+                    'unitPrice' => $line->unit_price === null ? __('client_documents.common.to_complete') : Money::number($line->unit_price),
+                    'total' => $line->unit_price === null ? '' : Money::number($line->total),
                 ];
             })->all(),
             'net' => Money::format($invoice->total),

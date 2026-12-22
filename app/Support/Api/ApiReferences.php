@@ -19,6 +19,8 @@ final class ApiReferences
 
     public const MISSION = 'mission';
 
+    public const INVOICE = 'invoice';
+
     private const ATTEMPTS = 3;
 
     /**

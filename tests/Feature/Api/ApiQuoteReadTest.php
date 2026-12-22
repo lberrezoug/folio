@@ -6,6 +6,7 @@ use App\Models\Mission;
 use App\Models\MissionTask;
 use App\Models\PreparedMission;
 use App\Models\SalesDocument;
+use App\Models\SalesDocumentLine;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
@@ -22,19 +23,24 @@ beforeEach(function () {
 
 afterEach(fn () => File::delete(config('folio.api.seal_path')));
 
-it('lists every quote of shared companies, created by hand or not, without amount or number', function () {
-    $quote = SalesDocument::factory()->for($this->company)->issued()->create(['subject' => 'By hand', 'payment_terms' => 'SECRET-terms']);
-    DB::table('sales_documents')->where('id', $quote->id)->update(['total' => '87654.32', 'number' => 'DEV-SECRET']);
+it('lists every quote of shared companies, created by hand or not', function () {
+    $quote = SalesDocument::factory()->for($this->company)->has(SalesDocumentLine::factory()->state(['quantity' => '1.5', 'unit_price' => '1000.01']), 'lines')
+        ->issued()->create(['subject' => 'By hand', 'payment_terms' => 'SECRET-terms']);
+    SalesDocumentLine::factory()->for($quote, 'document')->create(['unit_price' => null]);
     SalesDocument::factory()->proforma()->for($this->company)->create();
     SalesDocument::factory()->create();
 
-    foreach (['/api/v1/quotes', "/api/v1/quotes/{$quote->public_id}"] as $url) {
-        $response = $this->getJson($url)->assertOk();
-        expect($response->getContent())->toContain('By hand')->not->toContain('SECRET')->not->toContain('87654');
-    }
+    $list = $this->getJson('/api/v1/quotes')->assertOk()->assertJsonCount(1, 'data');
+    $one = $this->getJson("/api/v1/quotes/{$quote->public_id}")->assertOk();
 
-    $this->getJson('/api/v1/quotes')->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.status', 'sent')->assertJsonPath('data.0.external_reference', null)->assertJsonPath('data.0.mission', null);
+    expect($list->json('data.0'))->toMatchArray([
+        'subject' => 'By hand', 'status' => 'sent', 'number' => $quote->number, 'currency' => 'DZD', 'total' => '1500.02',
+        'issued_on' => '2026-10-01', 'valid_until' => '2026-10-31', 'accepted_at' => null, 'external_reference' => null, 'mission' => null,
+    ])
+        ->and($one->json('data.lines.0'))->toMatchArray(['quantity' => '1.50', 'unit' => 'day', 'unit_price' => '1000.01', 'total' => '1500.02'])
+        ->and($one->json('data.lines.1.unit_price'))->toBeNull()
+        ->and(array_diff_key($one->json('data'), ['lines' => 0]))->toBe($list->json('data.0'))
+        ->and($list->getContent().$one->getContent())->not->toContain('SECRET');
 });
 
 it('hides the quotes, missions and tasks of companies that are not shared', function () {

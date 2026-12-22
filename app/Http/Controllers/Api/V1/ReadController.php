@@ -11,6 +11,7 @@ use App\Models\ApiToken;
 use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Contract;
+use App\Models\Invoice;
 use App\Models\Mission;
 use App\Models\MissionTask;
 use App\Models\SalesDocument;
@@ -125,7 +126,19 @@ class ReadController extends Controller
     {
         $found = $this->quoteQuery()->where('public_id', $quote)->whereHas('company', $this->shared(...))->first();
 
-        return $found === null ? ApiResponse::notFound() : new JsonResponse(['data' => ApiPayload::quote($found)]);
+        return $found === null ? ApiResponse::notFound() : new JsonResponse(['data' => ApiPayload::quoteDetails($found)]);
+    }
+
+    public function invoices(Request $request): JsonResponse
+    {
+        return ApiList::respond($request, $this->ofSharedCompanies($this->invoiceQuery(), $request), ApiPayload::invoice(...));
+    }
+
+    public function invoice(string $invoice): JsonResponse
+    {
+        $found = $this->invoiceQuery()->where('public_id', $invoice)->whereHas('company', $this->shared(...))->first();
+
+        return $found === null ? ApiResponse::notFound() : new JsonResponse(['data' => ApiPayload::invoiceDetails($found)]);
     }
 
     public function deletions(Request $request): JsonResponse
@@ -186,6 +199,14 @@ class ReadController extends Controller
     {
         return SalesDocument::query()->where('type', SalesDocumentType::Quote->value)
             ->with(['apiReference', 'company', 'missions', 'preparedMission']);
+    }
+
+    /**
+     * @return Builder<Invoice>
+     */
+    private function invoiceQuery(): Builder
+    {
+        return Invoice::query()->with(['apiReference', 'company', 'mission', 'quote']);
     }
 
     private function sharedMission(string $publicId): ?Mission

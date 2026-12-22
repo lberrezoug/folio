@@ -25,6 +25,8 @@ class InvoiceInfolist
                         TextEntry::make('number')->label(__('sales.fields.number'))->placeholder(__('sales.infolist.draft_number')),
                         TextEntry::make('status')->label(__('sales.fields.status'))->badge(),
                         TextEntry::make('type')->label(__('invoices.fields.type')),
+                        TextEntry::make('api_token_name')->label(__('api.origin.label'))->badge()->color('info')
+                            ->visible(fn (Invoice $record): bool => $record->api_token_name !== null),
                         TextEntry::make('company.legal_name')->label(__('sales.fields.company')),
                         TextEntry::make('contact.full_name')->label(__('sales.fields.contact'))->placeholder('—'),
                         TextEntry::make('quote.number')->label(__('invoices.fields.quote_reference'))->placeholder('—'),
@@ -49,7 +51,7 @@ class InvoiceInfolist
                                     ->formatStateUsing(fn (InvoiceLine $record): string => $record->isDeduction() ? '' : $record->displayQuantity()),
                                 TextEntry::make('unit')
                                     ->formatStateUsing(fn (InvoiceLine $record): string => $record->isDeduction() ? '' : $record->unit->getLabel()),
-                                TextEntry::make('unit_price')
+                                TextEntry::make('unit_price')->placeholder(__('sales.price_missing'))
                                     ->formatStateUsing(fn (InvoiceLine $record): string => $record->isDeduction() ? '' : Money::format($record->unit_price)),
                                 TextEntry::make('total')
                                     ->formatStateUsing(fn (InvoiceLine $record): string => Money::format($record->total)),

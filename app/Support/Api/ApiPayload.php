@@ -2,6 +2,8 @@
 
 namespace App\Support\Api;
 
+use App\Enums\InvoiceStatus;
+use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Missions\MissionResource;
 use App\Filament\Resources\Quotes\QuoteResource;
 use App\Models\ApiReference;
@@ -9,10 +11,13 @@ use App\Models\ApiRemoval;
 use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Contract;
+use App\Models\Invoice;
+use App\Models\InvoiceLine;
 use App\Models\Mission;
 use App\Models\MissionTask;
 use App\Models\PreparedMission;
 use App\Models\SalesDocument;
+use App\Models\SalesDocumentLine;
 use App\Support\Locales;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +28,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class ApiPayload
 {
+    /** The only currency of Folio (ISO 4217). */
+    private const CURRENCY = 'DZD';
+
     /**
      * @return array<string, mixed>
      */
@@ -97,11 +105,41 @@ final class ApiPayload
     }
 
     /**
-     * Neither number nor amount: the state of the quote, and where to find it in Folio.
+     * Amounts are strings with two decimals, never floats.
      *
      * @return array<string, mixed>
      */
     public static function quote(SalesDocument $quote): array
+    {
+        $receipt = self::quoteReceipt($quote);
+
+        return [
+            ...array_slice($receipt, 0, 4),
+            'number' => $quote->number,
+            'issued_on' => $quote->issued_on?->toDateString(),
+            'valid_until' => $quote->valid_until?->toDateString(),
+            'accepted_at' => self::time($quote->accepted_at),
+            'currency' => self::CURRENCY,
+            'total' => (string) $quote->total,
+            ...array_slice($receipt, 4),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function quoteDetails(SalesDocument $quote): array
+    {
+        return [...self::quote($quote), 'lines' => $quote->lines->map(self::line(...))->all()];
+    }
+
+    /**
+     * Answer to a creation. No amount: the token may write drafts without being allowed to read
+     * quotes, and a repeated request also returns a quote issued since.
+     *
+     * @return array<string, mixed>
+     */
+    public static function quoteReceipt(SalesDocument $quote): array
     {
         // The one waiting for the acceptance first, then the latest mission.
         $mission = $quote->preparedMission ?? $quote->missions->first();
@@ -115,6 +153,64 @@ final class ApiPayload
             'url' => self::quoteUrl($quote),
             'mission' => $mission === null ? null : ['id' => $mission->public_id, 'state' => self::missionState($mission)],
             ...self::dates($quote),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function invoice(Invoice $invoice): array
+    {
+        $receipt = self::invoiceReceipt($invoice);
+
+        return [
+            ...array_slice($receipt, 0, 6),
+            'status' => $invoice->status->value,
+            'mission_id' => $invoice->mission?->public_id,
+            'number' => $invoice->number,
+            'issued_on' => $invoice->issued_on?->toDateString(),
+            'due_on' => $invoice->due_on?->toDateString(),
+            'currency' => self::CURRENCY,
+            'total' => (string) $invoice->total,
+            'paid_total' => (string) $invoice->paid_total,
+            'credited_total' => (string) $invoice->credited_total,
+            'remaining' => (string) $invoice->remaining(),
+            ...array_slice($receipt, 6),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function invoiceDetails(Invoice $invoice): array
+    {
+        $lines = $invoice->lines()->with('deductedInvoice')->get();
+
+        return [...self::invoice($invoice), 'lines' => $lines->map(fn (InvoiceLine $line): array => [
+            ...self::line($line),
+            // A deposit already invoiced, taken off a balance: negative price.
+            'deducted_invoice_id' => $line->deductedInvoice?->public_id,
+        ])->all()];
+    }
+
+    /**
+     * Answer to a creation, without amount: see quoteReceipt().
+     *
+     * @return array<string, mixed>
+     */
+    public static function invoiceReceipt(Invoice $invoice): array
+    {
+        return [
+            'id' => $invoice->public_id,
+            'company_id' => $invoice->company->public_id,
+            'quote_id' => $invoice->quote?->public_id,
+            'type' => $invoice->type->value,
+            'subject' => $invoice->subject,
+            // Without the payments, which are for the tokens allowed to read invoices.
+            'status' => in_array($invoice->status, [InvoiceStatus::Draft, InvoiceStatus::Cancelled], true) ? $invoice->status->value : InvoiceStatus::Issued->value,
+            'external_reference' => $invoice->apiReference?->reference,
+            'url' => InvoiceResource::getUrl('view', ['record' => $invoice->id], panel: 'app'),
+            ...self::dates($invoice),
         ];
     }
 
@@ -170,6 +266,21 @@ final class ApiPayload
             'id' => $removal->public_id,
             'reason' => $removal->reason,
             'removed_at' => self::time($removal->removed_at),
+        ];
+    }
+
+    /**
+     * @return array{description: string, quantity: string, unit: string, unit_price: string|null, total: string}
+     */
+    private static function line(SalesDocumentLine|InvoiceLine $line): array
+    {
+        return [
+            'description' => $line->description,
+            'quantity' => (string) $line->quantity,
+            'unit' => $line->unit->value,
+            // Null: still to be completed in Folio.
+            'unit_price' => $line->unit_price === null ? null : (string) $line->unit_price,
+            'total' => (string) $line->total,
         ];
     }
 

@@ -5,7 +5,7 @@ namespace App\Enums;
 use Filament\Support\Contracts\HasLabel;
 
 /**
- * Permissions of an API token. Drafts is the only one that writes; none includes another.
+ * Permissions of an API token. None includes another.
  */
 enum ApiAbility: string implements HasLabel
 {
@@ -14,7 +14,9 @@ enum ApiAbility: string implements HasLabel
     case Engagements = 'engagements:read';
     case Tasks = 'tasks:read';
     case Quotes = 'quotes:read';
+    case Invoices = 'invoices:read';
     case Drafts = 'drafts:write';
+    case InvoiceDrafts = 'invoices:write';
 
     public function getLabel(): string
     {
@@ -24,13 +26,15 @@ enum ApiAbility: string implements HasLabel
             self::Engagements => __('api.abilities.engagements'),
             self::Tasks => __('api.abilities.tasks'),
             self::Quotes => __('api.abilities.quotes'),
+            self::Invoices => __('api.abilities.invoices'),
             self::Drafts => __('api.abilities.drafts'),
+            self::InvoiceDrafts => __('api.abilities.invoice_drafts'),
         };
     }
 
     public function writes(): bool
     {
-        return $this === self::Drafts;
+        return in_array($this, [self::Drafts, self::InvoiceDrafts], true);
     }
 
     /**
@@ -42,10 +46,11 @@ enum ApiAbility: string implements HasLabel
     public function removalTypes(): array
     {
         return match ($this) {
-            self::Companies, self::Tasks, self::Drafts => [],
+            self::Companies, self::Tasks, self::Drafts, self::InvoiceDrafts => [],
             self::Contacts => ['contact'],
             self::Engagements => ['contract', 'mission'],
             self::Quotes => ['quote'],
+            self::Invoices => ['invoice'],
         };
     }
 }
