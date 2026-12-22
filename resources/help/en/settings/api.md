@@ -29,9 +29,12 @@ for good if the account that created it is disabled or is no longer an owner.
 | Mission tasks | title, state, dates |
 | Quotes, with amounts | number, subject, state, dates, company, total and lines, drafts included |
 | Invoices, with amounts and payment state | number, subject, state (paid, partly paid, overdue), dates, company, total, amount paid and remaining, lines, drafts included |
+| Company details | legal form, address, NIF, RC, NIS |
+| Contact details | phone, signatory, billing contact, language |
+| Contracts, with amounts | one contract in full, drafts included |
+| Payments and credit notes | date, amount, method, reference; number, amount and reason of a credit note |
 
-Never sent: tax identifiers (NIF, RC, NIS), addresses, phone numbers, notes, details
-of payments, files, user accounts, inbound requests. Take care with titles: an amount typed
+Never sent: notes, files, user accounts, inbound requests. Take care with titles: an amount typed
 into a title or a subject is sent with it.
 
 *Letting a program prepare drafts*
@@ -54,12 +57,24 @@ activity log. If you delete a draft, the same request does not bring it back.
 If you had already created a mission by hand on the quote, Folio does not add a second one: choose
 **Create the mission** or **Delete the preparation** on the quote page.
 
+*Letting a program write companies and contacts*
+
+With **Create and change companies (write)** and **Create and change contacts (write)**, the program can add records
+and change those of **every** shared company, including the ones you typed. If you changed a record after the program
+read it, its change is refused: yours stays. Notes, the sharing choice and issued invoices are never touched. The
+activity log shows the token and the fields changed.
+
+**Prepare draft contracts (write)** creates drafts: you attach the document and issue the contract.
+
 *Which companies*
 
 Clients only, unless you choose otherwise: a company is shared from its first issued invoice, accepted quote, signed contract
 (a non-disclosure agreement does not count) or mission. Each company file has a **Sharing with the
 API** field: Automatic, Always or Never. Choose Always to let a
 program prepare a first quote for a prospect.
+
+To share all your prospects at once, use **Share every company** on the API page (your password is asked). Companies
+set to Never stay hidden. A company created by a program is set to Always.
 Once a client, a company stays shared even if the mission or contract is later cancelled: choose
 Never to stop. Deletions, withdrawals and anonymisations are reported to
 the program so that it can update its copy.
