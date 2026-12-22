@@ -47,6 +47,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Collection<int, AcceptanceReport> $acceptanceReports
  * @property-read Collection<int, InterventionReport> $interventionReports
  * @property string $public_id
+ * @property string|null $api_token_name token that prepared the mission through the API
  */
 #[Fillable([
     'company_id', 'contact_id', 'sales_document_id', 'contract_id', 'title', 'status',
@@ -62,6 +63,7 @@ class Mission extends Model
 
     /** @var array<string, mixed> */
     protected $attributes = [
+        'api_token_name' => null,
         'status' => 'planned',
     ];
 

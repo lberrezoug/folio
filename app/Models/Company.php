@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ApiSharing;
 use App\Enums\CompanySource;
 use App\Enums\LegalForm;
+use App\Enums\SalesDocumentType;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
 use Carbon\CarbonImmutable;
@@ -112,7 +113,7 @@ class Company extends Model
      */
     private function forgetRemovalsOfRecords(): void
     {
-        foreach (['contact' => $this->contacts(), 'contract' => $this->contracts(), 'mission' => $this->missions()] as $type => $records) {
+        foreach (['contact' => $this->contacts(), 'contract' => $this->contracts(), 'mission' => $this->missions(), 'quote' => $this->quotes()] as $type => $records) {
             ApiRemoval::query()->where('type', $type)
                 ->whereIn('public_id', $records->reorder()->select('public_id')->toBase())
                 ->delete();
@@ -164,6 +165,14 @@ class Company extends Model
     public function contracts(): HasMany
     {
         return $this->hasMany(Contract::class)->orderByDesc('id');
+    }
+
+    /**
+     * @return HasMany<SalesDocument, $this>
+     */
+    public function quotes(): HasMany
+    {
+        return $this->hasMany(SalesDocument::class)->where('type', SalesDocumentType::Quote->value)->orderByDesc('id');
     }
 
     /**

@@ -27,10 +27,10 @@ class DataReset
     public const SAFETY_PREFIX = 'before-reset-';
 
     public const ERASED = [
-        'acceptance_reports', 'api_removals', 'api_tokens', 'companies', 'contact_emails', 'contacts', 'contracts', 'credit_notes',
+        'acceptance_reports', 'api_references', 'api_removals', 'api_tokens', 'companies', 'contact_emails', 'contacts', 'contracts', 'credit_notes',
         'document_counters', 'document_versions', 'documents', 'dunning_drafts', 'inbound_requests',
         'interactions', 'intervention_reports', 'invoice_lines', 'invoices', 'mission_checklist_items',
-        'mission_sheets', 'mission_tasks', 'missions', 'opportunities', 'payments', 'sales_document_lines', 'sales_documents',
+        'mission_sheets', 'mission_tasks', 'missions', 'opportunities', 'payments', 'prepared_missions', 'sales_document_lines', 'sales_documents',
         'time_entries', 'time_sheets',
     ];
 

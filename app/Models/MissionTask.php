@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\TaskStatus;
+use App\Models\Concerns\HasPublicId;
 use Carbon\CarbonImmutable;
 use Database\Factories\MissionTaskFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,13 +22,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $due_on
  * @property CarbonImmutable|null $done_on
  * @property int $position
+ * @property string $public_id
  * @property-read Mission $mission
  */
 #[Fillable(['title', 'status', 'due_on', 'done_on', 'position'])]
 class MissionTask extends Model
 {
     /** @use HasFactory<MissionTaskFactory> */
-    use HasFactory;
+    use HasFactory, HasPublicId;
 
     /** @var array<string, mixed> */
     protected $attributes = [
