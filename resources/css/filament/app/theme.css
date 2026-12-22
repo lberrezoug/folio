@@ -1317,6 +1317,18 @@ a.fo-topic-link:hover {
     background: var(--fo-glass-strong);
 }
 
+/* backdrop-filter makes each panel a stacking context: a calendar or a list opened inside a
+   card stays at the card's level, under the buttons and cards that follow. The card holding
+   an open one is raised, below the top bar (z-index 30). */
+.fo-glass :is(.fi-section, .fo-card, .fi-tabs, .fi-wi-stats-overview-stat):has(
+    .fi-fo-date-time-picker-trigger[aria-expanded='true'],
+    .fi-select-input-btn[aria-expanded='true'],
+    :is(.fi-dropdown-panel, .fi-fo-date-time-picker-panel, .fi-fo-color-picker-panel)[style*='display: block']
+) {
+    position: relative;
+    z-index: 20;
+}
+
 .fo-glass .fi-topbar {
     box-shadow: 0 1px 0 var(--fo-hairline);
 }
