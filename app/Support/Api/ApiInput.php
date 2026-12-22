@@ -3,6 +3,8 @@
 namespace App\Support\Api;
 
 use App\Support\PlainText;
+use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Http\Request;
 
 /**
@@ -60,6 +62,93 @@ final class ApiInput
     public function optionalText(string $field, int $max): ?string
     {
         return $this->text($field, $max, PlainText::TEXT);
+    }
+
+    public function optionalLine(string $field, int $max): ?string
+    {
+        return $this->text($field, $max, PlainText::LINE);
+    }
+
+    /**
+     * Runs the reader of each field present in the body; null clears an optional field.
+     *
+     * @param  array<string, Closure(): mixed>  $readers
+     * @return array<string, mixed>
+     */
+    public function present(array $readers): array
+    {
+        return array_map(fn (Closure $read): mixed => $read(), array_intersect_key($readers, $this->data));
+    }
+
+    /**
+     * @param  list<string>  $fields
+     */
+    public function requireOneOf(array $fields): void
+    {
+        if (array_intersect($fields, array_keys($this->data)) === []) {
+            ApiResponse::abort(422, 'invalid_parameter', 'Send at least one field to change: '.implode(', ', $fields).'.');
+        }
+    }
+
+    public function optionalPattern(string $field, string $pattern, string $expected): ?string
+    {
+        $value = $this->data[$field] ?? null;
+
+        if ($value !== null && (! is_string($value) || preg_match($pattern, $value) !== 1)) {
+            $this->invalid($field, $expected);
+        }
+
+        return $value;
+    }
+
+    public function optionalEmail(string $field): ?string
+    {
+        $value = $this->text($field, 255, PlainText::LINE);
+
+        if ($value !== null && filter_var($value, FILTER_VALIDATE_EMAIL) === false) {
+            $this->invalid($field, 'an e-mail address');
+        }
+
+        return $value;
+    }
+
+    public function optionalDate(string $field): ?string
+    {
+        $value = $this->data[$field] ?? null;
+
+        if ($value !== null && (! is_string($value) || preg_match('/\A(\d{4})-(\d{2})-(\d{2})\z/', $value, $part) !== 1 || (int) $part[1] < 1900 || ! checkdate((int) $part[2], (int) $part[3], (int) $part[1]))) {
+            $this->invalid($field, 'a date such as 2026-01-31');
+        }
+
+        return $value;
+    }
+
+    /**
+     * Date and time with its offset, as the API returns them.
+     */
+    public function time(string $field): CarbonImmutable
+    {
+        $value = $this->data[$field] ?? null;
+        $time = is_string($value) && preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})\z/', $value) === 1
+            ? rescue(fn (): CarbonImmutable => CarbonImmutable::parse($value), report: false)
+            : null;
+
+        return $time ?? $this->invalid($field, 'the date and time returned by the API for this record');
+    }
+
+    public function boolean(string $field): bool
+    {
+        $value = $this->data[$field] ?? null;
+
+        return is_bool($value) ? $value : $this->invalid($field, 'true or false');
+    }
+
+    /**
+     * @param  list<string>  $values
+     */
+    public function optionalChoice(string $field, array $values): ?string
+    {
+        return ($this->data[$field] ?? null) === null ? null : $this->choice($field, $values);
     }
 
     public function reference(string $field): string

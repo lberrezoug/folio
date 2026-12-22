@@ -30,6 +30,10 @@ it('goes up, down and up again on existing records', function () {
         'issued_on' => '2026-01-15', 'due_on' => '2026-02-15', ...$times,
     ]);
     DB::table('invoice_lines')->insert(['invoice_id' => $invoice, ...array_diff_key($line, ['sales_document_id' => 0])]);
+    DB::table('payments')->insert(['invoice_id' => $invoice, 'paid_on' => '2026-01-20', 'amount' => '500.00', 'method' => 'cash', ...$times]);
+    DB::table('credit_notes')->insert(['number' => 'AV-2026-001', 'invoice_id' => $invoice, 'issued_on' => '2026-01-21', 'reason' => 'x', 'amount' => '10.00', ...$times]);
+    $records = fn (): array => [(array) DB::table('payments')->first(), (array) DB::table('credit_notes')->first()];
+    $accounting = $records();
     $frozen = (array) DB::table('invoices')->where('id', $invoice)->first();
     $frozenLine = (array) DB::table('invoice_lines')->first();
 
@@ -37,13 +41,17 @@ it('goes up, down and up again on existing records', function () {
         ...DB::table('invoices')->orderBy('id')->pluck('public_id')->all(),
         ...DB::table('sales_documents')->orderBy('id')->pluck('public_id')->all(),
         ...DB::table('mission_tasks')->orderBy('id')->pluck('public_id')->all(),
+        ...DB::table('payments')->pluck('public_id')->all(),
+        ...DB::table('credit_notes')->pluck('public_id')->all(),
     ];
-    $steps = count(glob(database_path('migrations/2026_12_22_*.php')) ?: []);
+    // Settings have their own folder and are rolled back with the rest.
+    $steps = count([...glob(database_path('migrations/2026_12_22_*.php')) ?: [], ...glob(database_path('settings/2026_12_22_*.php')) ?: []]);
 
     $this->artisan('migrate', ['--force' => true])->assertSuccessful();
     $first = $identifiers();
 
-    expect(array_unique(array_filter($first)))->toHaveCount(4)
+    expect(array_unique(array_filter($first)))->toHaveCount(6)
+        ->and(array_map(fn (array $now, array $before): array => array_intersect_key($now, $before), $records(), $accounting))->toEqual($accounting)
         ->and(array_intersect_key((array) DB::table('invoices')->where('id', $invoice)->first(), $frozen))->toEqual($frozen)
         ->and((array) DB::table('invoice_lines')->first())->toEqual($frozenLine)
         ->and((float) DB::table('sales_document_lines')->value('unit_price'))->toBe(1500.5);
@@ -57,6 +65,8 @@ it('goes up, down and up again on existing records', function () {
         ->and(Schema::hasTable('prepared_missions'))->toBeFalse()
         ->and(Schema::hasColumn('sales_documents', 'public_id'))->toBeFalse()
         ->and(Schema::hasColumn('missions', 'api_token_name'))->toBeFalse()
+        ->and(Schema::hasColumn('companies', 'api_token_name'))->toBeFalse()
+        ->and($records())->toEqual($accounting)
         ->and((array) DB::table('invoices')->where('id', $invoice)->first())->toEqual($frozen)
         ->and(DB::table('sales_document_lines')->orderBy('id')->pluck('unit_price')->map(fn (mixed $price): float => (float) $price)->all())->toBe([1500.5, 0.0]);
 

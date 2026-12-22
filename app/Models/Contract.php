@@ -6,6 +6,7 @@ use App\Casts\AsBigDecimal;
 use App\Enums\ContractStatus;
 use App\Enums\ContractType;
 use App\Exceptions\LockedDocumentException;
+use App\Models\Concerns\HasApiReference;
 use App\Models\Concerns\HasDocumentLocale;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
@@ -51,6 +52,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read SalesDocument|null $quote
  * @property-read Collection<int, Contract> $addenda
  * @property string $public_id
+ * @property string|null $api_token_name token that created the draft through the API
+ * @property CarbonImmutable|null $updated_at
+ * @property-read ApiReference|null $apiReference
  */
 #[Fillable([
     'type', 'parent_id', 'company_id', 'contact_id', 'sales_document_id',
@@ -59,7 +63,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Contract extends Model
 {
     /** @use HasFactory<ContractFactory> */
-    use HasDocumentLocale, HasFactory, HasPublicId, LogsModelActivity, MarksCompanyAsClient;
+    use HasApiReference, HasDocumentLocale, HasFactory, HasPublicId, LogsModelActivity, MarksCompanyAsClient;
 
     /**
      * Only attributes that still change after issuing.
@@ -71,6 +75,7 @@ class Contract extends Model
 
     /** @var array<string, mixed> */
     protected $attributes = [
+        'api_token_name' => null,
         'status' => 'draft',
     ];
 
@@ -103,6 +108,11 @@ class Contract extends Model
     public function label(): string
     {
         return $this->type->withArticle().' '.($this->number ?? 'brouillon');
+    }
+
+    public function apiType(): string
+    {
+        return 'contract';
     }
 
     public function isLocked(): bool

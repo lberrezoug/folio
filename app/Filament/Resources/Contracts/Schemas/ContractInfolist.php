@@ -20,6 +20,8 @@ class ContractInfolist
                     ->schema([
                         TextEntry::make('number')->label(__('contracts.fields.number'))->placeholder(__('contracts.infolist.draft_number')),
                         TextEntry::make('status')->label(__('contracts.fields.status'))->badge(),
+                        TextEntry::make('api_token_name')->label(__('api.origin.label'))->badge()->color('info')
+                            ->visible(fn (Contract $record): bool => $record->api_token_name !== null),
                         TextEntry::make('type')->label(__('contracts.fields.type')),
                         TextEntry::make('company.legal_name')->label(__('contracts.fields.company')),
                         TextEntry::make('contact.full_name')->label(__('contracts.fields.contact'))->placeholder('—'),

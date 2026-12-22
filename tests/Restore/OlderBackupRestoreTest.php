@@ -46,7 +46,8 @@ beforeEach(function () {
     // Rolling back would not do: some migrations have no complete way down.
     $older = DB::table('migrations')->where('migration', '!=', $this->latest)->pluck('migration')->all();
     app(DatabaseLoader::class)->rebuild(['migrations' => $older]);
-    Company::factory()->create(['legal_name' => 'Old SPA']);
+    // Without the model, which knows the columns of the latest migration.
+    DB::table('companies')->insert(['legal_name' => 'Old SPA', 'created_at' => now(), 'updated_at' => now()]);
     app(ManualBackup::class)->run('manual-');
     $this->archive = app(BackupArchives::class)->all()[0]['id'];
     $this->artisan('migrate', ['--force' => true])->assertSuccessful();

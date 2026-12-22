@@ -34,13 +34,14 @@ class InvoiceController extends WriteController
             return ApiResponse::notFound();
         }
 
+        $contact = $this->contactOf($company, $input);
         $token = $this->token($request);
 
         return $this->once(
             $request,
             $reference,
             fn (Invoice $invoice): bool => $invoice->type === InvoiceType::Standard && $invoice->company_id === $company->id,
-            fn (string $publicId): Invoice => $this->invoices->standard($token, $publicId, $company, $subject, $lines),
+            fn (string $publicId): Invoice => $this->invoices->standard($token, $publicId, $company, $contact, $subject, $lines),
         );
     }
 

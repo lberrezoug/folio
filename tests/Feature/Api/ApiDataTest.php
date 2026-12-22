@@ -8,9 +8,11 @@ use App\Enums\SalesDocumentStatus;
 use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Contract;
+use App\Models\CreditNote;
 use App\Models\Invoice;
 use App\Models\Mission;
 use App\Models\MissionTask;
+use App\Models\Payment;
 use App\Models\SalesDocument;
 use Illuminate\Support\Facades\File;
 use Spatie\Activitylog\Models\Activity;
@@ -60,9 +62,9 @@ it('returns exactly the listed fields, and no sensitive value', function () {
     $dates = ['created_at', 'updated_at'];
 
     $expected = [
-        '/api/v1/companies' => ['id', 'legal_name', 'locale', ...$dates],
-        '/api/v1/contacts' => ['id', 'company_id', 'first_name', 'last_name', 'job_title', 'email', 'anonymized_at', ...$dates],
-        '/api/v1/contracts' => ['id', 'company_id', 'type', 'reference', 'title', 'status', 'issued_on', 'signed_on', 'starts_on', 'ends_on', ...$dates],
+        '/api/v1/companies' => ['id', 'legal_name', 'locale', 'external_reference', 'url', ...$dates],
+        '/api/v1/contacts' => ['id', 'company_id', 'first_name', 'last_name', 'job_title', 'email', 'anonymized_at', 'external_reference', 'url', ...$dates],
+        '/api/v1/contracts' => ['id', 'company_id', 'type', 'reference', 'title', 'status', 'issued_on', 'signed_on', 'starts_on', 'ends_on', 'external_reference', 'url', ...$dates],
         '/api/v1/missions' => ['id', 'company_id', 'title', 'status', 'starts_on', 'planned_end_on', 'ended_on', 'external_reference', 'url', ...$dates],
     ];
 
@@ -266,7 +268,11 @@ it('describes every returned field in the OpenAPI file, and no other', function 
     $quote = SalesDocument::query()->firstOrFail();
     $invoice = Invoice::factory()->for($quote->company)->create();
 
-    foreach (['Company' => 'companies', 'Contact' => 'contacts', 'Contract' => 'contracts', 'Mission' => 'missions', 'Quote' => 'quotes', 'QuoteDetails' => "quotes/{$quote->public_id}", 'Invoice' => 'invoices', 'InvoiceDetails' => "invoices/{$invoice->public_id}", 'Task' => 'missions/'.MissionTask::factory()->for(Mission::query()->sole())->create()->mission->public_id.'/tasks', 'Status' => 'status'] as $schema => $path) {
+    $payment = Payment::factory()->create(['invoice_id' => Invoice::factory()->for($quote->company)->issued()->create()->id]);
+    CreditNote::factory()->create(['invoice_id' => $payment->invoice_id]);
+    $id = fn (string $path): string => $path.'/'.$this->withToken($this->plain)->getJson('/api/v1/'.$path)->json('data.0.id');
+
+    foreach (['Company' => 'companies', 'CompanyDetails' => $id('companies').'/details', 'Contact' => 'contacts', 'ContactDetails' => $id('contacts').'/details', 'Contract' => 'contracts', 'ContractDetails' => $id('contracts'), 'Payment' => 'payments', 'CreditNote' => 'credit-notes', 'Mission' => 'missions', 'Quote' => 'quotes', 'QuoteDetails' => "quotes/{$quote->public_id}", 'Invoice' => 'invoices', 'InvoiceDetails' => "invoices/{$invoice->public_id}", 'Task' => 'missions/'.MissionTask::factory()->for(Mission::query()->sole())->create()->mission->public_id.'/tasks', 'Status' => 'status'] as $schema => $path) {
         $data = $this->withToken($this->plain)->getJson('/api/v1/'.$path)->json('data');
         preg_match('/^    '.$schema.':\n(?:      .*\n)*?      properties:\n((?:        .*\n)+)/m', $spec, $block);
         preg_match_all('/^        (\w+):/m', $block[1] ?? '', $documented);

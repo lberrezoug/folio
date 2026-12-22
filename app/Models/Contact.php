@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasApiReference;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
 use App\Models\Concerns\ReportsApiRemoval;
@@ -35,15 +36,25 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read string $full_name
  * @property-read Company $company
  * @property string $public_id
+ * @property bool $is_signatory
+ * @property bool $is_billing_contact
+ * @property string|null $api_token_name token that created the contact through the API
+ * @property CarbonImmutable|null $updated_at
+ * @property-read ApiReference|null $apiReference
  */
 #[Fillable(['company_id', 'first_name', 'last_name', 'job_title', 'email', 'phone', 'is_signatory', 'is_billing_contact', 'locale'])]
 class Contact extends Model
 {
     /** @use HasFactory<ContactFactory> */
-    use HasFactory, HasPublicId, LogsModelActivity, ReportsApiRemoval, SoftDeletes;
+    use HasApiReference, HasFactory, HasPublicId, LogsModelActivity, ReportsApiRemoval, SoftDeletes;
 
     /** @var list<string> */
     protected array $sensitiveAttributes = ['email', 'phone'];
+
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'api_token_name' => null,
+    ];
 
     protected static function booted(): void
     {

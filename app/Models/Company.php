@@ -6,8 +6,10 @@ use App\Enums\ApiSharing;
 use App\Enums\CompanySource;
 use App\Enums\LegalForm;
 use App\Enums\SalesDocumentType;
+use App\Models\Concerns\HasApiReference;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
+use App\Settings\ApiSettings;
 use Carbon\CarbonImmutable;
 use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -34,6 +36,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property ApiSharing $api_sharing
  * @property CarbonImmutable|null $client_since
  * @property CarbonImmutable|null $api_shared_at
+ * @property string|null $address
+ * @property string|null $rc
+ * @property string|null $nis
+ * @property string|null $api_token_name token that created the company through the API
+ * @property CarbonImmutable|null $updated_at
+ * @property-read ApiReference|null $apiReference
  */
 #[Fillable([
     'legal_name', 'legal_form', 'address', 'nif', 'rc', 'nis',
@@ -44,10 +52,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Company extends Model
 {
     /** @use HasFactory<CompanyFactory> */
-    use HasFactory, HasPublicId, LogsModelActivity, SoftDeletes;
+    use HasApiReference, HasFactory, HasPublicId, LogsModelActivity, SoftDeletes;
 
     protected $attributes = [
         'api_sharing' => 'auto',
+        'api_token_name' => null,
         'client_since' => null,
         'api_shared_at' => null,
         'deleted_at' => null,
@@ -90,12 +99,18 @@ class Company extends Model
     {
         return $query->where(fn (Builder $sharing) => $sharing
             ->where('api_sharing', ApiSharing::Always->value)
-            ->orWhere(fn (Builder $auto) => $auto->where('api_sharing', ApiSharing::Auto->value)->whereNotNull('client_since')));
+            ->orWhere(fn (Builder $auto) => $auto->where('api_sharing', ApiSharing::Auto->value)
+                ->unless(app(ApiSettings::class)->share_all, fn (Builder $clients) => $clients->whereNotNull('client_since'))));
     }
 
     public function isSharedByApi(): bool
     {
         return ! $this->trashed() && self::sharedWith($this->api_sharing, $this->client_since);
+    }
+
+    public function apiType(): string
+    {
+        return 'company';
     }
 
     public function markAsClient(): void
@@ -111,7 +126,7 @@ class Company extends Model
      * Records listed again must not stay in the deletions (moved here, or restored while the
      * company was not shared). Soft-deleted contacts keep theirs.
      */
-    private function forgetRemovalsOfRecords(): void
+    public function forgetRemovalsOfRecords(): void
     {
         foreach (['contact' => $this->contacts(), 'contract' => $this->contracts(), 'mission' => $this->missions(), 'quote' => $this->quotes(), 'invoice' => $this->invoices()] as $type => $records) {
             ApiRemoval::query()->where('type', $type)
@@ -129,7 +144,7 @@ class Company extends Model
 
     private static function sharedWith(ApiSharing $sharing, mixed $clientSince): bool
     {
-        return $sharing === ApiSharing::Always || ($sharing === ApiSharing::Auto && $clientSince !== null);
+        return $sharing === ApiSharing::Always || ($sharing === ApiSharing::Auto && ($clientSince !== null || app(ApiSettings::class)->share_all));
     }
 
     /** @var list<string> */

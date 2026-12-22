@@ -3,6 +3,9 @@
 namespace App\Support\Api;
 
 use App\Enums\InvoiceStatus;
+use App\Filament\Resources\Companies\CompanyResource;
+use App\Filament\Resources\Contacts\ContactResource;
+use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Missions\MissionResource;
 use App\Filament\Resources\Quotes\QuoteResource;
@@ -11,10 +14,12 @@ use App\Models\ApiRemoval;
 use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Contract;
+use App\Models\CreditNote;
 use App\Models\Invoice;
 use App\Models\InvoiceLine;
 use App\Models\Mission;
 use App\Models\MissionTask;
+use App\Models\Payment;
 use App\Models\PreparedMission;
 use App\Models\SalesDocument;
 use App\Models\SalesDocumentLine;
@@ -40,7 +45,45 @@ final class ApiPayload
             'id' => $company->public_id,
             'legal_name' => $company->legal_name,
             'locale' => Locales::forClient($company->locale),
+            'external_reference' => $company->apiReference?->reference,
+            'url' => CompanyResource::getUrl('view', ['record' => $company->id], panel: 'app'),
             ...self::dates($company),
+        ];
+    }
+
+    /**
+     * What an invoice needs about its client. Never the notes.
+     *
+     * @return array<string, mixed>
+     */
+    public static function companyDetails(Company $company): array
+    {
+        return [
+            ...self::company($company),
+            'legal_form' => $company->legal_form?->value,
+            'address' => $company->address,
+            'nif' => $company->nif,
+            'rc' => $company->rc,
+            'nis' => $company->nis,
+        ];
+    }
+
+    /**
+     * Answer to a write on a company, a contact or a contract: nothing the token may not read.
+     *
+     * @return array<string, mixed>
+     */
+    public static function receipt(Company|Contact|Contract $record): array
+    {
+        return [
+            'id' => $record->public_id,
+            'external_reference' => $record->apiReference()->first()?->reference,
+            'url' => match (true) {
+                $record instanceof Company => CompanyResource::getUrl('view', ['record' => $record->id], panel: 'app'),
+                $record instanceof Contact => ContactResource::getUrl('edit', ['record' => $record->id], panel: 'app'),
+                $record instanceof Contract => ContractResource::getUrl('view', ['record' => $record->id], panel: 'app'),
+            },
+            ...self::dates($record),
         ];
     }
 
@@ -61,7 +104,23 @@ final class ApiPayload
             'job_title' => $known ? $contact->job_title : null,
             'email' => $known ? $contact->email : null,
             'anonymized_at' => self::time($contact->anonymized_at),
+            'external_reference' => $contact->apiReference?->reference,
+            'url' => ContactResource::getUrl('edit', ['record' => $contact->id], panel: 'app'),
             ...self::dates($contact),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function contactDetails(Contact $contact): array
+    {
+        return [
+            ...self::contact($contact),
+            'phone' => $contact->isAnonymized() ? null : $contact->phone,
+            'is_signatory' => $contact->is_signatory,
+            'is_billing_contact' => $contact->is_billing_contact,
+            'locale' => $contact->locale,
         ];
     }
 
@@ -81,7 +140,61 @@ final class ApiPayload
             'signed_on' => $contract->signed_on?->toDateString(),
             'starts_on' => $contract->starts_on?->toDateString(),
             'ends_on' => $contract->ends_on?->toDateString(),
+            'external_reference' => $contract->apiReference?->reference,
+            'url' => ContractResource::getUrl('view', ['record' => $contract->id], panel: 'app'),
             ...self::dates($contract),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function contractDetails(Contract $contract): array
+    {
+        return [
+            ...self::contract($contract),
+            'contact_id' => $contract->contact?->public_id,
+            'quote_id' => $contract->quote?->public_id,
+            'parent_id' => $contract->parent?->public_id,
+            'currency' => self::CURRENCY,
+            'amount' => $contract->amount === null ? null : (string) $contract->amount,
+        ];
+    }
+
+    /**
+     * A cancelled payment stays listed: it no longer counts in the invoice.
+     *
+     * @return array<string, mixed>
+     */
+    public static function payment(Payment $payment): array
+    {
+        return [
+            'id' => $payment->public_id,
+            'invoice_id' => $payment->invoice->public_id,
+            'paid_on' => $payment->paid_on->toDateString(),
+            'currency' => self::CURRENCY,
+            'amount' => (string) $payment->amount,
+            'method' => $payment->method->value,
+            'reference' => $payment->reference,
+            'cancelled_at' => self::time($payment->cancelled_at),
+            ...self::dates($payment),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function creditNote(CreditNote $creditNote): array
+    {
+        return [
+            'id' => $creditNote->public_id,
+            'invoice_id' => $creditNote->invoice->public_id,
+            'number' => $creditNote->number,
+            'issued_on' => $creditNote->issued_on->toDateString(),
+            'reason' => $creditNote->reason,
+            'currency' => self::CURRENCY,
+            'amount' => (string) $creditNote->amount,
+            ...self::dates($creditNote),
         ];
     }
 
@@ -115,6 +228,7 @@ final class ApiPayload
 
         return [
             ...array_slice($receipt, 0, 4),
+            'contact_id' => $quote->contact?->public_id,
             'number' => $quote->number,
             'issued_on' => $quote->issued_on?->toDateString(),
             'valid_until' => $quote->valid_until?->toDateString(),
@@ -166,6 +280,7 @@ final class ApiPayload
         return [
             ...array_slice($receipt, 0, 6),
             'status' => $invoice->status->value,
+            'contact_id' => $invoice->contact?->public_id,
             'mission_id' => $invoice->mission?->public_id,
             'number' => $invoice->number,
             'issued_on' => $invoice->issued_on?->toDateString(),

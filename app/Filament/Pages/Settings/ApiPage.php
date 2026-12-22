@@ -7,6 +7,7 @@ use App\Filament\Support\PasswordConfirmation;
 use App\Models\ApiToken;
 use App\Models\User;
 use App\Settings\ApiSettings;
+use App\Support\Api\ApiShareAll;
 use App\Support\Api\ApiTokens;
 use App\Support\PlainText;
 use BackedEnum;
@@ -86,6 +87,25 @@ class ApiPage extends Page
                 ->visible(fn (): bool => app(ApiSettings::class)->enabled)
                 ->authorize(fn (): bool => static::canAccess())
                 ->action(fn () => $this->setEnabled(false)),
+            Action::make('shareAll')
+                ->label(__('api.share_all.action'))
+                ->icon(Heroicon::OutlinedGlobeAlt)
+                ->color('gray')
+                ->modalDescription(__('api.share_all.modal_description'))
+                ->modalSubmitActionLabel(__('api.share_all.action'))
+                ->schema([PasswordConfirmation::field()])
+                ->visible(fn (): bool => ! app(ApiSettings::class)->share_all)
+                ->authorize(fn (): bool => static::canAccess())
+                ->action(fn () => $this->setShareAll(true)),
+            Action::make('shareClients')
+                ->label(__('api.share_clients.action'))
+                ->icon(Heroicon::OutlinedUserGroup)
+                ->color('gray')
+                ->requiresConfirmation()
+                ->modalDescription(__('api.share_clients.modal_description'))
+                ->visible(fn (): bool => app(ApiSettings::class)->share_all)
+                ->authorize(fn (): bool => static::canAccess())
+                ->action(fn () => $this->setShareAll(false)),
             Action::make('createToken')
                 ->label(__('api.create.action'))
                 ->icon(Heroicon::OutlinedKey)
@@ -96,12 +116,7 @@ class ApiPage extends Page
                         ->required()->maxLength(100)->regex(PlainText::LINE),
                     CheckboxList::make('abilities')->label(__('api.create.abilities'))
                         ->options(ApiAbility::class)->default([ApiAbility::Companies])->required()
-                        ->descriptions([
-                            ApiAbility::Quotes->value => __('api.abilities.quotes_help'),
-                            ApiAbility::Invoices->value => __('api.abilities.invoices_help'),
-                            ApiAbility::Drafts->value => __('api.abilities.drafts_help'),
-                            ApiAbility::InvoiceDrafts->value => __('api.abilities.invoice_drafts_help'),
-                        ]),
+                        ->descriptions(ApiAbility::descriptions()),
                     Select::make('days')->label(__('api.create.expiry'))
                         ->options(array_combine(self::DURATIONS, array_map(fn (int $days): string => __('api.create.days', ['count' => $days]), self::DURATIONS)))
                         ->default(ApiTokens::DEFAULT_DAYS)->selectablePlaceholder(false)->required(),
@@ -171,6 +186,7 @@ class ApiPage extends Page
 
         return [
             'enabled' => app(ApiSettings::class)->enabled,
+            'shareAll' => app(ApiSettings::class)->share_all,
             'baseUrl' => url('/api/v1'),
             'tokens' => ApiToken::query()->with('creator')->orderByDesc('id')->get()
                 ->map(fn (ApiToken $token): array => [
@@ -179,6 +195,15 @@ class ApiPage extends Page
                     'abilities' => implode(', ', $token->abilities),
                 ])->all(),
         ];
+    }
+
+    private function setShareAll(bool $shareAll): void
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        app(ApiShareAll::class)->set($shareAll, $user);
+
+        Notification::make()->success()->title(__($shareAll ? 'api.share_all.done' : 'api.share_clients.done'))->send();
     }
 
     private function setEnabled(bool $enabled): void

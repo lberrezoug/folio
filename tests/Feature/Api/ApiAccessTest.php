@@ -4,6 +4,8 @@ use App\Enums\ApiAbility;
 use App\Enums\Role;
 use App\Models\ApiToken;
 use App\Models\Company;
+use App\Models\Contact;
+use App\Models\Contract;
 use App\Models\Invoice;
 use App\Models\Mission;
 use App\Models\SalesDocument;
@@ -20,7 +22,7 @@ beforeEach(function () {
 
 afterEach(fn () => File::delete(config('folio.api.seal_path')));
 
-const API_ROUTES = ['/api/v1/status', '/api/v1/companies', '/api/v1/contacts', '/api/v1/contracts', '/api/v1/missions', '/api/v1/quotes', '/api/v1/invoices', '/api/v1/deletions'];
+const API_ROUTES = ['/api/v1/status', '/api/v1/companies', '/api/v1/contacts', '/api/v1/contracts', '/api/v1/missions', '/api/v1/quotes', '/api/v1/invoices', '/api/v1/payments', '/api/v1/credit-notes', '/api/v1/deletions'];
 
 it('is disabled by default and then answers 404 everywhere, token or not', function () {
     [, $plain] = apiToken();
@@ -40,6 +42,8 @@ it('answers errors in JSON, never with a redirect to the sign-in page', function
 });
 
 it('refuses a missing or a wrong token on every route', function () {
+    // More routes than refused attempts allowed in a minute.
+    config(['folio.api.failures_per_minute' => 100]);
     apiToken();
 
     foreach (API_ROUTES as $url) {
@@ -122,8 +126,14 @@ it('requires the permission of each route', function () {
     $company = Company::factory()->create(['api_sharing' => 'always']);
     $mission = Mission::factory()->for($company)->for(SalesDocument::factory()->for($company), 'quote')->create();
     $invoice = Invoice::factory()->for($company)->create();
+    $contact = Contact::factory()->for($company)->create();
+    $contract = Contract::factory()->for($company)->create();
     $routes = [
         ApiAbility::Companies->value => ['/api/v1/companies', "/api/v1/companies/{$company->public_id}"],
+        ApiAbility::CompanyDetails->value => ["/api/v1/companies/{$company->public_id}/details"],
+        ApiAbility::ContactDetails->value => ["/api/v1/contacts/{$contact->public_id}/details"],
+        ApiAbility::Contracts->value => ["/api/v1/contracts/{$contract->public_id}"],
+        ApiAbility::Payments->value => ['/api/v1/payments', '/api/v1/credit-notes'],
         ApiAbility::Contacts->value => ['/api/v1/contacts', "/api/v1/companies/{$company->public_id}/contacts"],
         ApiAbility::Engagements->value => ['/api/v1/contracts', '/api/v1/missions', "/api/v1/missions/{$mission->public_id}"],
         ApiAbility::Tasks->value => ["/api/v1/missions/{$mission->public_id}/tasks"],

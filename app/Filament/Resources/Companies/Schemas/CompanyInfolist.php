@@ -20,6 +20,8 @@ class CompanyInfolist
                     ->columns(3)
                     ->schema([
                         TextEntry::make('legal_name')->label(__('companies.fields.legal_name')),
+                        TextEntry::make('api_token_name')->label(__('api.origin.label'))->badge()->color('info')
+                            ->visible(fn (Company $record): bool => $record->api_token_name !== null),
                         TextEntry::make('legal_form')->label(__('companies.fields.legal_form'))->placeholder('—'),
                         TextEntry::make('source')->label(__('companies.fields.origin'))->placeholder('—'),
                         TextEntry::make('locale')->label(__('companies.fields.locale'))

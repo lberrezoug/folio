@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Casts\AsBigDecimal;
 use App\Enums\PaymentMethod;
 use App\Exceptions\LockedDocumentException;
+use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -28,12 +29,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $attachment_path
  * @property CarbonImmutable|null $cancelled_at
  * @property string|null $cancellation_reason
+ * @property string $public_id
  * @property-read Invoice $invoice
  */
 class Payment extends Model
 {
     /** @use HasFactory<PaymentFactory> */
-    use HasFactory, LogsModelActivity;
+    use HasFactory, HasPublicId, LogsModelActivity;
 
     private const CANCELLATION_ATTRIBUTES = ['cancelled_at', 'cancellation_reason', 'updated_at'];
 

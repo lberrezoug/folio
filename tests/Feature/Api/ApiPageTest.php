@@ -86,12 +86,12 @@ it('proposes 90 days and the companies permission only', function () {
 });
 
 it('explains the write permission and mentions it in the alert', function () {
-    Livewire::test(ApiPage::class)->mountAction('createToken')->assertMountedActionModalSee(__('api.abilities.drafts_help'));
+    Livewire::test(ApiPage::class)->mountAction('createToken')->assertMountedActionModalSee(__('api.abilities_help.drafts_write'));
 
     Livewire::test(ApiPage::class)->callAction('createToken', apiPageForm(['abilities' => ['drafts:write']]))->assertHasNoActionErrors();
     Livewire::test(ApiPage::class)->callAction('createToken', apiPageForm())->assertHasNoActionErrors();
 
-    $writes = fn (SecurityAlertMail $mail): bool => in_array(__('api.alert.writes'), $mail->lines, true);
+    $writes = fn (SecurityAlertMail $mail): bool => in_array(__('api.alert.writes', ['permissions' => __('api.abilities.drafts')]), $mail->lines, true);
     Mail::assertQueued(SecurityAlertMail::class, fn (SecurityAlertMail $mail): bool => $writes($mail));
     Mail::assertQueued(SecurityAlertMail::class, fn (SecurityAlertMail $mail): bool => ! $writes($mail));
 });

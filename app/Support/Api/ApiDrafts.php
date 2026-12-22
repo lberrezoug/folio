@@ -10,6 +10,7 @@ use App\Enums\TaskStatus;
 use App\Exceptions\MissionException;
 use App\Models\ApiToken;
 use App\Models\Company;
+use App\Models\Contact;
 use App\Models\Mission;
 use App\Models\MissionTask;
 use App\Models\PreparedMission;
@@ -33,11 +34,12 @@ final class ApiDrafts
     /**
      * @param  list<array{description: string, quantity: string, unit: string, unit_price: string|null}>  $lines
      */
-    public function quote(ApiToken $token, string $publicId, Company $company, string $subject, array $lines): SalesDocument
+    public function quote(ApiToken $token, string $publicId, Company $company, ?Contact $contact, string $subject, array $lines): SalesDocument
     {
         $quote = new SalesDocument([
             'type' => SalesDocumentType::Quote,
             'company_id' => $company->id,
+            'contact_id' => $contact?->id,
             'subject' => $subject,
             'payment_terms' => SalesDocument::defaultPaymentTerms($this->settings),
             'validity_days' => $this->settings->quote_validity_days,
