@@ -205,13 +205,14 @@ final class ApiTokens
     private function alertOwners(User $author, ApiToken $token): void
     {
         // The author too: the only way a single owner hears of a token made with a stolen session.
-        User::query()->activeOwners()->each(function (User $owner) use ($author, $token): void {
+        $writes = array_values(array_filter(ApiAbility::cases(), fn (ApiAbility $ability): bool => $ability->writes() && $token->can($ability)));
+
+        User::query()->activeOwners()->each(function (User $owner) use ($author, $token, $writes): void {
             [$subject, $lines] = Locales::run($owner->preferredLocale(), fn (): array => [
                 __('api.alert.subject'),
                 [
                     __('api.alert.created', ['author' => $author->name, 'name' => $token->name]),
-                    ...($token->can(ApiAbility::Drafts) ? [__('api.alert.writes')] : []),
-                    ...($token->can(ApiAbility::InvoiceDrafts) ? [__('api.alert.writes_invoices')] : []),
+                    ...($writes === [] ? [] : [__('api.alert.writes', ['permissions' => implode(', ', array_map(fn (ApiAbility $ability): string => $ability->getLabel(), $writes))])]),
                     __('api.alert.expires', ['date' => $token->expires_at->format('d/m/Y')]),
                     __('api.alert.check'),
                 ],

@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\Api\AuthenticateApiToken;
 use App\Models\ApiToken;
 use App\Models\Company;
+use App\Models\Contact;
 use App\Models\SalesDocument;
 use App\Models\SalesDocumentLine;
 use App\Support\Api\ApiInput;
@@ -24,7 +25,7 @@ use Illuminate\Http\Request;
 abstract class WriteController extends Controller
 {
     /** Fields of a quote or a plain invoice. */
-    protected const DOCUMENT_FIELDS = ['company_id', 'subject', 'external_reference', 'lines'];
+    protected const DOCUMENT_FIELDS = ['company_id', 'contact_id', 'subject', 'external_reference', 'lines'];
 
     private const MAX_LINES = 100;
 
@@ -34,6 +35,17 @@ abstract class WriteController extends Controller
     protected function sharedCompany(string $publicId): ?Company
     {
         return Company::query()->sharedByApi()->where('public_id', $publicId)->first();
+    }
+
+    /**
+     * Optional "contact_id": a contact of the company, not deleted nor anonymised.
+     */
+    protected function contactOf(Company $company, ApiInput $input): ?Contact
+    {
+        $publicId = $input->optionalLine('contact_id', 36);
+
+        return $publicId === null ? null : $company->contacts()->where('public_id', $publicId)->whereNull('anonymized_at')->first()
+            ?? $input->invalid('contact_id', 'a contact of this company');
     }
 
     protected function sharedQuote(string $publicId): ?SalesDocument

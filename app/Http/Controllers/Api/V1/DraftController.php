@@ -39,6 +39,7 @@ class DraftController extends WriteController
             return ApiResponse::notFound();
         }
 
+        $contact = $this->contactOf($company, $input);
         $token = $this->token($request);
 
         return $this->references->once(
@@ -50,7 +51,7 @@ class DraftController extends WriteController
 
                 return $quote->company_id === $company->id ? $this->respond(ApiPayload::quoteReceipt($quote), 200) : $this->conflict();
             },
-            fn (string $publicId): JsonResponse => $this->respond(ApiPayload::quoteReceipt($this->drafts->quote($token, $publicId, $company, $subject, $lines)), 201),
+            fn (string $publicId): JsonResponse => $this->respond(ApiPayload::quoteReceipt($this->drafts->quote($token, $publicId, $company, $contact, $subject, $lines)), 201),
         );
     }
 

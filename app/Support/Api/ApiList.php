@@ -11,6 +11,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Cursor;
+use Illuminate\Support\Str;
 
 /**
  * Shared behaviour of the API lists: the "updated_since" filter and cursor pagination.
@@ -42,6 +43,20 @@ final class ApiList
             // Right shape, impossible time or offset.
             self::invalid('updated_since', 'a real date and time');
         }
+    }
+
+    /**
+     * Optional filter on another record.
+     */
+    public static function identifier(Request $request, string $parameter): ?string
+    {
+        $value = $request->query($parameter);
+
+        if ($value !== null && (! is_string($value) || ! Str::isUuid($value))) {
+            self::invalid($parameter, 'an identifier returned by the API');
+        }
+
+        return $value;
     }
 
     /**

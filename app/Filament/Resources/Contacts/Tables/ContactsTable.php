@@ -31,7 +31,8 @@ class ContactsTable
             ->columns([
                 TextColumn::make('last_name')->label(__('contacts.fields.last_name'))
                     ->formatStateUsing(fn ($record): string => $record->full_name)
-                    ->searchable(['first_name', 'last_name'])->sortable(),
+                    ->searchable(['first_name', 'last_name'])->sortable()
+                    ->description(fn (Contact $record): ?string => $record->api_token_name === null ? null : __('api.origin.by', ['name' => $record->api_token_name])),
                 TextColumn::make('company.legal_name')->label(__('contacts.fields.company'))
                     ->searchable()->sortable()->visible($withCompany),
                 TextColumn::make('job_title')->label(__('contacts.fields.job_title'))->placeholder('—'),

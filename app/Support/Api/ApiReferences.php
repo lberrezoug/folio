@@ -21,6 +21,12 @@ final class ApiReferences
 
     public const INVOICE = 'invoice';
 
+    public const COMPANY = 'company';
+
+    public const CONTACT = 'contact';
+
+    public const CONTRACT = 'contract';
+
     private const ATTEMPTS = 3;
 
     /**

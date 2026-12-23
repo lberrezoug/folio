@@ -4,6 +4,15 @@ All notable changes are listed here, newest first. Versions follow [Semantic Ver
 Each version is also published as a GitHub release and as a Docker image
 (`ghcr.io/lberrezoug/folio:<version>`).
 
+## Unreleased
+
+- API: companies and contacts can be created and changed (`companies:write`, `contacts:write`), and draft contracts
+  prepared (`contracts:write`). A change made in Folio since the last read is never overwritten.
+- API: new read permissions for the details of companies (address, tax identifiers), of contacts (phone) and of
+  contracts (amount), and for payments and credit notes. Existing tokens do not get them.
+- API: quotes and invoices accept and return a contact.
+- Settings > API: "Share every company", off by default, shares prospects too.
+
 ## 1.19.0
 
 - API: a program holding the new `drafts:write` permission can create draft quotes, prepare their mission

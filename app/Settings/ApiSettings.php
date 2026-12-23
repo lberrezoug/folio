@@ -14,6 +14,9 @@ class ApiSettings extends Settings
 
     public string $dataset_id;
 
+    /** Companies on Automatic are shared before they become clients. */
+    public bool $share_all;
+
     public static function group(): string
     {
         return 'api';

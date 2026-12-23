@@ -149,10 +149,13 @@ Details in `docs/api.md`.
 - The full export and the dump Folio restores from leave the tokens out (the native database dump
   holds fingerprints only, useless without the seal file); a restore or a data reset destroys
   the tokens and turns the API off.
-- Amounts leave Folio only for quotes (`quotes:read`) and invoices (`invoices:read`).
-- Writing needs the separate `drafts:write` or `invoices:write` permission and is limited to drafts
-  (`App\Support\Api\ApiDrafts`, `ApiInvoices`): no issue, e-mail, acceptance or deletion, no change to an existing
-  document. Bodies are JSON, bounded, with known fields only (`App\Support\Api\ApiInput`); template
+- Each kind of data has its permission: tax identifiers and addresses (`companies:details`), phones
+  (`contacts:details`), amounts (`quotes:read`, `invoices:read`, `contracts:read`, `payments:read`). Notes and files
+  never leave.
+- Writing needs a permission ending in `:write`. Documents are limited to drafts (`App\Support\Api\ApiDrafts`,
+  `ApiInvoices`): no issue, e-mail, acceptance or deletion, no change to an issued document. Companies and contacts
+  can be changed (`ApiRecords`), never over a change made since the client read them; the log names the fields, not
+  the values. Bodies are JSON, bounded, with known fields only (`App\Support\Api\ApiInput`); template
   marks are refused, since texts end up in e-mails rendered by the template engine.
 - No session, no cookie, no CORS; `Cache-Control: no-store`; rate limits per token and per address
   for refused attempts.

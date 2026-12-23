@@ -1,6 +1,9 @@
 <?php
 
 use App\Enums\ApiAbility;
+use App\Http\Controllers\Api\V1\CompanyController;
+use App\Http\Controllers\Api\V1\ContactController;
+use App\Http\Controllers\Api\V1\ContractController;
 use App\Http\Controllers\Api\V1\DraftController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\ReadController;
@@ -23,6 +26,11 @@ Route::middleware(EnsureApiEnabled::class)->group(function () use ($token, $need
         Route::get('companies', 'companies')->middleware($needs(ApiAbility::Companies));
         Route::get('companies/{company}', 'company')->middleware($needs(ApiAbility::Companies));
         Route::get('companies/{company}/contacts', 'companyContacts')->middleware($needs(ApiAbility::Contacts));
+        Route::get('companies/{company}/details', 'companyDetails')->middleware($needs(ApiAbility::CompanyDetails));
+        Route::get('contacts/{contact}/details', 'contactDetails')->middleware($needs(ApiAbility::ContactDetails));
+        Route::get('contracts/{contract}', 'contract')->middleware($needs(ApiAbility::Contracts));
+        Route::get('payments', 'payments')->middleware($needs(ApiAbility::Payments));
+        Route::get('credit-notes', 'creditNotes')->middleware($needs(ApiAbility::Payments));
         Route::get('contacts', 'contacts')->middleware($needs(ApiAbility::Contacts));
         Route::get('contracts', 'contracts')->middleware($needs(ApiAbility::Engagements));
         Route::get('missions', 'missions')->middleware($needs(ApiAbility::Engagements));
@@ -45,6 +53,15 @@ Route::middleware(EnsureApiEnabled::class)->group(function () use ($token, $need
         Route::post('invoices', 'standard');
         Route::post('quotes/{quote}/deposit-invoice', 'deposit');
         Route::post('quotes/{quote}/balance-invoice', 'balance');
+    });
+
+    Route::prefix('v1')->group(function () use ($needs): void {
+        Route::post('companies', [CompanyController::class, 'store'])->middleware($needs(ApiAbility::CompanyWrites));
+        Route::patch('companies/{company}', [CompanyController::class, 'update'])->middleware($needs(ApiAbility::CompanyWrites));
+        Route::post('companies/{company}/contacts', [ContactController::class, 'store'])->middleware($needs(ApiAbility::ContactWrites));
+        Route::patch('contacts/{contact}', [ContactController::class, 'update'])->middleware($needs(ApiAbility::ContactWrites));
+        Route::post('contracts', [ContractController::class, 'store'])->middleware($needs(ApiAbility::ContractDrafts));
+        Route::patch('contracts/{contract}', [ContractController::class, 'update'])->middleware($needs(ApiAbility::ContractDrafts));
     });
 
     // Everything else under /api, any method: a JSON 404, never the redirect of the web fallback.

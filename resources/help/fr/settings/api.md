@@ -31,9 +31,12 @@ est aussi révoqué définitivement si le compte qui l'a créé est désactivé 
 | Tâches des missions | titre, état, dates |
 | Devis, avec les montants | numéro, objet, état, dates, société, total et lignes, brouillons compris |
 | Factures, avec les montants et les règlements | numéro, objet, état (payée, partiellement payée, en retard), dates, société, total, montant payé et reste dû, lignes, brouillons compris |
+| Détails des sociétés | forme juridique, adresse, NIF, RC, NIS |
+| Détails des contacts | téléphone, signataire, contact de facturation, langue |
+| Contrats, avec les montants | un contrat complet, brouillons compris |
+| Paiements et avoirs | date, montant, mode, référence ; numéro, montant et motif d'un avoir |
 
-Jamais envoyés : identifiants fiscaux (NIF, RC, NIS), adresses, téléphones, notes, détail
-des paiements, fichiers, comptes utilisateurs, demandes entrantes. Attention : un
+Jamais envoyés : notes, fichiers, comptes utilisateurs, demandes entrantes. Attention : un
 montant saisi dans un titre ou un objet part avec lui.
 
 *Laisser un logiciel préparer des brouillons*
@@ -57,12 +60,26 @@ d'activité. Si vous supprimez un brouillon, la même demande ne le fait pas rev
 Si vous aviez déjà créé une mission à la main sur le devis, Folio n'en ajoute pas une deuxième :
 choisissez **Créer la mission** ou **Supprimer la préparation** sur la fiche du devis.
 
+*Laisser un logiciel écrire des sociétés et des contacts*
+
+Avec **Créer et modifier des sociétés (écriture)** et **Créer et modifier des contacts (écriture)**, le logiciel peut
+ajouter des fiches et modifier celles de **toutes** les sociétés partagées, y compris celles que vous avez saisies. Si
+vous avez modifié une fiche après sa lecture par le logiciel, sa modification est refusée : la vôtre reste. Les notes, le
+choix de partage et les factures émises ne sont jamais touchés. Le journal d'activité montre le jeton et les champs
+modifiés.
+
+**Préparer des contrats brouillons (écriture)** crée des brouillons : vous joignez le document et émettez le contrat.
+
 *Quelles sociétés*
 
 Les clients seulement, sauf autre choix : une société est partagée dès sa première facture émise, son premier devis
 accepté, contrat signé (un accord de confidentialité ne compte pas) ou sa première mission. Chaque
 fiche société a un champ **Partage avec l'API** : Automatique, Toujours ou Jamais.
 Choisissez Toujours pour laisser un logiciel préparer un premier devis pour un prospect.
+
+Pour partager tous vos prospects d'un coup, utilisez **Partager toutes les sociétés** sur la page API (votre mot de
+passe est demandé). Les sociétés réglées sur Jamais restent masquées. Une société créée par un logiciel est réglée sur
+Toujours.
 Une société devenue cliente reste partagée, même si la mission ou le contrat est ensuite annulé :
 choisissez Jamais pour arrêter. Les
 suppressions, les retraits et les anonymisations sont signalés au logiciel pour qu'il mette sa

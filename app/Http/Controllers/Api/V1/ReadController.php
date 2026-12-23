@@ -11,9 +11,11 @@ use App\Models\ApiToken;
 use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Contract;
+use App\Models\CreditNote;
 use App\Models\Invoice;
 use App\Models\Mission;
 use App\Models\MissionTask;
+use App\Models\Payment;
 use App\Models\SalesDocument;
 use App\Settings\ApiSettings;
 use App\Support\Api\ApiList;
@@ -50,7 +52,7 @@ class ReadController extends Controller
     public function companies(Request $request): JsonResponse
     {
         $since = ApiList::since($request);
-        $query = Company::query()->sharedByApi()
+        $query = Company::query()->with('apiReference')->sharedByApi()
             ->when($since, fn (Builder $q, CarbonImmutable $date) => $q->where(fn (Builder $changed) => $changed
                 ->where('updated_at', '>=', $date)->orWhere('api_shared_at', '>=', $date)));
 
@@ -66,7 +68,7 @@ class ReadController extends Controller
 
     public function contacts(Request $request): JsonResponse
     {
-        return ApiList::respond($request, $this->ofSharedCompanies(Contact::query(), $request), ApiPayload::contact(...));
+        return ApiList::respond($request, $this->ofSharedCompanies(Contact::query()->with('apiReference'), $request), ApiPayload::contact(...));
     }
 
     public function companyContacts(Request $request, string $company): JsonResponse
@@ -77,7 +79,7 @@ class ReadController extends Controller
             return ApiResponse::notFound();
         }
 
-        $query = $this->ofSharedCompanies(Contact::query()->where('company_id', $found->id), $request);
+        $query = $this->ofSharedCompanies(Contact::query()->with('apiReference')->where('company_id', $found->id), $request);
 
         return ApiList::respond($request, $query, ApiPayload::contact(...));
     }
@@ -85,7 +87,7 @@ class ReadController extends Controller
     public function contracts(Request $request): JsonResponse
     {
         // Numbered contracts only: a draft is not a commitment yet.
-        $query = $this->ofSharedCompanies(Contract::query()->whereNotNull('number'), $request);
+        $query = $this->ofSharedCompanies(Contract::query()->with('apiReference')->whereNotNull('number'), $request);
 
         return ApiList::respond($request, $query, ApiPayload::contract(...));
     }
@@ -139,6 +141,40 @@ class ReadController extends Controller
         $found = $this->invoiceQuery()->where('public_id', $invoice)->whereHas('company', $this->shared(...))->first();
 
         return $found === null ? ApiResponse::notFound() : new JsonResponse(['data' => ApiPayload::invoiceDetails($found)]);
+    }
+
+    public function companyDetails(string $company): JsonResponse
+    {
+        $found = $this->sharedCompany($company);
+
+        return $found === null ? ApiResponse::notFound() : new JsonResponse(['data' => ApiPayload::companyDetails($found)]);
+    }
+
+    public function contactDetails(string $contact): JsonResponse
+    {
+        $found = Contact::query()->where('public_id', $contact)->whereHas('company', $this->shared(...))->first();
+
+        return $found === null ? ApiResponse::notFound() : new JsonResponse(['data' => ApiPayload::contactDetails($found)]);
+    }
+
+    /**
+     * One contract, draft included.
+     */
+    public function contract(string $contract): JsonResponse
+    {
+        $found = Contract::query()->where('public_id', $contract)->whereHas('company', $this->shared(...))->first();
+
+        return $found === null ? ApiResponse::notFound() : new JsonResponse(['data' => ApiPayload::contractDetails($found)]);
+    }
+
+    public function payments(Request $request): JsonResponse
+    {
+        return ApiList::respond($request, $this->ofInvoices(Payment::query(), $request), ApiPayload::payment(...));
+    }
+
+    public function creditNotes(Request $request): JsonResponse
+    {
+        return ApiList::respond($request, $this->ofInvoices(CreditNote::query(), $request), ApiPayload::creditNote(...));
     }
 
     public function deletions(Request $request): JsonResponse
@@ -198,7 +234,7 @@ class ReadController extends Controller
     private function quoteQuery(): Builder
     {
         return SalesDocument::query()->where('type', SalesDocumentType::Quote->value)
-            ->with(['apiReference', 'company', 'missions', 'preparedMission']);
+            ->with(['apiReference', 'company', 'contact', 'missions', 'preparedMission']);
     }
 
     /**
@@ -206,12 +242,35 @@ class ReadController extends Controller
      */
     private function invoiceQuery(): Builder
     {
-        return Invoice::query()->with(['apiReference', 'company', 'mission', 'quote']);
+        return Invoice::query()->with(['apiReference', 'company', 'contact', 'mission', 'quote']);
     }
 
     private function sharedMission(string $publicId): ?Mission
     {
         return Mission::query()->where('public_id', $publicId)->whereHas('company', $this->shared(...))->first();
+    }
+
+    /**
+     * Payments or credit notes of the invoices of shared companies, or of one invoice.
+     *
+     * @template TModel of Payment|CreditNote
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    private function ofInvoices(Builder $query, Request $request): Builder
+    {
+        $since = ApiList::since($request);
+        $invoice = ApiList::identifier($request, 'invoice_id');
+
+        // Without the scope of the relation, which includes deleted companies.
+        $invoices = Invoice::query()->whereHas('company', $this->shared(...))
+            ->when($invoice, fn (Builder $q, string $id) => $q->where('public_id', $id));
+        $newlyShared = fn (CarbonImmutable $date): Builder => Invoice::query()->whereHas('company', fn (Builder $company) => $company->where('api_shared_at', '>=', $date));
+
+        return $query->with('invoice')->whereIn('invoice_id', $invoices->select('id'))
+            ->when($since, fn (Builder $q, CarbonImmutable $date) => $q->where(fn (Builder $changed) => $changed
+                ->where('updated_at', '>=', $date)->orWhereIn('invoice_id', $newlyShared($date)->select('id'))));
     }
 
     private function sharedCompany(string $publicId): ?Company

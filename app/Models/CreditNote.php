@@ -6,6 +6,7 @@ use App\Casts\AsBigDecimal;
 use App\Enums\LayoutDocumentType;
 use App\Exceptions\LockedDocumentException;
 use App\Models\Concerns\HasDocumentLayout;
+use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -25,12 +26,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable $issued_on
  * @property string $reason
  * @property BigDecimal $amount
+ * @property string $public_id
  * @property-read Invoice $invoice
  */
 class CreditNote extends Model
 {
     /** @use HasFactory<CreditNoteFactory> */
-    use HasDocumentLayout, HasFactory, LogsModelActivity;
+    use HasDocumentLayout, HasFactory, HasPublicId, LogsModelActivity;
 
     /** @var list<string> */
     protected array $sensitiveAttributes = [];

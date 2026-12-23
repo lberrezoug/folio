@@ -9,6 +9,7 @@ use App\Enums\SalesDocumentStatus;
 use App\Exceptions\BillingException;
 use App\Models\ApiToken;
 use App\Models\Company;
+use App\Models\Contact;
 use App\Models\Invoice;
 use App\Models\SalesDocument;
 use App\Settings\DocumentSettings;
@@ -28,11 +29,12 @@ final class ApiInvoices
     /**
      * @param  list<array{description: string, quantity: string, unit: string, unit_price: string|null}>  $lines
      */
-    public function standard(ApiToken $token, string $publicId, Company $company, string $subject, array $lines): Invoice
+    public function standard(ApiToken $token, string $publicId, Company $company, ?Contact $contact, string $subject, array $lines): Invoice
     {
         $invoice = Invoice::query()->create([
             'type' => InvoiceType::Standard,
             'company_id' => $company->id,
+            'contact_id' => $contact?->id,
             'subject' => $subject,
             'payment_term_days' => $this->settings->payment_term_days,
         ]);

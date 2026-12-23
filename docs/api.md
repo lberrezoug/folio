@@ -1,9 +1,10 @@
 # API
 
-Version 1, under `/api/v1`. It lets another program read companies, contacts, contracts, missions,
-tasks, quotes and invoices from Folio and, with separate permissions, prepare drafts. A person checks and
-issues them in Folio: the API never issues, sends, accepts, refuses or deletes anything, and never
-changes an existing document. The machine readable description is [`openapi.yaml`](openapi.yaml).
+Version 1, under `/api/v1`. It is meant to build another program, or a whole platform, on
+top of Folio: read companies, contacts, contracts, missions, tasks, quotes, invoices, payments and credit
+notes and, with separate permissions, create and change companies and contacts and prepare drafts. A person
+checks and issues the drafts in Folio: the API never issues, sends, accepts, refuses or deletes anything, and
+never changes an issued document. The machine readable description is [`openapi.yaml`](openapi.yaml).
 
 ## Turn it on
 
@@ -42,17 +43,24 @@ curl -sS -H "Authorization: Bearer $FOLIO_TOKEN" "$FOLIO_URL/api/v1/status"
 | `/api/v1/status` | any valid token |
 | `/api/v1/companies` | `companies:read` |
 | `/api/v1/companies/{id}` | `companies:read` |
+| `/api/v1/companies/{id}/details` | `companies:details` |
 | `/api/v1/companies/{id}/contacts` | `contacts:read` |
 | `/api/v1/contacts` | `contacts:read` |
+| `/api/v1/contacts/{id}/details` | `contacts:details` |
 | `/api/v1/contracts` | `engagements:read` |
+| `/api/v1/contracts/{id}` | `contracts:read` |
 | `/api/v1/missions`, `/api/v1/missions/{id}` | `engagements:read` |
 | `/api/v1/missions/{id}/tasks` | `tasks:read` |
 | `/api/v1/quotes`, `/api/v1/quotes/{id}` | `quotes:read` |
 | `/api/v1/invoices`, `/api/v1/invoices/{id}` | `invoices:read` |
+| `/api/v1/payments`, `/api/v1/credit-notes` | `payments:read` |
 | `/api/v1/deletions` | any valid token; removed companies, plus the types its permissions cover |
 
 | Write | Permission |
 | --- | --- |
+| `POST /api/v1/companies`, `PATCH /api/v1/companies/{id}` | `companies:write` |
+| `POST /api/v1/companies/{id}/contacts`, `PATCH /api/v1/contacts/{id}` | `contacts:write` |
+| `POST /api/v1/contracts`, `PATCH /api/v1/contracts/{id}` | `contracts:write` |
 | `POST /api/v1/quotes` | `drafts:write` |
 | `POST /api/v1/quotes/{id}/mission` | `drafts:write` |
 | `PATCH /api/v1/tasks/{id}` | `drafts:write` |
@@ -66,18 +74,23 @@ No permission includes another: a program that writes and reads back needs both.
 
 Identifiers are UUIDs that do not change. Times are ISO 8601 with their offset, dates `YYYY-MM-DD`.
 Every field below is always present and may be `null` when Folio has no value. Nothing else is sent:
-no tax identifier, address, phone, note, payment detail, file or user account. Amounts are sent only
-for quotes and invoices, to the tokens that may read them. Titles are sent as typed.
+no note, file, reason of a cancelled payment or user account. Tax identifiers, addresses, phones and amounts
+each need the permission of the route that returns them. Titles are sent as typed.
 
 | Record | Fields |
 | --- | --- |
-| company | `id`, `legal_name`, `locale`, `created_at`, `updated_at` |
-| contact | `id`, `company_id`, `first_name`, `last_name`, `job_title`, `email`, `anonymized_at`, `created_at`, `updated_at` |
-| contract | `id`, `company_id`, `type` (`contract`, `addendum`, `nda`), `reference`, `title`, `status` (`issued`, `signed`, `cancelled`), `issued_on`, `signed_on`, `starts_on`, `ends_on`, `created_at`, `updated_at` |
+| company | `id`, `legal_name`, `locale`, `external_reference`, `url`, `revision`, `created_at`, `updated_at` |
+| company details | the same, plus `legal_form`, `address`, `nif`, `rc`, `nis` |
+| contact | `id`, `company_id`, `first_name`, `last_name`, `job_title`, `email`, `anonymized_at`, `external_reference`, `url`, `revision`, `created_at`, `updated_at` |
+| contact details | the same, plus `phone`, `is_signatory`, `is_billing_contact`, `locale` (`null`: the language of the company) |
+| contract | `id`, `company_id`, `type` (`contract`, `addendum`, `nda`), `reference`, `title`, `status` (`issued`, `signed`, `cancelled`), `issued_on`, `signed_on`, `starts_on`, `ends_on`, `external_reference`, `url`, `revision`, `created_at`, `updated_at` |
+| contract, one | the same, plus `contact_id`, `quote_id`, `parent_id`, `currency`, `amount`; `status` may be `draft` |
 | mission | `id`, `company_id`, `title`, `status` (`planned`, `in_progress`, `delivered`, `closed`, `cancelled`), `starts_on`, `planned_end_on`, `ended_on`, `external_reference`, `url`, `created_at`, `updated_at` |
 | task | `id`, `mission_id`, `title`, `status` (`todo`, `doing`, `done`), `due_on`, `done_on`, `created_at`, `updated_at` |
-| quote | `id`, `company_id`, `subject`, `status` (`draft`, `sent`, `accepted`, `refused`, `expired`), `number`, `issued_on`, `valid_until`, `accepted_at`, `currency`, `total`, `external_reference`, `url`, `mission` (`null`, or its `id` and `state`: `prepared`, `created`), `created_at`, `updated_at` |
-| invoice | `id`, `company_id`, `quote_id`, `type` (`standard`, `deposit`, `balance`, `time_materials`), `subject`, `status` (`draft`, `issued`, `partially_paid`, `paid`, `overdue`, `cancelled`), `mission_id`, `number`, `issued_on`, `due_on`, `currency`, `total`, `paid_total`, `credited_total`, `remaining`, `external_reference`, `url`, `created_at`, `updated_at` |
+| quote | `id`, `company_id`, `subject`, `status` (`draft`, `sent`, `accepted`, `refused`, `expired`), `contact_id`, `number`, `issued_on`, `valid_until`, `accepted_at`, `currency`, `total`, `external_reference`, `url`, `mission` (`null`, or its `id` and `state`: `prepared`, `created`), `created_at`, `updated_at` |
+| invoice | `id`, `company_id`, `quote_id`, `type` (`standard`, `deposit`, `balance`, `time_materials`), `subject`, `status` (`draft`, `issued`, `partially_paid`, `paid`, `overdue`, `cancelled`), `contact_id`, `mission_id`, `number`, `issued_on`, `due_on`, `currency`, `total`, `paid_total`, `credited_total`, `remaining`, `external_reference`, `url`, `created_at`, `updated_at` |
+| payment | `id`, `invoice_id`, `paid_on`, `currency`, `amount`, `method` (`transfer`, `cheque`, `cash`), `reference`, `cancelled_at`, `created_at`, `updated_at` |
+| credit note | `id`, `invoice_id`, `number`, `issued_on`, `reason`, `currency`, `amount`, `created_at`, `updated_at` |
 | deletion | `type` (`company`, `contact`, `contract`, `mission`, `quote`, `invoice`), `id`, `reason` (`deleted`, `withdrawn`), `removed_at` |
 
 `/quotes/{id}` and `/invoices/{id}` add `lines`: `description`, `quantity`, `unit`, `unit_price` (`null` while it
@@ -85,7 +98,10 @@ is missing), `total` and, for an invoice, `deducted_invoice_id` (the deposit tak
 Amounts are strings with two decimals (`"1500.00"`), in `currency`: always `DZD`. `remaining` is `total` minus
 `paid_total` and `credited_total`. An invoice moves to `overdue` during the night after its due date.
 
-Draft contracts are not sent; draft quotes and invoices are. Proformas are not part of the API. `url` is the page
+A payment entered by mistake is cancelled, never deleted: it stays listed with `cancelled_at` and no longer counts
+in the invoice. Payments and credit notes are never in `/deletions`.
+
+The list of contracts leaves drafts out; draft quotes and invoices are listed. Proformas are not part of the API. `url` is the page
 of the record in Folio, for a signed-in user. `external_reference` is the one given by the program
 that created the record, `null` for a record created in Folio.
 
@@ -96,7 +112,10 @@ A company is shared when its **Sharing with the API** field says "Always", or sa
 non-disclosure agreement, or mission that is not cancelled. Contacts, contracts, missions, tasks, quotes and invoices follow their company.
 
 A company that is not a client yet is therefore not shared by default: to let a program prepare a
-first quote for it, choose "Always".
+first quote for it, choose "Always". A company created by the API is on "Always" from the start.
+
+**Share every company** (Settings > API, owner, password) shares the companies on "Automatic" before they become
+clients. "Never" still wins. Turning it off withdraws those that are not clients: they appear in `/deletions`.
 
 Once a company has become a client it stays one, even if the mission is later cancelled or deleted
 or the contract cancelled. To stop sharing it, choose "Never".
@@ -115,6 +134,9 @@ curl -sS -H "Authorization: Bearer $FOLIO_TOKEN" \
       "id": "7b0c2f0a-0000-4000-8000-000000000000",
       "legal_name": "Example Company",
       "locale": "fr",
+      "external_reference": null,
+      "url": "https://folio.example.com/app/companies/1",
+      "revision": "0123456789abcdef0123456789abcdef",
       "created_at": "2026-11-20T09:00:00+01:00",
       "updated_at": "2026-12-02T14:30:00+01:00"
     }
@@ -127,6 +149,37 @@ curl -sS -H "Authorization: Bearer $FOLIO_TOKEN" \
 - `updated_since`: a date, or a date and time with its offset (encode `+` as `%2B`). Records
   changed at or after it, plus all records of a company that started being shared since then.
   On `/deletions` it filters `removed_at`.
+- `invoice_id` on `/payments` and `/credit-notes`: those of one invoice.
+
+## Companies, contacts and contracts
+
+`POST` creates, `PATCH` changes. Both answer with `id`, `external_reference`, `url`, `revision`,
+`created_at` and `updated_at`.
+Creations take an `external_reference` and can be repeated safely, as explained below.
+
+| Record | Fields |
+| --- | --- |
+| company | `legal_name` (required), `legal_form` (`sarl`, `eurl`, `spa`, `snc`, `scs`, `ei`, `ae`, `public`, `association`, `other`), `address` (500 characters, line breaks allowed), `nif` (15 to 20 digits), `rc` and `nis` (50), `locale` |
+| contact | `last_name` (required, 100), `first_name` (100), `job_title` (150), `email`, `phone` (30), `is_signatory`, `is_billing_contact`, `locale` |
+| contract | on creation only: `type`, `company_id`, `contact_id`, `quote_id` (an issued quote), `parent_id` (for an addendum); then `title` (required), `starts_on`, `ends_on`, `amount` |
+
+`PATCH` changes the fields you send and leaves the others alone; `null` clears an optional field. It works on every
+shared company and its contacts, whoever created them, and on contracts that are still drafts.
+
+**No lost change.** `PATCH` requires `revision`: the value you last read or received for this record. It differs as
+soon as one of the fields above changes. If someone changed the record since, the answer is 409 `changed_since` and nothing is written: read it again, then decide.
+
+```bash
+curl -sS -X PATCH -H "Authorization: Bearer $FOLIO_TOKEN" -H "Content-Type: application/json" \
+  "$FOLIO_URL/api/v1/companies/7b0c2f0a-0000-4000-8000-000000000000" \
+  -d '{"revision": "0123456789abcdef0123456789abcdef", "address": "1 Example Street, Algiers"}'
+```
+
+- The notes of a company, its sharing choice and the company of a contact cannot be written.
+- An anonymised contact cannot be filled in again.
+- An issued invoice keeps the client details it was issued with.
+- The document of a contract is attached in Folio, where the contract is then issued. Without `amount`, a contract
+  takes the total of its quote.
 
 ## Preparing drafts
 
@@ -149,6 +202,7 @@ curl -sS -X POST -H "Authorization: Bearer $FOLIO_TOKEN" -H "Content-Type: appli
 | Field | Rule |
 | --- | --- |
 | `company_id` | a shared company |
+| `contact_id` | optional, a contact of this company |
 | `subject` | one line, 255 characters |
 | `external_reference` | 1 to 100 characters among letters, digits and `. _ : / -`; capitals matter |
 | `lines` | 1 to 100 |
@@ -193,7 +247,7 @@ deposit also takes `percent`, a whole number from 1 to 99 (by default the rate s
 A creation answers with the record without its amounts, and an issued invoice only as `issued` or `cancelled`:
 read `/quotes/{id}` or `/invoices/{id}`, with their own permission, to get everything.
 
-**Repeated requests are safe.** A reference identifies one quote (and, separately, one mission and one invoice) in the
+**Repeated requests are safe.** A reference identifies one quote (and, separately, one mission, one invoice, one company, one contact, one contract) in the
 whole of Folio, whatever the token. The first request answers 201; the same reference again answers 200
 with the existing record, unchanged even if the content sent differs. If the record was deleted in
 Folio, the answer is 410: use a new reference to create it again.
@@ -222,7 +276,8 @@ JSON, in English: `{"error": {"code": "...", "message": "..."}}`.
 | 403 | `missing_permission` | The token lacks the permission of the route |
 | 404 | `not_found` | API off, unknown path or method, record unknown or not shared |
 | 409 | `reference_conflict` | Reference already used for another record (other company, other quote, other type of invoice) |
-| 409 | `invalid_state` | Quote refused, mission already prepared, mission not created yet, closed, cancelled or not prepared through the API, contact of the quote moved to another company, quote not accepted, balance invoice already there, deposit invoice still a draft |
+| 409 | `changed_since` | The record changed since the `revision` sent |
+| 409 | `invalid_state` | Quote refused, mission already prepared, mission not created yet, closed, cancelled or not prepared through the API, contact of the quote moved to another company, quote not accepted, balance invoice already there, deposit invoice still a draft, contract no longer a draft, contact anonymised |
 | 410 | `draft_deleted` | The record created with this reference was deleted in Folio |
 | 413 | `payload_too_large` | Body over 512 KB |
 | 415 | `unsupported_media_type` | Body not sent as JSON |
@@ -244,14 +299,16 @@ JSON, in English: `{"error": {"code": "...", "message": "..."}}`.
   `php artisan folio:api:reset`.
 - The activity log records creation, revocation, each write and, once a day per token, use: never
   the token or an address.
-- Give `drafts:write` and `invoices:write` only to a program that needs them. The worst a stolen token of
-  that kind can do is fill Folio with drafts and change task states: revoke it and delete the drafts.
+- Give the write permissions only to a program that needs them. A stolen `drafts:write`, `contracts:write` or
+  `invoices:write` token can fill Folio with drafts. A stolen `companies:write` or `contacts:write` token can also
+  spoil existing records: the activity log names the token and the fields changed, a backup has the old values.
+- An address changed by the API is used on the next documents: check the client before you issue.
 - `quotes:read` and `invoices:read` show your prices and who has not paid: give them with the same care.
 
 ## Personal data
 
-The program reading the API receives personal data (contact names and business e-mail addresses, and
-the invoices of clients who are individuals).
+The program reading the API receives personal data (contact names, e-mail addresses
+and phones, tax identifiers and invoices of clients who are individuals).
 The organisation running Folio must record it as a recipient in its processing register, with the
 purpose and the retention, and check the rules on transfers if the data leaves the country
 (Algerian law 18-07).
