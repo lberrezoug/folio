@@ -4,6 +4,14 @@ All notable changes are listed here, newest first. Versions follow [Semantic Ver
 Each version is also published as a GitHub release and as a Docker image
 (`ghcr.io/lberrezoug/folio:<version>`).
 
+## 1.22.0
+
+- API: issue, refuse, send and accept quotes, issue invoices, record payments, each with its own permission. The
+  expected total is required to issue, a repeated request does nothing twice, and a daily limit per token (50 by
+  default, Settings > API) warns the owners when it is reached.
+- API: PDF of quotes and invoices (`documents:read`).
+- Payments recorded by the API show the name of the token.
+
 ## 1.21.0
 
 - API: a program holding the new `tasks:write` permission can add tasks to any mission of a shared company, prepared

@@ -4,6 +4,7 @@
             <div class="space-y-2 text-sm">
                 <p role="status"><strong>{{ __($enabled ? 'api.state.on' : 'api.state.off') }}</strong></p>
                 <p>{{ __($shareAll ? 'api.share_all.state' : 'api.share_clients.state') }}</p>
+                <p>{{ __('api.daily_limit.state', ['count' => $dailyActions]) }}</p>
                 <p>{{ __('api.intro') }}</p>
                 <p>{{ __('api.address') }} <code class="break-all">{{ $baseUrl }}</code></p>
                 <p>{{ __('api.privacy') }}</p>

@@ -2,9 +2,9 @@
 
 Version 1, under `/api/v1`. It is meant to build another program, or a whole platform, on
 top of Folio: read companies, contacts, contracts, missions, tasks, quotes, invoices, payments and credit
-notes and, with separate permissions, create and change companies and contacts and prepare drafts. A person
-checks and issues the drafts in Folio: the API never issues, sends, accepts, refuses or deletes anything, and
-never changes an issued document. The machine readable description is [`openapi.yaml`](openapi.yaml).
+notes and, with separate permissions, create and change companies and contacts and prepare drafts. Issuing, sending,
+accepting and collecting each need their own permission; without it, a person does it in Folio. The API never
+deletes anything and never changes an issued document. The machine readable description is [`openapi.yaml`](openapi.yaml).
 
 ## Turn it on
 
@@ -54,6 +54,7 @@ curl -sS -H "Authorization: Bearer $FOLIO_TOKEN" "$FOLIO_URL/api/v1/status"
 | `/api/v1/quotes`, `/api/v1/quotes/{id}` | `quotes:read` |
 | `/api/v1/invoices`, `/api/v1/invoices/{id}` | `invoices:read` |
 | `/api/v1/payments`, `/api/v1/credit-notes` | `payments:read` |
+| `/api/v1/quotes/{id}/pdf`, `/api/v1/invoices/{id}/pdf` | `documents:read` |
 | `/api/v1/deletions` | any valid token; removed companies, plus the types its permissions cover |
 
 | Write | Permission |
@@ -69,13 +70,21 @@ curl -sS -H "Authorization: Bearer $FOLIO_TOKEN" "$FOLIO_URL/api/v1/status"
 | `POST /api/v1/quotes/{id}/deposit-invoice` | `invoices:write` |
 | `POST /api/v1/quotes/{id}/balance-invoice` | `invoices:write` |
 
+| Final action | Permission |
+| --- | --- |
+| `POST /api/v1/quotes/{id}/issue`, `POST /api/v1/quotes/{id}/refuse` | `quotes:issue` |
+| `POST /api/v1/quotes/{id}/send` | `quotes:send` |
+| `POST /api/v1/quotes/{id}/accept` | `quotes:accept` |
+| `POST /api/v1/invoices/{id}/issue` | `invoices:issue` |
+| `POST /api/v1/invoices/{id}/payments` | `payments:write` |
+
 No permission includes another: a program that writes and reads back needs both.
 
 ## Fields
 
 Identifiers are UUIDs that do not change. Times are ISO 8601 with their offset, dates `YYYY-MM-DD`.
 Every field below is always present and may be `null` when Folio has no value. Nothing else is sent:
-no note, file, reason of a cancelled payment or user account. Tax identifiers, addresses, phones and amounts
+no note, attached file, reason of a cancelled payment or user account. Tax identifiers, addresses, phones and amounts
 each need the permission of the route that returns them. Titles are sent as typed.
 
 | Record | Fields |
@@ -90,7 +99,7 @@ each need the permission of the route that returns them. Titles are sent as type
 | task | `id`, `mission_id`, `title`, `status` (`todo`, `doing`, `done`), `due_on`, `done_on`, `external_reference`, `created_at`, `updated_at` |
 | quote | `id`, `company_id`, `subject`, `status` (`draft`, `sent`, `accepted`, `refused`, `expired`), `contact_id`, `number`, `issued_on`, `valid_until`, `accepted_at`, `currency`, `total`, `external_reference`, `url`, `mission` (`null`, or its `id` and `state`: `prepared`, `created`), `created_at`, `updated_at` |
 | invoice | `id`, `company_id`, `quote_id`, `type` (`standard`, `deposit`, `balance`, `time_materials`), `subject`, `status` (`draft`, `issued`, `partially_paid`, `paid`, `overdue`, `cancelled`), `contact_id`, `mission_id`, `number`, `issued_on`, `due_on`, `currency`, `total`, `paid_total`, `credited_total`, `remaining`, `external_reference`, `url`, `created_at`, `updated_at` |
-| payment | `id`, `invoice_id`, `paid_on`, `currency`, `amount`, `method` (`transfer`, `cheque`, `cash`), `reference`, `cancelled_at`, `created_at`, `updated_at` |
+| payment | `id`, `invoice_id`, `paid_on`, `currency`, `amount`, `method` (`transfer`, `cheque`, `cash`), `reference`, `external_reference`, `cancelled_at`, `created_at`, `updated_at` |
 | credit note | `id`, `invoice_id`, `number`, `issued_on`, `reason`, `currency`, `amount`, `created_at`, `updated_at` |
 | deletion | `type` (`company`, `contact`, `contract`, `mission`, `quote`, `invoice`), `id`, `reason` (`deleted`, `withdrawn`), `removed_at` |
 
@@ -267,7 +276,7 @@ deposit also takes `percent`, a whole number from 1 to 99 (by default the rate s
 
 - One balance invoice per quote, and none while a deposit invoice of the quote is still a draft.
 - No deposit once the balance is issued.
-- A draft has no number. A person issues it in Folio; it then never changes again.
+- A draft has no number until it is issued, by a person or with `invoices:issue`; it then never changes again.
 - Payment terms are those set in Folio.
 
 ### Answers and repeated requests
@@ -281,6 +290,36 @@ with the existing record, unchanged even if the content sent differs. If the rec
 Folio, the answer is 410: use a new reference to create it again.
 
 Records created this way show the name of the token in Folio, and each write is in the activity log.
+
+## Final actions
+
+These cannot be taken back: a number is never reused, and an issued invoice is corrected only by a credit note,
+made in Folio.
+
+```bash
+curl -sS -X POST -H "Authorization: Bearer $FOLIO_TOKEN" -H "Content-Type: application/json" \
+  "$FOLIO_URL/api/v1/invoices/7b0c2f0a-0000-4000-8000-000000000000/issue" -d '{"expected_total": "3000.00"}'
+
+curl -sS -X POST -H "Authorization: Bearer $FOLIO_TOKEN" -F "file=@signed-quote.pdf" \
+  "$FOLIO_URL/api/v1/quotes/7b0c2f0a-0000-4000-8000-000000000000/accept"
+```
+
+| Action | Body | Notes |
+| --- | --- | --- |
+| issue a quote or an invoice | `expected_total` | 409 `total_mismatch` if Folio computes another total: nothing is issued, no number is used. For a balance, the total is the one after the latest deposits |
+| refuse a quote | `{}` | an issued quote waiting for its answer |
+| send a quote | `external_reference`, `expected_total` | to the contact of the quote only, with the template of Folio. A draft is issued on the way. A new reference sends it again |
+| accept a quote | `multipart/form-data`, one field `file` | PDF, PNG or JPEG, 10 MB at most: the signed quote. Its prepared mission is created. An expired quote can still be accepted |
+| record a payment | `external_reference`, `paid_on`, `amount`, `method`, `reference` (optional) | on an issued invoice, never more than what remains, never in the future |
+
+- The answer gives the record with its number and dates, not its amounts.
+- Repeating is safe: an issued, refused or accepted document is returned as it is, and a known reference is not
+  sent or recorded twice.
+- **Daily limit**: 50 final actions per token and per day, changed by the owner in Settings > API. Beyond it, 429
+  `daily_limit` until midnight, and every owner receives an e-mail. Repeated and refused requests do not count.
+- An invoice cannot be sent by e-mail: download its PDF.
+
+`GET /quotes/{id}/pdf` and `GET /invoices/{id}/pdf` return `application/pdf`. A draft carries its watermark.
 
 ## Keeping a copy up to date
 
@@ -304,13 +343,15 @@ JSON, in English: `{"error": {"code": "...", "message": "..."}}`.
 | 403 | `missing_permission` | The token lacks the permission of the route |
 | 404 | `not_found` | API off, unknown path or method, record unknown or not shared |
 | 409 | `reference_conflict` | Reference already used for another record (other company, other quote, other type of invoice) |
+| 409 | `total_mismatch` | Folio computes another total than `expected_total`; nothing was done |
 | 409 | `changed_since` | The record changed since the `revision` sent |
-| 409 | `invalid_state` | Quote refused, mission already prepared, mission not created yet, closed or cancelled, or not prepared through the API for a token without `tasks:write`, contact of the quote moved to another company, quote not accepted, balance invoice already there, deposit invoice still a draft, contract no longer a draft, contact anonymised |
+| 409 | `invalid_state` | Quote refused, mission already prepared, mission not created yet, closed or cancelled, or not prepared through the API for a token without `tasks:write`, contact of the quote moved to another company, quote not accepted, balance invoice already there, deposit invoice still a draft, contract no longer a draft, contact anonymised, price missing, payment over what remains, no contact or e-mail account to send with |
 | 410 | `draft_deleted` | The record created with this reference was deleted in Folio |
-| 413 | `payload_too_large` | Body over 512 KB |
-| 415 | `unsupported_media_type` | Body not sent as JSON |
+| 413 | `payload_too_large` | Body over 512 KB, file over 10 MB |
+| 415 | `unsupported_media_type` | Body not sent as JSON (or as `multipart/form-data` for a signed quote) |
 | 422 | `invalid_parameter` | Bad query parameter or field; the message names it |
 | 429 | `too_many_requests` | 60 requests a minute per token, of which 20 writes, or more than 10 refused attempts a minute from one address (valid tokens are not held back). See `Retry-After` |
+| 429 | `daily_limit` | The token has used its final actions of the day. See `Retry-After` |
 | 503 | - | Maintenance (update, restore) |
 
 ## Security
@@ -330,6 +371,8 @@ JSON, in English: `{"error": {"code": "...", "message": "..."}}`.
 - Give the write permissions only to a program that needs them. A stolen `drafts:write`, `contracts:write` or
   `invoices:write` token can fill Folio with drafts. A stolen `companies:write` or `contacts:write` token can also
   spoil existing records: the activity log names the token and the fields changed, a backup has the old values.
+- A stolen token with a final permission can issue real invoices or write to your clients, up to the daily limit.
+  Give these permissions one by one, restrict the token to the address of the program, and keep the limit low.
 - An address changed by the API is used on the next documents: check the client before you issue.
 - `quotes:read` and `invoices:read` show your prices and who has not paid: give them with the same care.
 
