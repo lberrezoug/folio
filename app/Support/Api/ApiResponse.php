@@ -18,9 +18,12 @@ final class ApiResponse
         return new JsonResponse(['error' => ['code' => $code, 'message' => $message]], $status, $headers);
     }
 
-    public static function abort(int $status, string $code, string $message): never
+    /**
+     * @param  array<string, string>  $headers
+     */
+    public static function abort(int $status, string $code, string $message, array $headers = []): never
     {
-        throw new HttpResponseException(self::error($status, $code, $message));
+        throw new HttpResponseException(self::error($status, $code, $message, $headers));
     }
 
     public static function notFound(): JsonResponse

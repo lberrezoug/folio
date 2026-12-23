@@ -169,7 +169,7 @@ class ReadController extends Controller
 
     public function payments(Request $request): JsonResponse
     {
-        return ApiList::respond($request, $this->ofInvoices(Payment::query(), $request), ApiPayload::payment(...));
+        return ApiList::respond($request, $this->ofInvoices(Payment::query()->with('apiReference'), $request), ApiPayload::payment(...));
     }
 
     public function creditNotes(Request $request): JsonResponse

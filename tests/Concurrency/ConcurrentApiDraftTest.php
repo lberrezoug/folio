@@ -119,3 +119,44 @@ it('adds each task once for 15 simultaneous requests that overlap', function () 
         ->and($mission->tasks()->distinct()->count('position'))->toBe(4)
         ->and(ApiTaskReference::query()->count())->toBe(4);
 })->group('concurrency');
+
+it('issues an invoice once for 10 simultaneous requests, with one number', function () {
+    $invoice = Invoice::factory()->for(Company::factory()->create(['api_sharing' => 'always']))->hasLines(1, ['unit_price' => '1000.00'])->create();
+
+    $answers = simultaneousDrafts("/api/v1/invoices/{$invoice->public_id}/issue", array_fill(0, 10, ['expected_total' => '1000.00']), ApiAbility::InvoiceIssue);
+
+    expect($answers)->toEqual(["200 {$invoice->public_id}" => 10])
+        ->and($invoice->fresh()->number)->toEndWith('-001')
+        ->and(DB::table('document_counters')->where('type', 'invoice')->value('last_number'))->toEqual(1)
+        ->and(DB::table('api_tokens')->value('actions_count'))->toEqual(1);
+})->group('concurrency');
+
+it('never collects more than the invoice with 10 simultaneous payments', function () {
+    $invoice = Invoice::factory()->for(Company::factory()->create(['api_sharing' => 'always']))->hasLines(1, ['unit_price' => '1000.00'])->issued()->create();
+
+    $answers = simultaneousDrafts(
+        "/api/v1/invoices/{$invoice->public_id}/payments",
+        array_map(fn (int $i): array => ['external_reference' => "P-{$i}", 'paid_on' => now()->toDateString(), 'amount' => '400.00', 'method' => 'cash'], range(1, 10)),
+        ApiAbility::PaymentWrites,
+    );
+
+    expect($answers['409'] ?? 0)->toBe(8)->and(array_sum($answers))->toBe(10)
+        ->and(DB::table('payments')->count())->toBe(2)
+        ->and((string) $invoice->fresh()->paid_total)->toBe('800.00')
+        ->and(DB::table('api_tokens')->value('actions_count'))->toEqual(2);
+})->group('concurrency');
+
+it('respects the daily limit under simultaneous requests', function () {
+    $settings = app(ApiSettings::class);
+    $settings->daily_actions = 3;
+    $settings->save();
+    $invoice = Invoice::factory()->for(Company::factory()->create(['api_sharing' => 'always']))->hasLines(1, ['unit_price' => '1000.00'])->issued()->create();
+
+    $answers = simultaneousDrafts(
+        "/api/v1/invoices/{$invoice->public_id}/payments",
+        array_map(fn (int $i): array => ['external_reference' => "P-{$i}", 'paid_on' => now()->toDateString(), 'amount' => '1.00', 'method' => 'cash'], range(1, 10)),
+        ApiAbility::PaymentWrites,
+    );
+
+    expect($answers['429'] ?? 0)->toBe(7)->and(DB::table('payments')->count())->toBe(3);
+})->group('concurrency');

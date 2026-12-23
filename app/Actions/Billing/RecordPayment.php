@@ -22,6 +22,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class RecordPayment
 {
+    /**
+     * @param  array{public_id?: string, api_token_name?: string}  $origin  set when the payment comes from the API: an accounting record cannot be completed afterwards
+     */
     public function handle(
         Invoice $invoice,
         CarbonImmutable $paidOn,
@@ -29,6 +32,7 @@ final class RecordPayment
         PaymentMethod $method,
         ?string $reference = null,
         ?string $attachmentPath = null,
+        array $origin = [],
     ): Payment {
         // Two decimals (exception beyond that): the assigned object stays the one the model re-reads.
         $amount = BigDecimal::of($amount)->toScale(2);
@@ -41,7 +45,7 @@ final class RecordPayment
             throw BillingException::futurePayment();
         }
 
-        return DB::transaction(function () use ($invoice, $paidOn, $amount, $method, $reference, $attachmentPath): Payment {
+        return DB::transaction(function () use ($invoice, $paidOn, $amount, $method, $reference, $attachmentPath, $origin): Payment {
             $current = Invoice::query()->lockForUpdate()->findOrFail($invoice->id);
 
             if ($current->status === InvoiceStatus::Draft) {
@@ -60,6 +64,7 @@ final class RecordPayment
                 'method' => $method,
                 'reference' => $reference,
                 'attachment_path' => $attachmentPath,
+                ...$origin,
             ])->save();
 
             $current->refreshBalance();

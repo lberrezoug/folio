@@ -1,11 +1,13 @@
 <?php
 
 use App\Enums\ApiAbility;
+use App\Http\Controllers\Api\V1\ActionController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\ContactController;
 use App\Http\Controllers\Api\V1\ContractController;
 use App\Http\Controllers\Api\V1\DraftController;
 use App\Http\Controllers\Api\V1\InvoiceController;
+use App\Http\Controllers\Api\V1\PdfController;
 use App\Http\Controllers\Api\V1\ReadController;
 use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Middleware\Api\AuthenticateApiToken;
@@ -68,6 +70,21 @@ Route::middleware(EnsureApiEnabled::class)->group(function () use ($token, $need
         Route::patch('contacts/{contact}', [ContactController::class, 'update'])->middleware($needs(ApiAbility::ContactWrites));
         Route::post('contracts', [ContractController::class, 'store'])->middleware($needs(ApiAbility::ContractDrafts));
         Route::patch('contracts/{contract}', [ContractController::class, 'update'])->middleware($needs(ApiAbility::ContractDrafts));
+    });
+
+    // Actions that cannot be taken back: one permission each, limited per day.
+    Route::prefix('v1')->controller(ActionController::class)->group(function () use ($needs): void {
+        Route::post('quotes/{quote}/issue', 'issueQuote')->middleware($needs(ApiAbility::QuoteIssue));
+        Route::post('quotes/{quote}/refuse', 'refuseQuote')->middleware($needs(ApiAbility::QuoteIssue));
+        Route::post('quotes/{quote}/send', 'sendQuote')->middleware($needs(ApiAbility::QuoteSend));
+        Route::post('quotes/{quote}/accept', 'acceptQuote')->middleware($needs(ApiAbility::QuoteAccept));
+        Route::post('invoices/{invoice}/issue', 'issueInvoice')->middleware($needs(ApiAbility::InvoiceIssue));
+        Route::post('invoices/{invoice}/payments', 'payInvoice')->middleware($needs(ApiAbility::PaymentWrites));
+    });
+
+    Route::prefix('v1')->controller(PdfController::class)->middleware($needs(ApiAbility::Documents))->group(function (): void {
+        Route::get('quotes/{quote}/pdf', 'quote');
+        Route::get('invoices/{invoice}/pdf', 'invoice');
     });
 
     // Everything else under /api, any method: a JSON 404, never the redirect of the web fallback.

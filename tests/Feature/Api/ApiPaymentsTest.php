@@ -73,12 +73,12 @@ it('hides those of a company that is not shared, even by its invoice', function 
     $this->getJson("/api/v1/payments?invoice_id={$hidden->public_id}")->assertJsonCount(0, 'data');
 });
 
-it('has no route that writes a payment or a credit note', function () {
+it('has no route that changes or deletes a payment, nor writes a credit note', function () {
     $invoice = paidInvoice($this->company);
     $payment = Payment::query()->sole();
 
     foreach (['postJson', 'putJson', 'patchJson', 'deleteJson'] as $method) {
-        foreach (['payments', "payments/{$payment->public_id}", 'credit-notes', "invoices/{$invoice->public_id}/payments"] as $path) {
+        foreach (['payments', "payments/{$payment->public_id}", 'credit-notes', "credit-notes/{$payment->public_id}"] as $path) {
             $this->{$method}('/api/v1/'.$path)->assertNotFound();
         }
     }

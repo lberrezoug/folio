@@ -106,6 +106,28 @@ class ApiPage extends Page
                 ->visible(fn (): bool => app(ApiSettings::class)->share_all)
                 ->authorize(fn (): bool => static::canAccess())
                 ->action(fn () => $this->setShareAll(false)),
+            Action::make('dailyLimit')
+                ->label(__('api.daily_limit.action'))
+                ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
+                ->color('gray')
+                ->modalDescription(__('api.daily_limit.modal_description'))
+                ->fillForm(fn (): array => ['daily_actions' => app(ApiSettings::class)->daily_actions])
+                ->schema([
+                    TextInput::make('daily_actions')->label(__('api.daily_limit.field'))
+                        ->integer()->required()->minValue(1)->maxValue(1000),
+                    PasswordConfirmation::field(),
+                ])
+                ->authorize(fn (): bool => static::canAccess())
+                ->action(function (array $data): void {
+                    $settings = app(ApiSettings::class);
+                    $from = $settings->daily_actions;
+                    $settings->daily_actions = (int) $data['daily_actions'];
+                    $settings->save();
+
+                    activity('security')->causedBy(Auth::user())->event('api limit changed')
+                        ->withProperties(['from' => $from, 'to' => $settings->daily_actions])->log('Plafond quotidien de l\'API modifié');
+                    Notification::make()->success()->title(__('api.daily_limit.done'))->send();
+                }),
             Action::make('createToken')
                 ->label(__('api.create.action'))
                 ->icon(Heroicon::OutlinedKey)
@@ -186,6 +208,7 @@ class ApiPage extends Page
 
         return [
             'enabled' => app(ApiSettings::class)->enabled,
+            'dailyActions' => app(ApiSettings::class)->daily_actions,
             'shareAll' => app(ApiSettings::class)->share_all,
             'baseUrl' => url('/api/v1'),
             'tokens' => ApiToken::query()->with('creator')->orderByDesc('id')->get()

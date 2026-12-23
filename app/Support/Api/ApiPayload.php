@@ -180,7 +180,49 @@ final class ApiPayload
             'amount' => (string) $payment->amount,
             'method' => $payment->method->value,
             'reference' => $payment->reference,
+            'external_reference' => $payment->apiReference?->reference,
             'cancelled_at' => self::time($payment->cancelled_at),
+            ...self::dates($payment),
+        ];
+    }
+
+    /**
+     * Answer to an action on a quote: its number, not its amounts.
+     *
+     * @return array<string, mixed>
+     */
+    public static function issuedQuote(SalesDocument $quote): array
+    {
+        return [
+            ...self::quoteReceipt($quote),
+            'number' => $quote->number,
+            'issued_on' => $quote->issued_on?->toDateString(),
+            'valid_until' => $quote->valid_until?->toDateString(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function issuedInvoice(Invoice $invoice): array
+    {
+        return [
+            ...self::invoiceReceipt($invoice),
+            'number' => $invoice->number,
+            'issued_on' => $invoice->issued_on?->toDateString(),
+            'due_on' => $invoice->due_on?->toDateString(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function paymentReceipt(Payment $payment): array
+    {
+        return [
+            'id' => $payment->public_id,
+            'invoice_id' => $payment->invoice->public_id,
+            'external_reference' => $payment->apiReference?->reference,
             ...self::dates($payment),
         ];
     }
