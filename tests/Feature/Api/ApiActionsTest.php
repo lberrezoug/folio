@@ -189,6 +189,22 @@ it('sends a quote to its own contact only, once per reference', function () {
     actionError($this->postJson('/api/v1/quotes/'.actionQuote($this->contact)->public_id.'/send', $body), 409, 'reference_conflict');
 });
 
+it('does not send a text holding template marks, which nobody has read', function () {
+    $this->artisan('folio:templates:import');
+    actionMailAccount();
+    $quote = actionQuote($this->contact);
+    $send = fn (string $reference): TestResponse => $this->postJson("/api/v1/quotes/{$quote->public_id}/send", ['external_reference' => $reference, 'expected_total' => '1500.00']);
+
+    foreach (['Work {{ contact.nom }}', 'Work {% if true %}', 'Work {# x #}'] as $i => $subject) {
+        $quote->update(['subject' => $subject]);
+        actionError($send("S-{$i}"), 409, 'invalid_state');
+    }
+    $quote->update(['subject' => 'Work { 50 % }']);
+    $send('S-9')->assertCreated();
+
+    Mail::assertQueued(SalesDocumentMail::class, 1);
+});
+
 it('sends nothing without an account, a contact or the right total', function () {
     $quote = actionQuote($this->contact);
     $body = ['external_reference' => 'S-1', 'expected_total' => '1500.00'];

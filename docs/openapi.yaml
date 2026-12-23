@@ -939,6 +939,7 @@ paths:
         "415": {$ref: '#/components/responses/E415'}
         "422": {$ref: '#/components/responses/E422'}
         "429": {$ref: '#/components/responses/E429'}
+        "503": {$ref: '#/components/responses/E503'}
   /quotes/{id}/pdf:
     get:
       summary: PDF of a quote
@@ -1018,6 +1019,7 @@ paths:
         "403": {$ref: '#/components/responses/E403'}
         "404": {$ref: '#/components/responses/E404'}
         "409": {$ref: '#/components/responses/E409'}
+        "410": {$ref: '#/components/responses/E410'}
         "413": {$ref: '#/components/responses/E413'}
         "415": {$ref: '#/components/responses/E415'}
         "422": {$ref: '#/components/responses/E422'}
@@ -1163,6 +1165,11 @@ components:
           schema: {$ref: '#/components/schemas/Error'}
     E415:
       description: Wrong Content-Type
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    E503:
+      description: The file could not be stored, or maintenance
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}

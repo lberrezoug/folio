@@ -345,13 +345,14 @@ JSON, in English: `{"error": {"code": "...", "message": "..."}}`.
 | 409 | `reference_conflict` | Reference already used for another record (other company, other quote, other type of invoice) |
 | 409 | `total_mismatch` | Folio computes another total than `expected_total`; nothing was done |
 | 409 | `changed_since` | The record changed since the `revision` sent |
-| 409 | `invalid_state` | Quote refused, mission already prepared, mission not created yet, closed or cancelled, or not prepared through the API for a token without `tasks:write`, contact of the quote moved to another company, quote not accepted, balance invoice already there, deposit invoice still a draft, contract no longer a draft, contact anonymised, price missing, payment over what remains, no contact or e-mail account to send with |
+| 409 | `invalid_state` | Quote refused, mission already prepared, mission not created yet, closed or cancelled, or not prepared through the API for a token without `tasks:write`, contact of the quote moved to another company, quote not accepted, balance invoice already there, deposit invoice still a draft, contract no longer a draft, contact anonymised, price missing, payment over what remains, no contact or e-mail account to send with, template marks in the texts of a quote to send |
 | 410 | `draft_deleted` | The record created with this reference was deleted in Folio |
 | 413 | `payload_too_large` | Body over 512 KB, file over 10 MB |
 | 415 | `unsupported_media_type` | Body not sent as JSON (or as `multipart/form-data` for a signed quote) |
 | 422 | `invalid_parameter` | Bad query parameter or field; the message names it |
 | 429 | `too_many_requests` | 60 requests a minute per token, of which 20 writes, or more than 10 refused attempts a minute from one address (valid tokens are not held back). See `Retry-After` |
 | 429 | `daily_limit` | The token has used its final actions of the day. See `Retry-After` |
+| 503 | `storage_unavailable` | The signed quote could not be stored: try again |
 | 503 | - | Maintenance (update, restore) |
 
 ## Security

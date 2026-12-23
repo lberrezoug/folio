@@ -181,6 +181,7 @@ final class ApiActions
 
         try {
             $message = $this->sendQuote->defaults($current);
+            $this->requirePlainText($message['subject']."\n".$message['body']);
             $this->sendQuote->handle($current, (string) $contact->email, $message['subject'], $message['body']);
         } catch (TemplateRenderException) {
             ApiResponse::abort(409, 'invalid_state', 'The e-mail template of quotes, or the general terms, cannot be used: check them in Folio.');
@@ -315,6 +316,19 @@ final class ApiActions
     {
         if ($document->hasMissingPrice()) {
             ApiResponse::abort(409, 'invalid_state', 'A line has no price yet: complete it in Folio.');
+        }
+    }
+
+    /**
+     * The message goes through the template engine again when it is sent, to fill in the number and
+     * the dates. Any other mark comes from a name or a subject: nobody reads this message first.
+     */
+    private function requirePlainText(string $message): void
+    {
+        $rest = preg_replace('/\{\{ devis\.\w+ \}\}/', '', $message);
+
+        if ($rest === null || preg_match('/\{[\{%#]/', $rest) === 1) {
+            ApiResponse::abort(409, 'invalid_state', 'The subject of the quote or a name holds template marks ({{, {%, {#): send this quote from Folio.');
         }
     }
 

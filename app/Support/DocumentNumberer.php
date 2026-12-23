@@ -57,10 +57,16 @@ final class DocumentNumberer
      * transaction. Under MariaDB, simultaneous creations inside transactions
      * ended in deadlock (gap locks); outside a transaction, the insert
      * holds no lock and next() only has to lock the row.
-     * To call outside a transaction; no effect if the row already exists.
+     * To call outside a transaction; no effect if the row already exists. Does nothing inside one:
+     * an action called by another that prepared first would take a shared lock here, then wait for
+     * the exclusive one in next() -> deadlock between two simultaneous issues.
      */
     public function prepare(NumberedDocument $type): void
     {
+        if (DB::transactionLevel() > 0) {
+            return;
+        }
+
         DB::table('document_counters')->insertOrIgnore([
             'type' => $type->value,
             'year' => CarbonImmutable::now()->year,
