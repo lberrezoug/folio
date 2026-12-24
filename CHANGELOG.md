@@ -4,7 +4,7 @@ All notable changes are listed here, newest first. Versions follow [Semantic Ver
 Each version is also published as a GitHub release and as a Docker image
 (`ghcr.io/lberrezoug/folio:<version>`).
 
-## Unreleased
+## 1.20.0
 
 - API: companies and contacts can be created and changed (`companies:write`, `contacts:write`), and draft contracts
   prepared (`contracts:write`). A change made in Folio since the last read is never overwritten.

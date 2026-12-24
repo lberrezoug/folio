@@ -120,6 +120,11 @@
         }
     },
     "config": {
+        "audit": {
+            "ignore": {
+                "GHSA-84qc-g7hh-cwgg": "openspout ODS and XLSX readers: neither Folio nor Filament reads a spreadsheet (Filament only writes XLSX exports, which Folio does not use). No fixed 4.x exists and Filament requires ^4.23. Remove as soon as Filament accepts a fixed version."
+            }
+        },
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
