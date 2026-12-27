@@ -11,6 +11,7 @@ use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\HtmlString;
 
 class InvoiceInfolist
 {
@@ -46,14 +47,15 @@ class InvoiceInfolist
                                 TableColumn::make(__('sales.fields.total')),
                             ])
                             ->schema([
-                                TextEntry::make('description')->extraAttributes(['class' => 'whitespace-pre-line']),
-                                TextEntry::make('quantity')
+                                TextEntry::make('description')->label(__('sales.fields.description'))
+                                    ->formatStateUsing(fn (string $state): HtmlString => new HtmlString(nl2br(e($state)))),
+                                TextEntry::make('quantity')->label(__('sales.fields.quantity_short'))
                                     ->formatStateUsing(fn (InvoiceLine $record): string => $record->isDeduction() ? '' : $record->displayQuantity()),
-                                TextEntry::make('unit')
+                                TextEntry::make('unit')->label(__('sales.fields.unit'))
                                     ->formatStateUsing(fn (InvoiceLine $record): string => $record->isDeduction() ? '' : $record->unit->getLabel()),
-                                TextEntry::make('unit_price')->placeholder(__('sales.price_missing'))
+                                TextEntry::make('unit_price')->label(__('sales.fields.unit_price'))->placeholder(__('sales.price_missing'))
                                     ->formatStateUsing(fn (InvoiceLine $record): string => $record->isDeduction() ? '' : Money::format($record->unit_price)),
-                                TextEntry::make('total')
+                                TextEntry::make('total')->label(__('sales.fields.total'))
                                     ->formatStateUsing(fn (InvoiceLine $record): string => Money::format($record->total)),
                             ]),
                     ]),

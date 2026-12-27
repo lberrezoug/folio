@@ -12,6 +12,7 @@ use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\HtmlString;
 
 class SalesDocumentInfolist
 {
@@ -52,15 +53,16 @@ class SalesDocumentInfolist
                                 TableColumn::make(__('sales.fields.total')),
                             ])
                             ->schema([
-                                TextEntry::make('description')->extraAttributes(['class' => 'whitespace-pre-line']),
-                                TextEntry::make('quantity')
+                                TextEntry::make('description')->label(__('sales.fields.description'))
+                                    ->formatStateUsing(fn (string $state): HtmlString => new HtmlString(nl2br(e($state)))),
+                                TextEntry::make('quantity')->label(__('sales.fields.quantity_short'))
                                     ->formatStateUsing(fn (SalesDocumentLine $record): string => $record->displayQuantity()),
-                                TextEntry::make('unit'),
-                                TextEntry::make('unit_price')
+                                TextEntry::make('unit')->label(__('sales.fields.unit')),
+                                TextEntry::make('unit_price')->label(__('sales.fields.unit_price'))
                                     // No formatting of an empty state: the placeholder shows instead.
                                     ->placeholder(__('sales.price_missing'))
                                     ->formatStateUsing(fn (SalesDocumentLine $record): string => Money::format($record->unit_price)),
-                                TextEntry::make('total')
+                                TextEntry::make('total')->label(__('sales.fields.total'))
                                     ->formatStateUsing(fn (SalesDocumentLine $record): string => Money::format($record->total)),
                             ]),
                         TextEntry::make('total')->label(__('sales.fields.total'))

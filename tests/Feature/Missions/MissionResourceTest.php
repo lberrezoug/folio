@@ -58,12 +58,12 @@ it('creates a mission from a quote', function () {
 it('shows the services of the quote on the mission, without their prices', function () {
     $this->actingAs(missionOwner());
     $quote = SalesDocument::factory()->has(SalesDocumentLine::factory()->state([
-        'description' => "Audit\nNon compris : les corrections.", 'quantity' => '2', 'unit' => ServiceUnit::Day, 'unit_price' => '77123',
+        'description' => "Audit <b>x</b>\nNon compris : les corrections.", 'quantity' => '2', 'unit' => ServiceUnit::Day, 'unit_price' => '77123',
     ]), 'lines')->create();
     $mission = Mission::factory()->create(['company_id' => $quote->company_id, 'sales_document_id' => $quote->id, 'daily_rate' => null]);
 
     Livewire::test(ViewMission::class, ['record' => $mission->id])
-        ->assertSee('Prestations du devis')->assertSee('Non compris : les corrections.')
+        ->assertSee('Prestations du devis')->assertSeeHtml('Audit &lt;b&gt;x&lt;/b&gt;<br')->assertSee('Non compris : les corrections.')
         ->assertDontSee(Money::format($quote->lines->sole()->unit_price))->assertDontSee(Money::format($quote->lines->sole()->total));
 });
 

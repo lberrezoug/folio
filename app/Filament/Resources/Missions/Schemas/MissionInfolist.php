@@ -11,6 +11,7 @@ use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\HtmlString;
 
 class MissionInfolist
 {
@@ -51,10 +52,11 @@ class MissionInfolist
                                 TableColumn::make(__('sales.fields.unit')),
                             ])
                             ->schema([
-                                TextEntry::make('description')->extraAttributes(['class' => 'whitespace-pre-line']),
-                                TextEntry::make('quantity')
+                                TextEntry::make('description')->label(__('sales.fields.description'))
+                                    ->formatStateUsing(fn (string $state): HtmlString => new HtmlString(nl2br(e($state)))),
+                                TextEntry::make('quantity')->label(__('sales.fields.quantity_short'))
                                     ->formatStateUsing(fn (SalesDocumentLine $record): string => $record->displayQuantity()),
-                                TextEntry::make('unit'),
+                                TextEntry::make('unit')->label(__('sales.fields.unit')),
                             ]),
                     ]),
             ]);

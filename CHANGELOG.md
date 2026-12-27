@@ -9,6 +9,7 @@ Each version is also published as a GitHub release and as a Docker image
 - Quotes, proformas and invoices: picking a service of the catalogue fills in its description under its name, in the
   client's language.
 - Missions: the services of the linked quote are shown on the mission, without their prices.
+- Quote and invoice pages: line breaks of a line are kept, and its labels are translated on a phone.
 
 ## 1.20.0
 
