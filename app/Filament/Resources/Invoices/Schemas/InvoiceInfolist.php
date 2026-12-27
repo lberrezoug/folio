@@ -46,7 +46,7 @@ class InvoiceInfolist
                                 TableColumn::make(__('sales.fields.total')),
                             ])
                             ->schema([
-                                TextEntry::make('description'),
+                                TextEntry::make('description')->extraAttributes(['class' => 'whitespace-pre-line']),
                                 TextEntry::make('quantity')
                                     ->formatStateUsing(fn (InvoiceLine $record): string => $record->isDeduction() ? '' : $record->displayQuantity()),
                                 TextEntry::make('unit')

@@ -3,8 +3,11 @@
 namespace App\Filament\Resources\Missions\Schemas;
 
 use App\Models\Mission;
+use App\Models\SalesDocumentLine;
 use App\Support\Duration;
 use App\Support\Money;
+use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -34,6 +37,25 @@ class MissionInfolist
                         TextEntry::make('ended_on')->label(__('missions.fields.ended_on'))->date('d/m/Y')->placeholder('—'),
                         TextEntry::make('time_total')->label(__('missions.fields.time_total'))
                             ->state(fn (Mission $record): string => Duration::hours((int) $record->timeEntries()->sum('minutes'))),
+                    ]),
+                // Read from the quote, never copied: both always say the same thing. No price here.
+                Section::make(__('missions.sections.services'))
+                    ->description(__('missions.sections.services_help'))
+                    ->collapsible()
+                    ->visible(fn (Mission $record): bool => $record->quote?->lines->isNotEmpty() ?? false)
+                    ->schema([
+                        RepeatableEntry::make('quote.lines')->label(__('missions.sections.services'))->hiddenLabel()
+                            ->table([
+                                TableColumn::make(__('sales.fields.description')),
+                                TableColumn::make(__('sales.fields.quantity_short')),
+                                TableColumn::make(__('sales.fields.unit')),
+                            ])
+                            ->schema([
+                                TextEntry::make('description')->extraAttributes(['class' => 'whitespace-pre-line']),
+                                TextEntry::make('quantity')
+                                    ->formatStateUsing(fn (SalesDocumentLine $record): string => $record->displayQuantity()),
+                                TextEntry::make('unit'),
+                            ]),
                     ]),
             ]);
     }

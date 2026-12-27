@@ -119,7 +119,7 @@ class SalesDocumentForm
                     ->live()
                     ->afterStateUpdated(fn (mixed $state, Set $set, Get $get) => self::fillFromService($state, $set, $get))
                     ->columnSpan(12),
-                Textarea::make('description')->label(__('sales.fields.description'))->required()->rows(2)->columnSpan(12),
+                Textarea::make('description')->label(__('sales.fields.description'))->required()->rows(2)->autosize()->columnSpan(12),
                 TextInput::make('quantity')->label(__('sales.fields.quantity'))
                     ->inputMode('decimal')->required()->default('1')
                     ->rules(['numeric', 'decimal:0,2', 'gt:0', 'lt:100000000'])
@@ -156,7 +156,7 @@ class SalesDocumentForm
         $contact = filled($get('../../contact_id')) ? Contact::query()->find($get('../../contact_id')) : null;
         $company = filled($get('../../company_id')) ? Company::query()->find($get('../../company_id')) : null;
 
-        $set('description', $service->nameIn(Locales::forClient($contact?->locale, $company?->locale)));
+        $set('description', $service->lineTextIn(Locales::forClient($contact?->locale, $company?->locale)));
         $set('unit', $service->unit);
         $set('unit_price', (string) $service->unit_price);
     }

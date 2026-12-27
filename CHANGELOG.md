@@ -4,6 +4,12 @@ All notable changes are listed here, newest first. Versions follow [Semantic Ver
 Each version is also published as a GitHub release and as a Docker image
 (`ghcr.io/lberrezoug/folio:<version>`).
 
+## Unreleased
+
+- Quotes, proformas and invoices: picking a service of the catalogue fills in its description under its name, in the
+  client's language.
+- Missions: the services of the linked quote are shown on the mission, without their prices.
+
 ## 1.20.0
 
 - API: companies and contacts can be created and changed (`companies:write`, `contacts:write`), and draft contracts

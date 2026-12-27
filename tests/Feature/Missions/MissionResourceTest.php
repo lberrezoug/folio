@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Missions\CreateMission;
+use App\Enums\ServiceUnit;
 use App\Enums\TaskStatus;
 use App\Filament\Pages\Settings\ManageMissions;
 use App\Filament\Resources\Missions\MissionResource;
@@ -12,11 +13,14 @@ use App\Filament\Resources\Missions\RelationManagers\ChecklistItemsRelationManag
 use App\Filament\Resources\Missions\RelationManagers\TasksRelationManager;
 use App\Filament\Resources\Missions\RelationManagers\TimeSheetsRelationManager;
 use App\Models\AcceptanceReport;
+use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Mission;
 use App\Models\SalesDocument;
+use App\Models\SalesDocumentLine;
 use App\Models\TimeEntry;
 use App\Settings\MissionSettings;
+use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -49,6 +53,25 @@ it('creates a mission from a quote', function () {
         ->assertHasNoFormErrors();
 
     expect(Mission::query()->firstOrFail()->title)->toBe('Audit réseau');
+});
+
+it('shows the services of the quote on the mission, without their prices', function () {
+    $this->actingAs(missionOwner());
+    $quote = SalesDocument::factory()->has(SalesDocumentLine::factory()->state([
+        'description' => "Audit\nNon compris : les corrections.", 'quantity' => '2', 'unit' => ServiceUnit::Day, 'unit_price' => '77123',
+    ]), 'lines')->create();
+    $mission = Mission::factory()->create(['company_id' => $quote->company_id, 'sales_document_id' => $quote->id, 'daily_rate' => null]);
+
+    Livewire::test(ViewMission::class, ['record' => $mission->id])
+        ->assertSee('Prestations du devis')->assertSee('Non compris : les corrections.')
+        ->assertDontSee(Money::format($quote->lines->sole()->unit_price))->assertDontSee(Money::format($quote->lines->sole()->total));
+});
+
+it('shows no services on a mission without a quote', function () {
+    $this->actingAs(missionOwner());
+    $mission = Mission::factory()->create(['company_id' => Company::factory(), 'sales_document_id' => null]);
+
+    Livewire::test(ViewMission::class, ['record' => $mission->id])->assertDontSee('Prestations du devis');
 });
 
 it('shows a business error on creation', function () {

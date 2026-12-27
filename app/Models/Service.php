@@ -60,6 +60,14 @@ class Service extends Model
     }
 
     /**
+     * What a document line says: the name, then the description on the lines below.
+     */
+    public function lineTextIn(string $locale): string
+    {
+        return trim($this->nameIn($locale)."\n".trim((string) $this->descriptionIn($locale)));
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

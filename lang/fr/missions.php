@@ -52,6 +52,8 @@ return [
     ],
     'sections' => [
         'mission' => 'Mission',
+        'services' => 'Prestations du devis',
+        'services_help' => 'Ce que le client a accepté, repris du devis.',
     ],
     'form' => [
         'draft_quote' => 'Devis brouillon',

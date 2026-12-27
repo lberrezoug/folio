@@ -52,7 +52,7 @@ class SalesDocumentInfolist
                                 TableColumn::make(__('sales.fields.total')),
                             ])
                             ->schema([
-                                TextEntry::make('description'),
+                                TextEntry::make('description')->extraAttributes(['class' => 'whitespace-pre-line']),
                                 TextEntry::make('quantity')
                                     ->formatStateUsing(fn (SalesDocumentLine $record): string => $record->displayQuantity()),
                                 TextEntry::make('unit'),

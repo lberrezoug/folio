@@ -16,7 +16,7 @@ return [
     ],
     'translations' => [
         'section' => 'Autres langues',
-        'help' => 'Nom et description repris sur les devis des clients qui utilisent cette langue. Vide : le nom ci-dessus.',
+        'help' => 'Nom et description repris sur les devis des clients qui utilisent cette langue. Vide : le texte ci-dessus.',
         'name' => 'Nom (:language)',
         'description' => 'Description (:language)',
     ],
