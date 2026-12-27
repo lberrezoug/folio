@@ -125,7 +125,7 @@ it('prefills the quote from an opportunity', function () {
 
 it('copies the catalog service into the line', function () {
     $this->actingAs(User::factory()->withAppAuthentication()->create());
-    $service = Service::factory()->create(['name' => 'Journée de conseil', 'unit' => ServiceUnit::Day, 'unit_price' => '83300']);
+    $service = Service::factory()->create(['name' => 'Journée de conseil', 'description' => null, 'unit' => ServiceUnit::Day, 'unit_price' => '83300']);
     $undoRepeaterFake = Repeater::fake();
 
     Livewire::test(CreateQuote::class)
@@ -138,6 +138,24 @@ it('copies the catalog service into the line', function () {
 
     $undoRepeaterFake();
 });
+
+it('writes the description of the service under its name, in the language of the client', function (?string $locale, string $expected) {
+    $this->actingAs(User::factory()->withAppAuthentication()->create());
+    $company = Company::factory()->create(['locale' => $locale]);
+    $service = Service::factory()->create(['name' => 'Audit', 'description' => "Controle complet.\nNon compris : les corrections.",
+        'translations' => ['en' => ['name' => 'Review', 'description' => "Full check.\nNot included: the fixes."]]]);
+    $undoRepeaterFake = Repeater::fake();
+
+    Livewire::test(CreateQuote::class)
+        ->fillForm(['company_id' => $company->id])
+        ->fillForm(['lines' => [['service_id' => $service->id]]])
+        ->assertSchemaStateSet(['lines.0.description' => $expected]);
+
+    $undoRepeaterFake();
+})->with([
+    'French' => ['fr', "Audit\nControle complet.\nNon compris : les corrections."],
+    'English' => ['en', "Review\nFull check.\nNot included: the fixes."],
+]);
 
 it('issues a draft from its page', function () {
     $this->actingAs(User::factory()->withAppAuthentication()->create());

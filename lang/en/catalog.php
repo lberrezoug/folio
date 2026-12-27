@@ -16,7 +16,7 @@ return [
     ],
     'translations' => [
         'section' => 'Other languages',
-        'help' => 'Name and description used on the quotes of clients who use this language. Empty: the name above.',
+        'help' => 'Name and description used on the quotes of clients who use this language. Empty: the text above.',
         'name' => 'Name (:language)',
         'description' => 'Description (:language)',
     ],

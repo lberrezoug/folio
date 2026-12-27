@@ -8,7 +8,7 @@ Keep the list of your services with their unit and price, so you can pick them i
 
 1. **Sales and invoicing > Catalog**, **Create** button. Fill in the **name**, an optional **description**, the **unit** (flat fee, day, month, hour, session or unit) and the **unit price** in DA.
 2. Leave **Active** ticked to offer it on your documents. Untick it to set it aside without deleting it: it is then no longer offered on quotes.
-3. In **Other languages**, enter if needed the name and description of the service in your clients' language: this text is printed on the quote of a client who uses that language. Empty, the name above is used.
+3. In **Other languages**, enter if needed the name and description of the service in your clients' language: this text is printed on the quote of a client who uses that language. Empty, the text above is used.
 
 ![Catalogue list](captures/catalogue.png)
 
@@ -19,7 +19,7 @@ Keep the list of your services with their unit and price, so you can pick them i
 
 *Use them*
 
-6. On a quote, proforma or invoice line, pick the service: the text (in the client's language), the unit and the price are filled in, and you can edit them on the line.
+6. On a quote, proforma or invoice line, pick the service: the name followed by the description (in the client's language), the unit and the price are filled in, and you can edit them on the line.
 7. The **Active** filter of the list brings back the services you set aside.
 
 **Pitfalls**

@@ -8,7 +8,7 @@ Garder la liste de vos prestations avec leur unité et leur prix, pour les chois
 
 1. **Ventes et facturation → Catalogue**, bouton **Créer**. Renseignez le **libellé**, une **description** facultative, l'**unité** (forfait, jour, mois, heure, séance ou unité) et le **prix unitaire** en DA.
 2. Laissez **Active** cochée pour la proposer sur vos documents. Décochez-la pour la mettre de côté sans la supprimer : elle n'est alors plus proposée sur les devis.
-3. Dans **Autres langues**, saisissez si besoin le nom et la description de la prestation dans la langue de vos clients : c'est ce texte qui s'imprime sur le devis d'un client qui utilise cette langue. Vide, le libellé ci-dessus est repris.
+3. Dans **Autres langues**, saisissez si besoin le nom et la description de la prestation dans la langue de vos clients : c'est ce texte qui s'imprime sur le devis d'un client qui utilise cette langue. Vide, le texte ci-dessus est repris.
 
 ![Liste du catalogue](captures/catalogue.png)
 
@@ -19,7 +19,7 @@ Garder la liste de vos prestations avec leur unité et leur prix, pour les chois
 
 *Les utiliser*
 
-6. Sur une ligne de devis, de proforma ou de facture, choisissez la prestation : le texte (dans la langue du client), l'unité et le prix sont repris, et vous pouvez les modifier sur la ligne.
+6. Sur une ligne de devis, de proforma ou de facture, choisissez la prestation : le nom suivi de la description (dans la langue du client), l'unité et le prix sont repris, et vous pouvez les modifier sur la ligne.
 7. Le filtre **Active** de la liste permet de retrouver les prestations mises de côté.
 
 **Pièges**

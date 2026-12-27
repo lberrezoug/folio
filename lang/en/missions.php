@@ -52,6 +52,8 @@ return [
     ],
     'sections' => [
         'mission' => 'Mission',
+        'services' => 'Services of the quote',
+        'services_help' => 'Taken from the quote linked to the mission.',
     ],
     'form' => [
         'draft_quote' => 'Draft quote',
