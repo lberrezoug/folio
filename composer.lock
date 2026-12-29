@@ -5229,16 +5229,16 @@
         },
         {
             "name": "phpdocumentor/type-resolver",
-            "version": "2.1.0",
+            "version": "2.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpDocumentor/TypeResolver.git",
-                "reference": "dbe2133bb23e2e33a6834f4ed417f24a1b167769"
+                "reference": "9c80abdc54a571f4d7ab5edd7a9e54115a2568f6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpDocumentor/TypeResolver/zipball/dbe2133bb23e2e33a6834f4ed417f24a1b167769",
-                "reference": "dbe2133bb23e2e33a6834f4ed417f24a1b167769",
+                "url": "https://api.github.com/repos/phpDocumentor/TypeResolver/zipball/9c80abdc54a571f4d7ab5edd7a9e54115a2568f6",
+                "reference": "9c80abdc54a571f4d7ab5edd7a9e54115a2568f6",
                 "shasum": ""
             },
             "require": {
@@ -5281,9 +5281,9 @@
             "description": "A PSR-5 based resolver of Class names, Types and Structural Element Names",
             "support": {
                 "issues": "https://github.com/phpDocumentor/TypeResolver/issues",
-                "source": "https://github.com/phpDocumentor/TypeResolver/tree/2.1.0"
+                "source": "https://github.com/phpDocumentor/TypeResolver/tree/2.1.1"
             },
-            "time": "2026-09-27T19:32:54+00:00"
+            "time": "2026-12-26T11:57:00+00:00"
         },
         {
             "name": "phpoption/phpoption",
@@ -7075,16 +7075,16 @@
         },
         {
             "name": "spatie/laravel-settings",
-            "version": "3.10.3",
+            "version": "3.10.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/spatie/laravel-settings.git",
-                "reference": "2de942674bd34271a951a73dafbc281e56be9fc9"
+                "reference": "b4f5516a3234db36afde97f28257b21797f75739"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/spatie/laravel-settings/zipball/2de942674bd34271a951a73dafbc281e56be9fc9",
-                "reference": "2de942674bd34271a951a73dafbc281e56be9fc9",
+                "url": "https://api.github.com/repos/spatie/laravel-settings/zipball/b4f5516a3234db36afde97f28257b21797f75739",
+                "reference": "b4f5516a3234db36afde97f28257b21797f75739",
                 "shasum": ""
             },
             "require": {
@@ -7144,7 +7144,7 @@
             ],
             "support": {
                 "issues": "https://github.com/spatie/laravel-settings/issues",
-                "source": "https://github.com/spatie/laravel-settings/tree/3.10.3"
+                "source": "https://github.com/spatie/laravel-settings/tree/3.10.6"
             },
             "funding": [
                 {
@@ -7156,7 +7156,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-30T13:53:43+00:00"
+            "time": "2026-12-24T12:43:59+00:00"
         },
         {
             "name": "spatie/laravel-signal-aware-command",
