@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Task of a mission. Switching to "faite" dates the completion (today,
@@ -23,7 +24,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $done_on
  * @property int $position
  * @property string $public_id
+ * @property string|null $api_token_name token that added the task, null for one written by hand
  * @property-read Mission $mission
+ * @property-read ApiTaskReference|null $apiReference
  */
 #[Fillable(['title', 'status', 'due_on', 'done_on', 'position'])]
 class MissionTask extends Model
@@ -33,6 +36,7 @@ class MissionTask extends Model
 
     /** @var array<string, mixed> */
     protected $attributes = [
+        'api_token_name' => null,
         'status' => 'todo',
     ];
 
@@ -58,6 +62,14 @@ class MissionTask extends Model
     public function mission(): BelongsTo
     {
         return $this->belongsTo(Mission::class);
+    }
+
+    /**
+     * @return HasOne<ApiTaskReference, $this>
+     */
+    public function apiReference(): HasOne
+    {
+        return $this->hasOne(ApiTaskReference::class, 'task_public_id', 'public_id');
     }
 
     /**

@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $sales_document_id
  * @property string $public_id identifier of the future mission
  * @property string $title
- * @property list<array{id: string, title: string}> $tasks
+ * @property list<array{id: string, title: string, token?: string}> $tasks with the token of those added later
  * @property string $api_token_name
  * @property-read SalesDocument $quote
  */

@@ -2,8 +2,10 @@
 
 use App\Enums\ApiAbility;
 use App\Models\ApiReference;
+use App\Models\ApiTaskReference;
 use App\Models\Company;
 use App\Models\Invoice;
+use App\Models\Mission;
 use App\Models\SalesDocument;
 use App\Models\User;
 use App\Settings\ApiSettings;
@@ -100,4 +102,20 @@ it('creates one balance invoice for 10 simultaneous requests with different refe
 
     expect($answers)->toEqual(["201 {$id}" => 1, '409' => 9])
         ->and(ApiReference::query()->count())->toBe(1);
+})->group('concurrency');
+
+it('adds each task once for 15 simultaneous requests that overlap', function () {
+    $mission = Mission::factory()->for(Company::factory()->create(['api_sharing' => 'always']))->create();
+    $task = fn (int $i): array => ['title' => "Task {$i}", 'external_reference' => "T-{$i}"];
+
+    $answers = simultaneousDrafts(
+        "/api/v1/missions/{$mission->public_id}/tasks",
+        array_map(fn (int $i): array => ['tasks' => [$task($i % 3), $task($i % 3 + 1)]], range(1, 15)),
+        ApiAbility::TaskWrites,
+    );
+
+    expect(array_diff(array_keys($answers), [200, 201]))->toBe([])
+        ->and($mission->tasks()->pluck('title')->sort()->values()->all())->toBe(['Task 0', 'Task 1', 'Task 2', 'Task 3'])
+        ->and($mission->tasks()->distinct()->count('position'))->toBe(4)
+        ->and(ApiTaskReference::query()->count())->toBe(4);
 })->group('concurrency');

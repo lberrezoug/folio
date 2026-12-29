@@ -60,6 +60,13 @@ d'activité. Si vous supprimez un brouillon, la même demande ne le fait pas rev
 Si vous aviez déjà créé une mission à la main sur le devis, Folio n'en ajoute pas une deuxième :
 choisissez **Créer la mission** ou **Supprimer la préparation** sur la fiche du devis.
 
+*Laisser un logiciel écrire des tâches*
+
+Avec **Ajouter et modifier des tâches (écriture)**, le logiciel peut ajouter des tâches à **toute** mission d'une société
+partagée, même créée à la main, et modifier le titre, l'état, l'échéance et la date de fin de toutes ses tâches, y compris
+celles que vous avez écrites. Une tâche ajoutée affiche le nom du jeton. Si vous la supprimez, la même demande ne la fait
+pas revenir. Rien ne change sur une mission clôturée ou annulée.
+
 *Laisser un logiciel écrire des sociétés et des contacts*
 
 Avec **Créer et modifier des sociétés (écriture)** et **Créer et modifier des contacts (écriture)**, le logiciel peut

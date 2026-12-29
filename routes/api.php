@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\ContractController;
 use App\Http\Controllers\Api\V1\DraftController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\ReadController;
+use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Middleware\Api\AuthenticateApiToken;
 use App\Http\Middleware\Api\EnsureApiEnabled;
 use App\Support\Api\ApiResponse;
@@ -46,7 +47,12 @@ Route::middleware(EnsureApiEnabled::class)->group(function () use ($token, $need
     Route::prefix('v1')->controller(DraftController::class)->middleware($needs(ApiAbility::Drafts))->group(function (): void {
         Route::post('quotes', 'quote');
         Route::post('quotes/{quote}/mission', 'mission');
-        Route::patch('tasks/{task}', 'task');
+    });
+
+    Route::prefix('v1')->controller(TaskController::class)->group(function () use ($needs): void {
+        Route::post('missions/{mission}/tasks', 'store')->middleware($needs(ApiAbility::TaskWrites));
+        // Tokens with drafts:write keep what they could already do.
+        Route::patch('tasks/{task}', 'update')->middleware($needs(ApiAbility::TaskWrites).','.ApiAbility::Drafts->value);
     });
 
     Route::prefix('v1')->controller(InvoiceController::class)->middleware($needs(ApiAbility::InvoiceDrafts))->group(function (): void {

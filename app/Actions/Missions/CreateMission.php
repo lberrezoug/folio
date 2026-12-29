@@ -101,7 +101,7 @@ final class CreateMission
 
             foreach ($prepared->tasks ?? [] as $position => $task) {
                 $mission->tasks()->make(['title' => $task['title'], 'position' => $position])
-                    ->forceFill(['public_id' => $task['id']])->save();
+                    ->forceFill(['public_id' => $task['id'], 'api_token_name' => $task['token'] ?? $prepared->api_token_name])->save();
             }
 
             return $mission->load('checklistItems');
