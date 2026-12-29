@@ -12,6 +12,7 @@ Each version is also published as a GitHub release and as a Docker image
 - API: PDF of quotes and invoices (`documents:read`).
 - Payments recorded by the API show the name of the token.
 - Documentation: settings of a proxy such as BunkerWeb for the API.
+- Security: openspout updated to a version without known vulnerabilities.
 
 ## 1.21.0
 
