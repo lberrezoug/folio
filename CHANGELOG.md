@@ -11,6 +11,7 @@ Each version is also published as a GitHub release and as a Docker image
   default, Settings > API) warns the owners when it is reached.
 - API: PDF of quotes and invoices (`documents:read`).
 - Payments recorded by the API show the name of the token.
+- Documentation: settings of a proxy such as BunkerWeb for the API.
 
 ## 1.21.0
 

@@ -262,9 +262,18 @@ These apply to a proxy with a WAF and automatic bans; Caddy alone has none of th
 
 Only if the owner turns the API on (`docs/api.md`). The caller is a program: a bot challenge on
 `/api/` blocks it, and its refused calls (401, 403, 404, 429) count towards automatic bans. Exempt
-`/api/` from the bot challenge only; keep the firewall and the rate limits. Reads use GET;
-preparing drafts uses POST and PATCH with a JSON body, which the proxy must let through. Check with
+`/api/` from the bot challenge only; keep the firewall and the rate limits. Check with
 `/api/v1/status` that `client_ip` is the caller's address and not the proxy's.
+
+Two default settings of BunkerWeb get in the way; change them for the Folio service only:
+
+- `ALLOWED_METHODS`: add `PATCH` (`GET|POST|HEAD|QUERY|PATCH`). Without it, every change through the API is refused with
+  a 405.
+- `INTERCEPTED_ERROR_CODES`: keep `502 504` only. Otherwise the proxy replaces the JSON errors of the API (400, 401, 403,
+  404, 413, 429, 503...) with an HTML page, and the program cannot tell why it was refused.
+
+To check from outside, without a token: `curl -i -X PATCH -H "Content-Type: application/json" -d '{}' https://<domain>/api/v1/tasks/x`
+must answer 401 with a JSON body.
 
 ## 6. Update, rollback, failed migration
 
