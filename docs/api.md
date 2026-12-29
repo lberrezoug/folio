@@ -63,7 +63,8 @@ curl -sS -H "Authorization: Bearer $FOLIO_TOKEN" "$FOLIO_URL/api/v1/status"
 | `POST /api/v1/contracts`, `PATCH /api/v1/contracts/{id}` | `contracts:write` |
 | `POST /api/v1/quotes` | `drafts:write` |
 | `POST /api/v1/quotes/{id}/mission` | `drafts:write` |
-| `PATCH /api/v1/tasks/{id}` | `drafts:write` |
+| `POST /api/v1/missions/{id}/tasks` | `tasks:write` |
+| `PATCH /api/v1/tasks/{id}` | `tasks:write`; with `drafts:write` alone, the state of the tasks of a mission prepared through the API |
 | `POST /api/v1/invoices` | `invoices:write` |
 | `POST /api/v1/quotes/{id}/deposit-invoice` | `invoices:write` |
 | `POST /api/v1/quotes/{id}/balance-invoice` | `invoices:write` |
@@ -86,7 +87,7 @@ each need the permission of the route that returns them. Titles are sent as type
 | contract | `id`, `company_id`, `type` (`contract`, `addendum`, `nda`), `reference`, `title`, `status` (`issued`, `signed`, `cancelled`), `issued_on`, `signed_on`, `starts_on`, `ends_on`, `external_reference`, `url`, `revision`, `created_at`, `updated_at` |
 | contract, one | the same, plus `contact_id`, `quote_id`, `parent_id`, `currency`, `amount`; `status` may be `draft` |
 | mission | `id`, `company_id`, `title`, `status` (`planned`, `in_progress`, `delivered`, `closed`, `cancelled`), `starts_on`, `planned_end_on`, `ended_on`, `external_reference`, `url`, `created_at`, `updated_at` |
-| task | `id`, `mission_id`, `title`, `status` (`todo`, `doing`, `done`), `due_on`, `done_on`, `created_at`, `updated_at` |
+| task | `id`, `mission_id`, `title`, `status` (`todo`, `doing`, `done`), `due_on`, `done_on`, `external_reference`, `created_at`, `updated_at` |
 | quote | `id`, `company_id`, `subject`, `status` (`draft`, `sent`, `accepted`, `refused`, `expired`), `contact_id`, `number`, `issued_on`, `valid_until`, `accepted_at`, `currency`, `total`, `external_reference`, `url`, `mission` (`null`, or its `id` and `state`: `prepared`, `created`), `created_at`, `updated_at` |
 | invoice | `id`, `company_id`, `quote_id`, `type` (`standard`, `deposit`, `balance`, `time_materials`), `subject`, `status` (`draft`, `issued`, `partially_paid`, `paid`, `overdue`, `cancelled`), `contact_id`, `mission_id`, `number`, `issued_on`, `due_on`, `currency`, `total`, `paid_total`, `credited_total`, `remaining`, `external_reference`, `url`, `created_at`, `updated_at` |
 | payment | `id`, `invoice_id`, `paid_on`, `currency`, `amount`, `method` (`transfer`, `cheque`, `cash`), `reference`, `cancelled_at`, `created_at`, `updated_at` |
@@ -226,8 +227,35 @@ issued nor sent.
   user creates the mission, or deletes the preparation, on the page of the quote.
 - One prepared mission per quote; none on a refused quote.
 
-`PATCH /tasks/{id}` takes `{"status": "todo"}`, `"doing"` or `"done"` and nothing else. It works on the
-tasks of a mission prepared through the API, not closed or cancelled.
+### Tasks
+
+With `tasks:write`, a program adds tasks to any mission of a shared company and changes any of its tasks, written in
+Folio or by the API.
+
+```bash
+curl -sS -X POST -H "Authorization: Bearer $FOLIO_TOKEN" -H "Content-Type: application/json" \
+  "$FOLIO_URL/api/v1/missions/7b0c2f0a-0000-4000-8000-000000000000/tasks" \
+  -d '{"tasks": [{"title": "Check the backups", "external_reference": "TASK-1"}]}'
+```
+
+`POST /missions/{id}/tasks` takes 1 to 100 tasks, each with a `title` (255 characters) and an `external_reference`. The
+answer lists the tasks sent, in the same order, with `id`, `title`, `external_reference` and `status`.
+
+- All the new tasks are added, or none. 201 when at least one was added, otherwise 200.
+- A task reference is unique **within its mission**, unlike the other references. One already known returns the
+  existing task, unchanged.
+- If that task was deleted in Folio, it comes back with `status` `deleted` and a `null` title, and is not added again;
+  the other tasks of the request are handled normally. To add it again, use a new reference.
+- It also works on a mission still `prepared`, with the `id` given by `POST /quotes/{id}/mission`: the tasks are created
+  with the mission. The quote is not changed.
+- 409 when there is something to add and the mission is closed or cancelled, or its quote refused.
+
+`PATCH /tasks/{id}` changes the fields you send: `title`, `status` (`todo`, `doing`, `done`), `due_on` and `done_on`;
+`null` clears a date. A task that becomes `done` without `done_on` takes the date of the day; one that is not `done` has no `done_on`.
+409 on a mission closed, cancelled or still `prepared`.
+
+A token with `drafts:write` and not `tasks:write` can only send `status`, for the tasks of a mission prepared through
+the API.
 
 ### Invoices
 
@@ -248,7 +276,7 @@ A creation answers with the record without its amounts, and an issued invoice on
 read `/quotes/{id}` or `/invoices/{id}`, with their own permission, to get everything.
 
 **Repeated requests are safe.** A reference identifies one quote (and, separately, one mission, one invoice, one company, one contact, one contract) in the
-whole of Folio, whatever the token. The first request answers 201; the same reference again answers 200
+whole of Folio, whatever the token; a task reference identifies one task of its mission. The first request answers 201; the same reference again answers 200
 with the existing record, unchanged even if the content sent differs. If the record was deleted in
 Folio, the answer is 410: use a new reference to create it again.
 
@@ -277,7 +305,7 @@ JSON, in English: `{"error": {"code": "...", "message": "..."}}`.
 | 404 | `not_found` | API off, unknown path or method, record unknown or not shared |
 | 409 | `reference_conflict` | Reference already used for another record (other company, other quote, other type of invoice) |
 | 409 | `changed_since` | The record changed since the `revision` sent |
-| 409 | `invalid_state` | Quote refused, mission already prepared, mission not created yet, closed, cancelled or not prepared through the API, contact of the quote moved to another company, quote not accepted, balance invoice already there, deposit invoice still a draft, contract no longer a draft, contact anonymised |
+| 409 | `invalid_state` | Quote refused, mission already prepared, mission not created yet, closed or cancelled, or not prepared through the API for a token without `tasks:write`, contact of the quote moved to another company, quote not accepted, balance invoice already there, deposit invoice still a draft, contract no longer a draft, contact anonymised |
 | 410 | `draft_deleted` | The record created with this reference was deleted in Folio |
 | 413 | `payload_too_large` | Body over 512 KB |
 | 415 | `unsupported_media_type` | Body not sent as JSON |

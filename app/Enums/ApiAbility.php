@@ -17,6 +17,7 @@ enum ApiAbility: string implements HasLabel
     case ContactWrites = 'contacts:write';
     case Engagements = 'engagements:read';
     case Tasks = 'tasks:read';
+    case TaskWrites = 'tasks:write';
     case Contracts = 'contracts:read';
     case ContractDrafts = 'contracts:write';
     case Quotes = 'quotes:read';
@@ -36,6 +37,7 @@ enum ApiAbility: string implements HasLabel
             self::ContactWrites => __('api.abilities.contact_writes'),
             self::Engagements => __('api.abilities.engagements'),
             self::Tasks => __('api.abilities.tasks'),
+            self::TaskWrites => __('api.abilities.task_writes'),
             self::Contracts => __('api.abilities.contracts'),
             self::ContractDrafts => __('api.abilities.contract_drafts'),
             self::Quotes => __('api.abilities.quotes'),

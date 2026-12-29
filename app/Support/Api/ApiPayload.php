@@ -355,7 +355,7 @@ final class ApiPayload
             'url' => $mission instanceof Mission ? self::missionUrl($mission) : self::quoteUrl($quote),
             'tasks' => $mission instanceof Mission
                 ? $mission->tasks()->get()->map(fn (MissionTask $task): array => ['id' => $task->public_id, 'title' => $task->title, 'status' => $task->status->value])->all()
-                : array_map(fn (array $task): array => [...$task, 'status' => 'todo'], $mission->tasks),
+                : array_map(fn (array $task): array => ['id' => $task['id'], 'title' => $task['title'], 'status' => 'todo'], $mission->tasks),
         ];
     }
 
@@ -371,6 +371,7 @@ final class ApiPayload
             'status' => $task->status->value,
             'due_on' => $task->due_on?->toDateString(),
             'done_on' => $task->done_on?->toDateString(),
+            'external_reference' => $task->apiReference?->reference,
             ...self::dates($task),
         ];
     }

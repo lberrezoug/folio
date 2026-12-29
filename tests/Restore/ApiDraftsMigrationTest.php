@@ -45,7 +45,10 @@ it('goes up, down and up again on existing records', function () {
         ...DB::table('credit_notes')->pluck('public_id')->all(),
     ];
     // Settings have their own folder and are rolled back with the rest.
-    $steps = count([...glob(database_path('migrations/2026_12_22_*.php')) ?: [], ...glob(database_path('settings/2026_12_22_*.php')) ?: []]);
+    $steps = count(array_filter(
+        [...glob(database_path('migrations/*.php')) ?: [], ...glob(database_path('settings/*.php')) ?: []],
+        fn (string $file): bool => basename($file) >= '2026_12_22',
+    ));
 
     $this->artisan('migrate', ['--force' => true])->assertSuccessful();
     $first = $identifiers();
@@ -63,6 +66,8 @@ it('goes up, down and up again on existing records', function () {
 
     expect(Schema::hasTable('api_references'))->toBeFalse()
         ->and(Schema::hasTable('prepared_missions'))->toBeFalse()
+        ->and(Schema::hasTable('api_task_references'))->toBeFalse()
+        ->and(Schema::hasColumn('mission_tasks', 'api_token_name'))->toBeFalse()
         ->and(Schema::hasColumn('sales_documents', 'public_id'))->toBeFalse()
         ->and(Schema::hasColumn('missions', 'api_token_name'))->toBeFalse()
         ->and(Schema::hasColumn('companies', 'api_token_name'))->toBeFalse()

@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Enums\TaskStatus;
 use App\Models\Mission;
-use App\Models\MissionTask;
 use App\Models\PreparedMission;
 use App\Models\SalesDocument;
 use App\Support\Api\ApiDrafts;
@@ -14,10 +12,9 @@ use App\Support\Api\ApiReferences;
 use App\Support\Api\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 /**
- * Draft quotes, prepared missions and task states (permission drafts:write).
+ * Draft quotes and prepared missions (permission drafts:write).
  */
 class DraftController extends WriteController
 {
@@ -83,29 +80,5 @@ class DraftController extends WriteController
             },
             fn (string $publicId): JsonResponse => $this->respond(ApiPayload::quoteMission($this->drafts->mission($token, $publicId, $found, $title, $tasks)), 201),
         );
-    }
-
-    public function task(Request $request, string $task): JsonResponse
-    {
-        $status = TaskStatus::from(ApiInput::read($request, ['status'])->choice('status', array_column(TaskStatus::cases(), 'value')));
-
-        if (! Str::isUuid($task)) {
-            return ApiResponse::notFound();
-        }
-
-        $found = MissionTask::query()->where('public_id', $task)
-            ->whereHas('mission.company', $this->shared(...))->first();
-
-        if ($found !== null) {
-            return $this->respond(ApiPayload::task($this->drafts->taskStatus($this->token($request), $found, $status)), 200);
-        }
-
-        // Identifier given out by a preparation: the task exists only with its mission.
-        $waiting = PreparedMission::query()->where('tasks', 'like', '%'.Str::lower($task).'%')
-            ->whereHas('quote.company', $this->shared(...))->exists();
-
-        return $waiting
-            ? ApiResponse::error(409, 'invalid_state', 'The mission is not created yet: its quote is not accepted.')
-            : ApiResponse::notFound();
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Missions\RelationManagers;
 
 use App\Enums\TaskStatus;
+use App\Models\MissionTask;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -53,7 +54,8 @@ class TasksRelationManager extends RelationManager
             ->emptyStateHeading(__('missions.tasks.empty_heading'))
             ->emptyStateDescription(__('missions.tasks.empty_description'))
             ->columns([
-                TextColumn::make('title')->label(__('missions.fields.task'))->searchable(),
+                TextColumn::make('title')->label(__('missions.fields.task'))->searchable()
+                    ->description(fn (MissionTask $record): ?string => $record->api_token_name === null ? null : __('api.origin.by', ['name' => $record->api_token_name])),
                 TextColumn::make('status')->label(__('missions.fields.status'))->badge(),
                 TextColumn::make('due_on')->label(__('missions.fields.due_on'))->date('d/m/Y')->placeholder('—'),
                 TextColumn::make('done_on')->label(__('missions.fields.done_on'))->date('d/m/Y')->placeholder('—'),

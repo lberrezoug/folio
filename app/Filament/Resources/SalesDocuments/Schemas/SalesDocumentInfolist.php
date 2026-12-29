@@ -78,7 +78,12 @@ class SalesDocumentInfolist
                         TextEntry::make('preparedMission.api_token_name')->label(__('api.origin.label'))->badge()->color('info'),
                         TextEntry::make('preparedMission.title')->label(__('missions.fields.title')),
                         TextEntry::make('prepared_tasks')->label(__('missions.tasks.title'))
-                            ->state(fn (SalesDocument $record): array => array_column($record->preparedMission->tasks ?? [], 'title'))
+                            ->state(fn (SalesDocument $record): array => array_map(
+                                // A task may have been added later by another program.
+                                fn (array $task): string => $task['title'].(($task['token'] ?? $record->preparedMission?->api_token_name) === $record->preparedMission?->api_token_name
+                                    ? '' : ' - '.__('api.origin.by', ['name' => $task['token'] ?? ''])),
+                                $record->preparedMission->tasks ?? [],
+                            ))
                             ->listWithLineBreaks()->bulleted(),
                     ]),
                 Section::make(__('sales.infolist.payment_terms_section'))

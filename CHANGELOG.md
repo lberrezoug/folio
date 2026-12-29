@@ -4,6 +4,13 @@ All notable changes are listed here, newest first. Versions follow [Semantic Ver
 Each version is also published as a GitHub release and as a Docker image
 (`ghcr.io/lberrezoug/folio:<version>`).
 
+## 1.21.0
+
+- API: a program holding the new `tasks:write` permission can add tasks to any mission of a shared company, prepared
+  ones included, and change the title, state and dates of any task, whoever wrote it. Existing tokens do not get it.
+- API: tasks return the `external_reference` given by the program that added them.
+- Tasks added by the API show the name of the token.
+
 ## 1.20.1
 
 - Fix: the scheduler container kept one finished process more every minute until it was restarted. The update recreates

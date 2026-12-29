@@ -57,6 +57,13 @@ activity log. If you delete a draft, the same request does not bring it back.
 If you had already created a mission by hand on the quote, Folio does not add a second one: choose
 **Create the mission** or **Delete the preparation** on the quote page.
 
+*Letting a program write tasks*
+
+With **Add and change tasks (write)**, the program can add tasks to **every** mission of a shared company, even one
+created by hand, and change the title, state, due date and end date of all its tasks, including the ones you wrote. A
+task it adds shows the name of the token. If you delete it, the same request does not bring it back. Nothing changes on a
+closed or cancelled mission.
+
 *Letting a program write companies and contacts*
 
 With **Create and change companies (write)** and **Create and change contacts (write)**, the program can add records

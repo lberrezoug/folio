@@ -113,7 +113,7 @@ class ReadController extends Controller
         }
 
         $since = ApiList::since($request);
-        $query = MissionTask::query()->with('mission')->where('mission_id', $found->id)
+        $query = MissionTask::query()->with(['mission', 'apiReference'])->where('mission_id', $found->id)
             ->when($since, fn (Builder $q, CarbonImmutable $date) => $q->where('updated_at', '>=', $date));
 
         return ApiList::respond($request, $query, ApiPayload::task(...));

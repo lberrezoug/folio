@@ -6,6 +6,7 @@ use App\Models\AcceptanceReport;
 use App\Models\ActiveSession;
 use App\Models\ApiReference;
 use App\Models\ApiRemoval;
+use App\Models\ApiTaskReference;
 use App\Models\ApiToken;
 use App\Models\Company;
 use App\Models\Contact;
@@ -126,6 +127,7 @@ final class FullDataExport
         // Access tokens and their bookkeeping: no use outside this installation.
         ApiReference::class,
         ApiRemoval::class,
+        ApiTaskReference::class,
         ApiToken::class,
         UserDevice::class,
     ];

@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Bearer token of the Authorization header, nothing else: no session, no cookie, no query
- * parameter. Optional parameter: the permission the route needs.
+ * parameter. Optional parameters: the permission the route needs, or several when any of them will do.
  */
 class AuthenticateApiToken
 {
@@ -21,7 +21,7 @@ class AuthenticateApiToken
 
     public function __construct(private readonly ApiTokens $tokens) {}
 
-    public function handle(Request $request, Closure $next, ?string $ability = null): Response
+    public function handle(Request $request, Closure $next, string ...$abilities): Response
     {
         $plain = $request->bearerToken();
         $token = $plain === null ? null : $this->tokens->find($plain);
@@ -43,12 +43,14 @@ class AuthenticateApiToken
 
         $this->tokens->touch($token);
 
-        if ($ability !== null && ! $token->can(ApiAbility::from($ability))) {
-            return ApiResponse::error(403, 'missing_permission', "This token lacks the {$ability} permission.");
+        $held = array_filter(array_map(ApiAbility::from(...), $abilities), $token->can(...));
+
+        if ($abilities !== [] && $held === []) {
+            return ApiResponse::error(403, 'missing_permission', 'This token lacks the '.implode(' or ', $abilities).' permission.');
         }
 
         // Writes have a lower limit of their own, on top of the general one.
-        if ($ability !== null && ApiAbility::from($ability)->writes() && RateLimiter::hit('api-write:'.$token->id) > (int) config('folio.api.writes_per_minute')) {
+        if (array_filter($held, fn (ApiAbility $ability): bool => $ability->writes()) !== [] && RateLimiter::hit('api-write:'.$token->id) > (int) config('folio.api.writes_per_minute')) {
             return ApiResponse::tooManyRequests(RateLimiter::availableIn('api-write:'.$token->id));
         }
 

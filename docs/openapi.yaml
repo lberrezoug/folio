@@ -470,6 +470,43 @@ paths:
         "404": {$ref: '#/components/responses/E404'}
         "422": {$ref: '#/components/responses/E422'}
         "429": {$ref: '#/components/responses/E429'}
+    post:
+      summary: Add tasks to a mission, prepared or created
+      description: "Permission tasks:write. All the new tasks or none; a known reference returns its task, unchanged."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NewTasks'}
+      responses:
+        "200":
+          description: Every reference is already known
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/SentTask'}}
+        "201":
+          description: At least one task was added
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/SentTask'}}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "409": {$ref: '#/components/responses/E409'}
+        "413": {$ref: '#/components/responses/E413'}
+        "415": {$ref: '#/components/responses/E415'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
   /quotes:
     get:
       summary: Quotes, drafts included
@@ -749,15 +786,16 @@ paths:
         "429": {$ref: '#/components/responses/E429'}
   /tasks/{id}:
     patch:
-      summary: Change the state of a task of a mission prepared through the API
-      description: "Permission drafts:write."
+      summary: Change a task
+      description: >-
+        Permission tasks:write. With drafts:write alone: status only, for the tasks of a mission prepared through the API.
       parameters:
         - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/TaskState'}
+            schema: {$ref: '#/components/schemas/TaskChange'}
       responses:
         "200":
           description: OK
@@ -1204,7 +1242,7 @@ components:
     Task:
       type: object
       additionalProperties: false
-      required: [id, mission_id, title, status, due_on, done_on, created_at, updated_at]
+      required: [id, mission_id, title, status, due_on, done_on, external_reference, created_at, updated_at]
       properties:
         id: {type: string, format: uuid}
         mission_id: {type: string, format: uuid}
@@ -1212,6 +1250,7 @@ components:
         status: {type: string, enum: [todo, doing, done]}
         due_on: {type: [string, 'null'], format: date}
         done_on: {type: [string, 'null'], format: date}
+        external_reference: {type: [string, 'null'], description: Unique within the mission.}
         created_at: {type: [string, 'null'], format: date-time}
         updated_at: {type: [string, 'null'], format: date-time}
     Payment:
@@ -1384,12 +1423,40 @@ components:
         title: {type: string, minLength: 1, maxLength: 255}
         external_reference: {type: string, maxLength: 100, pattern: '^[A-Za-z0-9._:/-]+$'}
         tasks: {type: array, minItems: 1, maxItems: 100, items: {type: string, minLength: 1, maxLength: 255}}
-    TaskState:
+    TaskChange:
       type: object
       additionalProperties: false
-      required: [status]
+      minProperties: 1
       properties:
+        title: {type: string, minLength: 1, maxLength: 255}
         status: {type: string, enum: [todo, doing, done]}
+        due_on: {type: [string, 'null'], format: date}
+        done_on: {type: [string, 'null'], format: date, description: Only for a task that is done.}
+    NewTasks:
+      type: object
+      additionalProperties: false
+      required: [tasks]
+      properties:
+        tasks:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [title, external_reference]
+            properties:
+              title: {type: string, minLength: 1, maxLength: 255}
+              external_reference: {type: string, maxLength: 100, pattern: '^[A-Za-z0-9._:/-]+$', description: Different for each task of the mission.}
+    SentTask:
+      type: object
+      additionalProperties: false
+      required: [id, title, external_reference, status]
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: [string, 'null'], description: Null when the task was deleted.}
+        external_reference: {type: string}
+        status: {type: string, enum: [todo, doing, done, deleted]}
     Deletion:
       type: object
       additionalProperties: false
@@ -1407,7 +1474,7 @@ components:
         api_version: {type: string}
         server_time: {type: string, format: date-time}
         dataset_id: {type: string, format: uuid}
-        permissions: {type: array, items: {type: string, enum: ['companies:read', 'companies:details', 'companies:write', 'contacts:read', 'contacts:details', 'contacts:write', 'engagements:read', 'tasks:read', 'contracts:read', 'contracts:write', 'quotes:read', 'drafts:write', 'invoices:read', 'invoices:write', 'payments:read']}}
+        permissions: {type: array, items: {type: string, enum: ['companies:read', 'companies:details', 'companies:write', 'contacts:read', 'contacts:details', 'contacts:write', 'engagements:read', 'tasks:read', 'tasks:write', 'contracts:read', 'contracts:write', 'quotes:read', 'drafts:write', 'invoices:read', 'invoices:write', 'payments:read']}}
         token_expires_at: {type: string, format: date-time}
         client_ip: {type: [string, 'null']}
     Meta:
