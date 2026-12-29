@@ -4,6 +4,11 @@ All notable changes are listed here, newest first. Versions follow [Semantic Ver
 Each version is also published as a GitHub release and as a Docker image
 (`ghcr.io/lberrezoug/folio:<version>`).
 
+## 1.20.1
+
+- Fix: the scheduler container kept one finished process more every minute until it was restarted. The update recreates
+  the container, which clears those already there.
+
 ## 1.20.0
 
 - API: companies and contacts can be created and changed (`companies:write`, `contacts:write`), and draft contracts

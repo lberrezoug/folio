@@ -10,6 +10,8 @@ services:
     build:
       context: docker/php
     working_dir: /var/www/html
+    # Reaps the background tasks of a scheduler started by hand.
+    init: true
     volumes:
       - ./:/var/www/html
     environment:

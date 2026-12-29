@@ -37,6 +37,9 @@ services:
   scheduler:
     <<: *folio
     container_name: folio-scheduler
+    # Background tasks outlive the command that starts them: without an init process,
+    # each one stays as a zombie for ever.
+    init: true
     command: ["scheduler"]
     depends_on:
       web:
