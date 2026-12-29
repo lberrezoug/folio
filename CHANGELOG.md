@@ -16,7 +16,9 @@ Each version is also published as a GitHub release and as a Docker image
   client's language.
 - Missions: the services of the linked quote are shown on the mission, without their prices.
 - Quote and invoice pages: line breaks of a line are kept, and its labels are translated on a phone.
-- Security: carbon and eloquent-power-joins updated to versions without known vulnerabilities.
+- Security: Livewire 4.4.14 closes a critical vulnerability of the interface (remote code execution). Update without
+  delay. carbon, commonmark, eloquent-power-joins, email-validator, html5, openspout, php-generator and nette/utils are
+  updated too.
 
 ## 1.19.0
 
