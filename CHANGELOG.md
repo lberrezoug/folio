@@ -4,13 +4,6 @@ All notable changes are listed here, newest first. Versions follow [Semantic Ver
 Each version is also published as a GitHub release and as a Docker image
 (`ghcr.io/lberrezoug/folio:<version>`).
 
-## Unreleased
-
-- Quotes, proformas and invoices: picking a service of the catalogue fills in its description under its name, in the
-  client's language.
-- Missions: the services of the linked quote are shown on the mission, without their prices.
-- Quote and invoice pages: line breaks of a line are kept, and its labels are translated on a phone.
-
 ## 1.20.0
 
 - API: companies and contacts can be created and changed (`companies:write`, `contacts:write`), and draft contracts
@@ -19,6 +12,11 @@ Each version is also published as a GitHub release and as a Docker image
   contracts (amount), and for payments and credit notes. Existing tokens do not get them.
 - API: quotes and invoices accept and return a contact.
 - Settings > API: "Share every company", off by default, shares prospects too.
+- Quotes, proformas and invoices: picking a service of the catalogue fills in its description under its name, in the
+  client's language.
+- Missions: the services of the linked quote are shown on the mission, without their prices.
+- Quote and invoice pages: line breaks of a line are kept, and its labels are translated on a phone.
+- Security: carbon and eloquent-power-joins updated to versions without known vulnerabilities.
 
 ## 1.19.0
 
