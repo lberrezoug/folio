@@ -254,6 +254,5 @@ it('has no route that changes or deletes an invoice', function () {
 
     foreach (['putJson', 'patchJson', 'deleteJson', 'postJson'] as $method) {
         $this->{$method}("/api/v1/invoices/{$invoice->public_id}")->assertNotFound();
-        $this->{$method}("/api/v1/invoices/{$invoice->public_id}/issue")->assertNotFound();
     }
 });

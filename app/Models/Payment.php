@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Casts\AsBigDecimal;
 use App\Enums\PaymentMethod;
 use App\Exceptions\LockedDocumentException;
+use App\Models\Concerns\HasApiReference;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
 use Brick\Math\BigDecimal;
@@ -30,17 +31,24 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $cancelled_at
  * @property string|null $cancellation_reason
  * @property string $public_id
+ * @property string|null $api_token_name token that recorded the payment through the API
+ * @property-read ApiReference|null $apiReference
  * @property-read Invoice $invoice
  */
 class Payment extends Model
 {
     /** @use HasFactory<PaymentFactory> */
-    use HasFactory, HasPublicId, LogsModelActivity;
+    use HasApiReference, HasFactory, HasPublicId, LogsModelActivity;
 
     private const CANCELLATION_ATTRIBUTES = ['cancelled_at', 'cancellation_reason', 'updated_at'];
 
     /** @var list<string> */
     protected array $sensitiveAttributes = [];
+
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'api_token_name' => null,
+    ];
 
     protected static function booted(): void
     {
@@ -60,6 +68,11 @@ class Payment extends Model
     public function label(): string
     {
         return 'Le paiement du '.$this->paid_on->format('d/m/Y');
+    }
+
+    public function apiType(): string
+    {
+        return 'payment';
     }
 
     public function isCancelled(): bool

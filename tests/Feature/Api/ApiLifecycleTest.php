@@ -124,3 +124,7 @@ it('has a command to close the API after a database loaded by hand', function ()
         ->and($settings->enabled)->toBeFalse()
         ->and($settings->dataset_id)->not->toBe($dataset);
 });
+
+it('runs on a disk of its own, never on the private files of this instance', function () {
+    expect(Storage::disk('local')->path(''))->toStartWith(storage_path('framework/testing'));
+});

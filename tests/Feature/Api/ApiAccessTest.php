@@ -134,6 +134,7 @@ it('requires the permission of each route', function () {
         ApiAbility::ContactDetails->value => ["/api/v1/contacts/{$contact->public_id}/details"],
         ApiAbility::Contracts->value => ["/api/v1/contracts/{$contract->public_id}"],
         ApiAbility::Payments->value => ['/api/v1/payments', '/api/v1/credit-notes'],
+        ApiAbility::Documents->value => ["/api/v1/quotes/{$mission->quote->public_id}/pdf", "/api/v1/invoices/{$invoice->public_id}/pdf"],
         ApiAbility::Contacts->value => ['/api/v1/contacts', "/api/v1/companies/{$company->public_id}/contacts"],
         ApiAbility::Engagements->value => ['/api/v1/contracts', '/api/v1/missions', "/api/v1/missions/{$mission->public_id}"],
         ApiAbility::Tasks->value => ["/api/v1/missions/{$mission->public_id}/tasks"],

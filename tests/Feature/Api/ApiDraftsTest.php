@@ -174,7 +174,7 @@ it('has no other write route', function () {
 
     foreach (['putJson', 'patchJson', 'deleteJson', 'postJson'] as $method) {
         $this->{$method}("/api/v1/quotes/{$quote->public_id}")->assertNotFound();
-        $this->{$method}("/api/v1/quotes/{$quote->public_id}/issue")->assertNotFound();
+        $this->{$method}("/api/v1/quotes/{$quote->public_id}/nothing")->assertNotFound();
     }
     $this->deleteJson('/api/v1/tasks/'.Str::uuid())->assertNotFound();
 });

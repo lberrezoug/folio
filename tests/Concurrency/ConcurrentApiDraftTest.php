@@ -38,16 +38,18 @@ afterEach(function () {
 /**
  * Sends the bodies to the path at the same instant; returns the answers ("status id") counted.
  *
+ * @param  string|list<string>  $path  the same for all, or one per body
  * @param  list<array<string, mixed>>  $bodies
  * @return array<string, int>
  */
-function simultaneousDrafts(string $path, array $bodies, ApiAbility $ability): array
+function simultaneousDrafts(string|array $path, array $bodies, ApiAbility $ability, int $tokens = 1): array
 {
     Mail::fake();
     $settings = app(ApiSettings::class);
     $settings->enabled = true;
     $settings->save();
-    $issued = app(ApiTokens::class)->issue(User::factory()->create(), 'Test client', [$ability]);
+    $owner = User::factory()->create();
+    $plain = array_map(fn (): string => app(ApiTokens::class)->issue($owner, 'Test client', [$ability])->plainText, range(1, $tokens));
 
     $connection = (string) config('database.default');
     $database = (array) config("database.connections.{$connection}");
@@ -61,15 +63,14 @@ function simultaneousDrafts(string $path, array $bodies, ApiAbility $ability): a
         'DB_PASSWORD' => (string) $database['password'],
         'CACHE_STORE' => 'array',
         'QUEUE_CONNECTION' => 'sync',
-        'FOLIO_TEST_TOKEN' => $issued->plainText,
         'FOLIO_TEST_SEAL' => (string) config('folio.api.seal_path'),
     ];
     $startAt = (string) (microtime(true) + 4);
 
-    $results = Process::pool(function (Pool $pool) use ($path, $bodies, $env, $startAt): void {
-        foreach ($bodies as $body) {
-            $pool->path(base_path())->env($env)->timeout(60)
-                ->command([PHP_BINARY, 'tests/Support/create-api-draft.php', $path, (string) json_encode($body), $startAt]);
+    $results = Process::pool(function (Pool $pool) use ($path, $bodies, $env, $startAt, $plain): void {
+        foreach ($bodies as $i => $body) {
+            $pool->path(base_path())->env([...$env, 'FOLIO_TEST_TOKEN' => $plain[$i % count($plain)]])->timeout(60)
+                ->command([PHP_BINARY, 'tests/Support/create-api-draft.php', is_array($path) ? $path[$i] : $path, (string) json_encode($body), $startAt]);
         }
     })->start()->wait();
 
@@ -118,4 +119,62 @@ it('adds each task once for 15 simultaneous requests that overlap', function () 
         ->and($mission->tasks()->pluck('title')->sort()->values()->all())->toBe(['Task 0', 'Task 1', 'Task 2', 'Task 3'])
         ->and($mission->tasks()->distinct()->count('position'))->toBe(4)
         ->and(ApiTaskReference::query()->count())->toBe(4);
+})->group('concurrency');
+
+it('issues an invoice once for 10 simultaneous requests, with one number', function () {
+    $invoice = Invoice::factory()->for(Company::factory()->create(['api_sharing' => 'always']))->hasLines(1, ['unit_price' => '1000.00'])->create();
+
+    $answers = simultaneousDrafts("/api/v1/invoices/{$invoice->public_id}/issue", array_fill(0, 10, ['expected_total' => '1000.00']), ApiAbility::InvoiceIssue);
+
+    expect($answers)->toEqual(["200 {$invoice->public_id}" => 10])
+        ->and($invoice->fresh()->number)->toEndWith('-001')
+        ->and(DB::table('document_counters')->where('type', 'invoice')->value('last_number'))->toEqual(1)
+        ->and(DB::table('api_tokens')->value('actions_count'))->toEqual(1);
+})->group('concurrency');
+
+it('never collects more than the invoice with 10 simultaneous payments', function () {
+    $invoice = Invoice::factory()->for(Company::factory()->create(['api_sharing' => 'always']))->hasLines(1, ['unit_price' => '1000.00'])->issued()->create();
+
+    $answers = simultaneousDrafts(
+        "/api/v1/invoices/{$invoice->public_id}/payments",
+        array_map(fn (int $i): array => ['external_reference' => "P-{$i}", 'paid_on' => now()->toDateString(), 'amount' => '400.00', 'method' => 'cash'], range(1, 10)),
+        ApiAbility::PaymentWrites,
+    );
+
+    expect($answers['409'] ?? 0)->toBe(8)->and(array_sum($answers))->toBe(10)
+        ->and(DB::table('payments')->count())->toBe(2)
+        ->and((string) $invoice->fresh()->paid_total)->toBe('800.00')
+        ->and(DB::table('api_tokens')->value('actions_count'))->toEqual(2);
+})->group('concurrency');
+
+it('respects the daily limit under simultaneous requests', function () {
+    $settings = app(ApiSettings::class);
+    $settings->daily_actions = 3;
+    $settings->save();
+    $invoice = Invoice::factory()->for(Company::factory()->create(['api_sharing' => 'always']))->hasLines(1, ['unit_price' => '1000.00'])->issued()->create();
+
+    $answers = simultaneousDrafts(
+        "/api/v1/invoices/{$invoice->public_id}/payments",
+        array_map(fn (int $i): array => ['external_reference' => "P-{$i}", 'paid_on' => now()->toDateString(), 'amount' => '1.00', 'method' => 'cash'], range(1, 10)),
+        ApiAbility::PaymentWrites,
+    );
+
+    expect($answers['429'] ?? 0)->toBe(7)->and(DB::table('payments')->count())->toBe(3);
+})->group('concurrency');
+
+it('issues 30 different invoices at once, each with its own number', function () {
+    $company = Company::factory()->create(['api_sharing' => 'always']);
+    $invoices = Invoice::factory()->count(30)->for($company)->hasLines(1, ['unit_price' => '1000.00'])->create();
+
+    $answers = simultaneousDrafts(
+        $invoices->map(fn (Invoice $invoice): string => "/api/v1/invoices/{$invoice->public_id}/issue")->all(),
+        array_fill(0, 30, ['expected_total' => '1000.00']),
+        ApiAbility::InvoiceIssue,
+        // One token each: with a single one, its own lock would put them in a queue.
+        tokens: 30,
+    );
+    $numbers = Invoice::query()->orderBy('number')->pluck('number')->map(fn (?string $number): int => (int) substr((string) $number, -3))->all();
+
+    expect(array_keys($answers))->each->toStartWith('200 ')
+        ->and($numbers)->toBe(range(1, 30));
 })->group('concurrency');

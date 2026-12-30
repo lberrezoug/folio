@@ -1,8 +1,8 @@
 **À quoi ça sert**
 
 L'API permet à un autre logiciel de lire vos clients, pour ne pas les ressaisir. Il peut aussi
-préparer des brouillons, si vous l'autorisez. Folio reste la référence : l'autre logiciel n'émet,
-n'envoie, n'accepte et ne supprime jamais rien.
+préparer des brouillons, si vous l'autorisez. Folio reste la référence : l'autre logiciel ne supprime
+jamais rien, et n'émet, n'envoie, n'accepte ou n'encaisse qu'avec des permissions prévues pour cela.
 
 **Étapes**
 
@@ -35,8 +35,9 @@ est aussi révoqué définitivement si le compte qui l'a créé est désactivé 
 | Détails des contacts | téléphone, signataire, contact de facturation, langue |
 | Contrats, avec les montants | un contrat complet, brouillons compris |
 | Paiements et avoirs | date, montant, mode, référence ; numéro, montant et motif d'un avoir |
+| PDF des devis et des factures | le document tel que vous l'imprimez, brouillons compris |
 
-Jamais envoyés : notes, fichiers, comptes utilisateurs, demandes entrantes. Attention : un
+Jamais envoyés : notes, fichiers joints, comptes utilisateurs, demandes entrantes. Attention : un
 montant saisi dans un titre ou un objet part avec lui.
 
 *Laisser un logiciel préparer des brouillons*
@@ -76,6 +77,17 @@ choix de partage et les factures émises ne sont jamais touchés. Le journal d'a
 modifiés.
 
 **Préparer des contrats brouillons (écriture)** crée des brouillons : vous joignez le document et émettez le contrat.
+
+*Actions définitives*
+
+Certaines permissions portent la mention **(définitif)** : émettre ou refuser un devis, l'envoyer, l'accepter avec le
+document signé, émettre une facture, enregistrer un paiement. Ce qu'elles font ne se reprend pas ; une facture émise ne
+se corrige que par un avoir. Accordez-les une par une, seulement à un logiciel de confiance, et indiquez son adresse IP.
+
+- Le logiciel doit annoncer le total attendu : si Folio en trouve un autre, rien n'est émis.
+- Un devis n'est envoyé qu'à son propre contact, avec votre modèle.
+- **Plafond quotidien** : 50 actions définitives par jeton et par jour. Modifiez-le sur la page API. Quand un jeton
+  l'atteint, les actions suivantes attendent le lendemain et vous recevez un e-mail.
 
 *Quelles sociétés*
 

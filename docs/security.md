@@ -150,10 +150,13 @@ Details in `docs/api.md`.
   holds fingerprints only, useless without the seal file); a restore or a data reset destroys
   the tokens and turns the API off.
 - Each kind of data has its permission: tax identifiers and addresses (`companies:details`), phones
-  (`contacts:details`), amounts (`quotes:read`, `invoices:read`, `contracts:read`, `payments:read`). Notes and files
-  never leave.
+  (`contacts:details`), amounts (`quotes:read`, `invoices:read`, `contracts:read`, `payments:read`). Notes and
+  attached files never leave; the PDF of quotes and invoices needs `documents:read`.
 - Writing needs a permission ending in `:write`. Documents are limited to drafts (`App\Support\Api\ApiDrafts`,
-  `ApiInvoices`): no issue, e-mail, acceptance or deletion, no change to an issued document. Companies and contacts
+  `ApiInvoices`): no deletion, no change to an issued document. Final actions (`ApiActions`: issue,
+  refuse, send, accept, collect) have one permission each, go through the same actions as the panel, require the
+  expected total, and are limited per token and per day; the owners are told when the limit is reached. A quote is
+  sent to its own contact only. The signed file is checked by content and stored under a UUID on the private disk. Companies and contacts
   can be changed (`ApiRecords`), never over a change made since the client read them; the log names the fields, not
   the values. Bodies are JSON, bounded, with known fields only (`App\Support\Api\ApiInput`); template
   marks are refused, since texts end up in e-mails rendered by the template engine.

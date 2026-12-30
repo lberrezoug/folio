@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $reference
  * @property string $public_id
  * @property string $token_name
+ * @property string|null $target public identifier of the record the request was about, if not its own
  */
 class ApiReference extends Model
 {

@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable $expires_at
  * @property CarbonImmutable|null $last_used_at
  * @property CarbonImmutable|null $revoked_at
+ * @property CarbonImmutable|null $actions_on day of the count below
+ * @property int $actions_count
  * @property-read User|null $creator
  */
 class ApiToken extends Model
@@ -50,6 +52,7 @@ class ApiToken extends Model
     {
         return [
             'abilities' => 'array',
+            'actions_on' => 'immutable_date',
             'allowed_ips' => 'array',
             'expires_at' => 'immutable_datetime',
             'last_used_at' => 'immutable_datetime',

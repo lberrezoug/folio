@@ -1,8 +1,8 @@
 **What it is for**
 
 The API lets another program read your clients, so that you do not type them twice. It can
-also prepare drafts, if you allow it. Folio stays the reference: the other program never issues, sends,
-accepts or deletes anything.
+also prepare drafts, if you allow it. Folio stays the reference: the other program never deletes
+anything, and issues, sends, accepts or collects only with permissions made for that.
 
 **Steps**
 
@@ -33,8 +33,9 @@ for good if the account that created it is disabled or is no longer an owner.
 | Contact details | phone, signatory, billing contact, language |
 | Contracts, with amounts | one contract in full, drafts included |
 | Payments and credit notes | date, amount, method, reference; number, amount and reason of a credit note |
+| PDF of quotes and invoices | the document as you print it, drafts included |
 
-Never sent: notes, files, user accounts, inbound requests. Take care with titles: an amount typed
+Never sent: notes, attached files, user accounts, inbound requests. Take care with titles: an amount typed
 into a title or a subject is sent with it.
 
 *Letting a program prepare drafts*
@@ -72,6 +73,17 @@ read it, its change is refused: yours stays. Notes, the sharing choice and issue
 activity log shows the token and the fields changed.
 
 **Prepare draft contracts (write)** creates drafts: you attach the document and issue the contract.
+
+*Final actions*
+
+Some permissions are marked **(final)**: issuing or refusing a quote, sending it, accepting it with the signed document,
+issuing an invoice, recording a payment. What they do cannot be taken back; an issued invoice is corrected only by a
+credit note. Give them one by one, only to a program you trust, and fill in its IP address.
+
+- The program must announce the total it expects: if Folio finds another one, nothing is issued.
+- A quote is sent only to its own contact, with your template.
+- **Daily limit**: 50 final actions per token and per day. Change it on the API page. When a token reaches it, the next
+  actions wait for the next day and you receive an e-mail.
 
 *Which companies*
 

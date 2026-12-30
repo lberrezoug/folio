@@ -22,9 +22,15 @@ enum ApiAbility: string implements HasLabel
     case ContractDrafts = 'contracts:write';
     case Quotes = 'quotes:read';
     case Drafts = 'drafts:write';
+    case QuoteIssue = 'quotes:issue';
+    case QuoteSend = 'quotes:send';
+    case QuoteAccept = 'quotes:accept';
     case Invoices = 'invoices:read';
     case InvoiceDrafts = 'invoices:write';
+    case InvoiceIssue = 'invoices:issue';
     case Payments = 'payments:read';
+    case PaymentWrites = 'payments:write';
+    case Documents = 'documents:read';
 
     public function getLabel(): string
     {
@@ -42,9 +48,15 @@ enum ApiAbility: string implements HasLabel
             self::ContractDrafts => __('api.abilities.contract_drafts'),
             self::Quotes => __('api.abilities.quotes'),
             self::Drafts => __('api.abilities.drafts'),
+            self::QuoteIssue => __('api.abilities.quote_issue'),
+            self::QuoteSend => __('api.abilities.quote_send'),
+            self::QuoteAccept => __('api.abilities.quote_accept'),
             self::Invoices => __('api.abilities.invoices'),
             self::InvoiceDrafts => __('api.abilities.invoice_drafts'),
+            self::InvoiceIssue => __('api.abilities.invoice_issue'),
             self::Payments => __('api.abilities.payments'),
+            self::PaymentWrites => __('api.abilities.payment_writes'),
+            self::Documents => __('api.abilities.documents'),
         };
     }
 
@@ -66,7 +78,15 @@ enum ApiAbility: string implements HasLabel
 
     public function writes(): bool
     {
-        return str_ends_with($this->value, ':write');
+        return str_ends_with($this->value, ':write') || $this->commits();
+    }
+
+    /**
+     * Actions that cannot be taken back: limited per day.
+     */
+    public function commits(): bool
+    {
+        return in_array($this, [self::QuoteIssue, self::QuoteSend, self::QuoteAccept, self::InvoiceIssue, self::PaymentWrites], true);
     }
 
     /**

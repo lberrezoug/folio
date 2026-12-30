@@ -213,6 +213,7 @@ final class ApiTokens
                 [
                     __('api.alert.created', ['author' => $author->name, 'name' => $token->name]),
                     ...($writes === [] ? [] : [__('api.alert.writes', ['permissions' => implode(', ', array_map(fn (ApiAbility $ability): string => $ability->getLabel(), $writes))])]),
+                    ...(array_filter($writes, fn (ApiAbility $ability): bool => $ability->commits()) === [] ? [] : [__('api.alert.commits')]),
                     __('api.alert.expires', ['date' => $token->expires_at->format('d/m/Y')]),
                     __('api.alert.check'),
                 ],
