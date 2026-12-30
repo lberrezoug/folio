@@ -30,6 +30,16 @@ class MissionException extends RuntimeException
         return new self(__('errors.mission.contract_of_other_quote'));
     }
 
+    /**
+     * @param  list<string>  $blockers  see Mission::deletionBlockers()
+     */
+    public static function notDeletable(array $blockers): self
+    {
+        return new self(__('missions.delete.impossible', [
+            'what' => implode(', ', array_map(fn (string $blocker): string => __('missions.delete.blockers.'.$blocker), $blockers)),
+        ]));
+    }
+
     public static function endBeforeStart(): self
     {
         return new self(__('errors.mission.end_before_start'));

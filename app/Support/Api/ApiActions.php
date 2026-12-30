@@ -267,7 +267,7 @@ final class ApiActions
      * One more action today, or ApiDailyLimitReached. In the transaction of the action: one that
      * fails is not counted, and simultaneous ones wait for each other.
      */
-    private function count(ApiToken $token): void
+    public function count(ApiToken $token): void
     {
         $current = ApiToken::query()->lockForUpdate()->find($token->id);
 

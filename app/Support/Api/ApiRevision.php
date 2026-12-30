@@ -5,6 +5,7 @@ namespace App\Support\Api;
 use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Contract;
+use App\Models\Mission;
 use BackedEnum;
 use DateTimeInterface;
 use Stringable;
@@ -20,12 +21,13 @@ final class ApiRevision
 
     public const PATTERN = '/\A[0-9a-f]{32}\z/';
 
-    public static function of(Company|Contact|Contract $record): string
+    public static function of(Company|Contact|Contract|Mission $record): string
     {
         $fields = match (true) {
             $record instanceof Company => ['legal_name', 'legal_form', 'address', 'nif', 'rc', 'nis', 'locale'],
             $record instanceof Contact => ['first_name', 'last_name', 'job_title', 'email', 'phone', 'is_signatory', 'is_billing_contact', 'locale', 'company_id', 'anonymized_at'],
             $record instanceof Contract => ['title', 'starts_on', 'ends_on', 'amount', 'status'],
+            $record instanceof Mission => ['title', 'status', 'starts_on', 'planned_end_on', 'ended_on', 'daily_rate'],
         };
         $values = array_map(fn (string $field): mixed => self::plain($record->getAttribute($field)), $fields);
 

@@ -2,7 +2,7 @@
 
 L'API permet à un autre logiciel de lire vos clients, pour ne pas les ressaisir. Il peut aussi
 préparer des brouillons, si vous l'autorisez. Folio reste la référence : l'autre logiciel ne supprime
-jamais rien, et n'émet, n'envoie, n'accepte ou n'encaisse qu'avec des permissions prévues pour cela.
+que des missions et des tâches, et n'émet, n'envoie, n'accepte, n'encaisse ou ne supprime qu'avec des permissions prévues pour cela.
 
 **Étapes**
 
@@ -68,6 +68,16 @@ partagée, même créée à la main, et modifier le titre, l'état, l'échéance
 celles que vous avez écrites. Une tâche ajoutée affiche le nom du jeton. Si vous la supprimez, la même demande ne la fait
 pas revenir. Rien ne change sur une mission clôturée ou annulée.
 
+*Laisser un logiciel gérer les missions*
+
+- **Missions en entier, avec le taux journalier** : contact, devis et contrat liés, taux et temps saisi.
+- **Créer et modifier des missions (écriture)** : le logiciel crée une mission depuis un devis ou un contrat, et change le
+  titre, l'état, les dates et le taux de toute mission d'une société partagée. Si vous l'avez modifiée après sa lecture
+  par le logiciel, sa modification est refusée : la vôtre reste.
+- **Supprimer des missions (définitif)** : la mission disparaît avec ses tâches, ses checklists et le **temps saisi**. Une
+  mission qui a un relevé, un rapport, un PV, une fiche ou une facture ne peut pas être supprimée.
+- **Supprimer des tâches (définitif)** : le temps saisi reste sur la mission.
+
 *Laisser un logiciel écrire des sociétés et des contacts*
 
 Avec **Créer et modifier des sociétés (écriture)** et **Créer et modifier des contacts (écriture)**, le logiciel peut
@@ -81,7 +91,7 @@ modifiés.
 *Actions définitives*
 
 Certaines permissions portent la mention **(définitif)** : émettre ou refuser un devis, l'envoyer, l'accepter avec le
-document signé, émettre une facture, enregistrer un paiement. Ce qu'elles font ne se reprend pas ; une facture émise ne
+document signé, émettre une facture, enregistrer un paiement, supprimer une mission ou une tâche. Ce qu'elles font ne se reprend pas ; une facture émise ne
 se corrige que par un avoir. Accordez-les une par une, seulement à un logiciel de confiance, et indiquez son adresse IP.
 
 - Le logiciel doit annoncer le total attendu : si Folio en trouve un autre, rien n'est émis.

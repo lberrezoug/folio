@@ -4,6 +4,17 @@ All notable changes are listed here, newest first. Versions follow [Semantic Ver
 Each version is also published as a GitHub release and as a Docker image
 (`ghcr.io/lberrezoug/folio:<version>`).
 
+## 1.23.0
+
+- API: missions can be read in full (`missions:details`), created from a quote or a contract and changed
+  (`missions:write`), and deleted (`missions:delete`), under the same rules as in Folio. Existing tokens do not get these
+  permissions.
+- API: tasks can be deleted (`tasks:delete`) and put in order (`tasks:write`). Deletions count against the daily limit.
+- API: missions return a `revision`, and the list of deletions also names the deleted tasks.
+- Missions: before a deletion, Folio says how much recorded time will be erased. A mission that cannot be deleted says why
+  instead of failing.
+- Documentation: a proxy such as BunkerWeb must also let `DELETE` through.
+
 ## 1.22.0
 
 - API: issue, refuse, send and accept quotes, issue invoices, record payments, each with its own permission. The

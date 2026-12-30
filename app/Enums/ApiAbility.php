@@ -16,8 +16,12 @@ enum ApiAbility: string implements HasLabel
     case ContactDetails = 'contacts:details';
     case ContactWrites = 'contacts:write';
     case Engagements = 'engagements:read';
+    case MissionDetails = 'missions:details';
+    case MissionWrites = 'missions:write';
+    case MissionDeletes = 'missions:delete';
     case Tasks = 'tasks:read';
     case TaskWrites = 'tasks:write';
+    case TaskDeletes = 'tasks:delete';
     case Contracts = 'contracts:read';
     case ContractDrafts = 'contracts:write';
     case Quotes = 'quotes:read';
@@ -42,8 +46,12 @@ enum ApiAbility: string implements HasLabel
             self::ContactDetails => __('api.abilities.contact_details'),
             self::ContactWrites => __('api.abilities.contact_writes'),
             self::Engagements => __('api.abilities.engagements'),
+            self::MissionDetails => __('api.abilities.mission_details'),
+            self::MissionWrites => __('api.abilities.mission_writes'),
+            self::MissionDeletes => __('api.abilities.mission_deletes'),
             self::Tasks => __('api.abilities.tasks'),
             self::TaskWrites => __('api.abilities.task_writes'),
+            self::TaskDeletes => __('api.abilities.task_deletes'),
             self::Contracts => __('api.abilities.contracts'),
             self::ContractDrafts => __('api.abilities.contract_drafts'),
             self::Quotes => __('api.abilities.quotes'),
@@ -86,7 +94,7 @@ enum ApiAbility: string implements HasLabel
      */
     public function commits(): bool
     {
-        return in_array($this, [self::QuoteIssue, self::QuoteSend, self::QuoteAccept, self::InvoiceIssue, self::PaymentWrites], true);
+        return in_array($this, [self::QuoteIssue, self::QuoteSend, self::QuoteAccept, self::InvoiceIssue, self::PaymentWrites, self::MissionDeletes, self::TaskDeletes], true);
     }
 
     /**
@@ -100,6 +108,7 @@ enum ApiAbility: string implements HasLabel
         return match ($this) {
             self::Contacts => ['contact'],
             self::Engagements => ['contract', 'mission'],
+            self::Tasks => ['task'],
             self::Quotes => ['quote'],
             self::Invoices => ['invoice'],
             default => [],

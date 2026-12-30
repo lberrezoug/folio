@@ -1,8 +1,8 @@
 **What it is for**
 
 The API lets another program read your clients, so that you do not type them twice. It can
-also prepare drafts, if you allow it. Folio stays the reference: the other program never deletes
-anything, and issues, sends, accepts or collects only with permissions made for that.
+also prepare drafts, if you allow it. Folio stays the reference: the other program deletes
+nothing but missions and tasks, and issues, sends, accepts, collects or deletes only with permissions made for that.
 
 **Steps**
 
@@ -65,6 +65,16 @@ created by hand, and change the title, state, due date and end date of all its t
 task it adds shows the name of the token. If you delete it, the same request does not bring it back. Nothing changes on a
 closed or cancelled mission.
 
+*Letting a program manage missions*
+
+- **Missions in full, with the daily rate**: linked contact, quote and contract, rate and recorded time.
+- **Create and change missions (write)**: the program creates a mission from a quote or a contract, and changes the title,
+  state, dates and rate of any mission of a shared company. If you changed it after the program read it, its change is
+  refused: yours stays.
+- **Delete missions (final)**: the mission goes with its tasks, checklists and **recorded time**. A mission that holds a
+  time sheet, a report, an acceptance report, a sheet or an invoice cannot be deleted.
+- **Delete tasks (final)**: the recorded time stays on the mission.
+
 *Letting a program write companies and contacts*
 
 With **Create and change companies (write)** and **Create and change contacts (write)**, the program can add records
@@ -77,7 +87,7 @@ activity log shows the token and the fields changed.
 *Final actions*
 
 Some permissions are marked **(final)**: issuing or refusing a quote, sending it, accepting it with the signed document,
-issuing an invoice, recording a payment. What they do cannot be taken back; an issued invoice is corrected only by a
+issuing an invoice, recording a payment, deleting a mission or a task. What they do cannot be taken back; an issued invoice is corrected only by a
 credit note. Give them one by one, only to a program you trust, and fill in its IP address.
 
 - The program must announce the total it expects: if Folio finds another one, nothing is issued.

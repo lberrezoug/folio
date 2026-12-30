@@ -74,7 +74,7 @@ final class ApiPayload
      *
      * @return array<string, mixed>
      */
-    public static function receipt(Company|Contact|Contract $record): array
+    public static function receipt(Company|Contact|Contract|Mission $record): array
     {
         return [
             'id' => $record->public_id,
@@ -83,6 +83,7 @@ final class ApiPayload
                 $record instanceof Company => CompanyResource::getUrl('view', ['record' => $record->id], panel: 'app'),
                 $record instanceof Contact => ContactResource::getUrl('edit', ['record' => $record->id], panel: 'app'),
                 $record instanceof Contract => ContractResource::getUrl('view', ['record' => $record->id], panel: 'app'),
+                $record instanceof Mission => self::missionUrl($record),
             },
             'revision' => ApiRevision::of($record),
             ...self::dates($record),
@@ -259,7 +260,24 @@ final class ApiPayload
             'ended_on' => $mission->ended_on?->toDateString(),
             'external_reference' => $mission->apiReference?->reference,
             'url' => self::missionUrl($mission),
+            'revision' => ApiRevision::of($mission),
             ...self::dates($mission),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function missionDetails(Mission $mission): array
+    {
+        return [
+            ...self::mission($mission),
+            'contact_id' => $mission->contact?->public_id,
+            'quote_id' => $mission->quote?->public_id,
+            'contract_id' => $mission->contract?->public_id,
+            'currency' => self::CURRENCY,
+            'daily_rate' => $mission->daily_rate === null ? null : (string) $mission->daily_rate,
+            'time_minutes' => (int) $mission->timeEntries()->sum('minutes'),
         ];
     }
 
