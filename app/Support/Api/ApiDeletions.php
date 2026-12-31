@@ -5,6 +5,7 @@ namespace App\Support\Api;
 use App\Actions\Missions\DeleteMission;
 use App\Exceptions\MissionException;
 use App\Models\ApiToken;
+use App\Models\Company;
 use App\Models\Mission;
 use App\Models\MissionTask;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,8 @@ final class ApiDeletions
         try {
             return DB::transaction(function () use ($token, $mission, $seen): int {
                 $minutes = $this->missions->handle($mission, function (Mission $current) use ($token, $seen): void {
+                    $this->ensureShared($current);
+
                     if (! hash_equals(ApiRevision::of($current), $seen)) {
                         ApiResponse::abort(409, 'changed_since', 'This record changed since the revision you sent. Read it again.');
                     }
@@ -51,11 +54,22 @@ final class ApiDeletions
         DB::transaction(function () use ($token, $task): void {
             $mission = Mission::query()->lockForUpdate()->findOrFail($task->mission_id);
             $current = $mission->tasks()->findOrFail($task->id);
+            $this->ensureShared($mission);
             ApiTasks::ensureOpen($mission);
             $this->actions->count($token);
             $current->delete();
             $this->log($token, $mission, 'api task deleted', 'Tâche supprimée par l\'API', ['task' => $current->title]);
         }, self::ATTEMPTS);
+    }
+
+    /**
+     * Again under the lock: the owner may have withdrawn the company since the record was found.
+     */
+    private function ensureShared(Mission $mission): void
+    {
+        if (Company::query()->find($mission->company_id)?->isSharedByApi() !== true) {
+            ApiResponse::abort(404, 'not_found', 'Not found.');
+        }
     }
 
     /**

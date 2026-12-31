@@ -16,6 +16,9 @@ use App\Models\PreparedMission;
 use App\Models\SalesDocument;
 use App\Models\TimeEntry;
 use App\Settings\ApiSettings;
+use App\Support\Api\ApiDeletions;
+use App\Support\Api\ApiRevision;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -233,4 +236,14 @@ it('hides the missions of a company that is not shared', function () {
     foreach ([$this->getJson($url.'/details'), $this->patchJson($url, ['revision' => $revision, 'title' => 'x']), $this->deleteJson($url.'?revision='.$revision), $this->patchJson($url.'/tasks', ['tasks' => [(string) Str::uuid()]])] as $response) {
         missionError($response, 404, 'not_found');
     }
+});
+
+it('deletes nothing of a company withdrawn from sharing in the meantime', function () {
+    $mission = Mission::factory()->for($this->company)->create();
+    $task = MissionTask::factory()->for($mission)->create();
+    $this->company->update(['api_sharing' => 'never']);
+
+    expect(fn () => app(ApiDeletions::class)->mission($this->token, $mission, ApiRevision::of($mission->fresh())))->toThrow(HttpResponseException::class)
+        ->and(fn () => app(ApiDeletions::class)->task($this->token, $task))->toThrow(HttpResponseException::class)
+        ->and($mission->fresh())->not->toBeNull()->and($task->fresh())->not->toBeNull();
 });
