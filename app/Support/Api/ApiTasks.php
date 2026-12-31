@@ -52,7 +52,7 @@ final class ApiTasks
             $new = array_values(array_filter($tasks, fn (array $task): bool => ! $known->has($task['reference'])));
 
             if ($new !== []) {
-                $this->ensureOpen($mission);
+                self::ensureOpen($mission);
                 $known = $known->union($this->create($token, $mission, $new));
             }
 
@@ -82,7 +82,7 @@ final class ApiTasks
         return DB::transaction(function () use ($token, $task, $changes): MissionTask {
             $mission = Mission::query()->lockForUpdate()->findOrFail($task->mission_id);
             $current = $mission->tasks()->findOrFail($task->id);
-            $this->ensureOpen($mission);
+            self::ensureOpen($mission);
 
             $before = $this->values($current);
             $current->fill($changes);
@@ -107,6 +107,62 @@ final class ApiTasks
     }
 
     /**
+     * Puts the tasks in the given order. Null when the mission is gone.
+     *
+     * @param  list<string>  $order  identifier of every task of the mission, once each
+     * @return list<array{id: string, title: string, external_reference: string|null, status: string}>|null
+     */
+    public function reorder(ApiToken $token, string $missionId, array $order): ?array
+    {
+        $quoteId = PreparedMission::query()->where('public_id', $missionId)->value('sales_document_id');
+
+        return DB::transaction(function () use ($token, $missionId, $quoteId, $order): ?array {
+            $mission = $this->lock($missionId, $quoteId);
+
+            if ($mission === null) {
+                return null;
+            }
+
+            self::ensureOpen($mission);
+            $current = $this->current($mission);
+
+            if (count($order) !== count($current) || array_diff(array_keys($current), $order) !== []) {
+                ApiResponse::abort(409, 'changed_since', 'tasks must hold every task of the mission, once each. Read them again.');
+            }
+
+            if (array_keys($current) !== $order) {
+                $this->place($mission, $order);
+                $this->log($token, $mission instanceof Mission ? $mission : $mission->quote, 'api tasks reordered', 'Tâches réordonnées par l\'API', []);
+            }
+
+            $references = ApiTaskReference::query()->where('mission_public_id', $mission->public_id)->pluck('reference', 'task_public_id');
+
+            return array_map(fn (string $id): array => [
+                'id' => $id, 'title' => $current[$id]['title'], 'external_reference' => $references[$id] ?? null, 'status' => $current[$id]['status'],
+            ], $order);
+        }, self::ATTEMPTS);
+    }
+
+    /**
+     * @param  list<string>  $order
+     */
+    private function place(Mission|PreparedMission $mission, array $order): void
+    {
+        if ($mission instanceof PreparedMission) {
+            $tasks = array_column($mission->tasks, null, 'id');
+            $mission->update(['tasks' => array_map(fn (string $id): array => $tasks[$id], $order)]);
+
+            return;
+        }
+
+        $positions = array_flip($order);
+
+        foreach ($mission->tasks()->get() as $task) {
+            $task->update(['position' => $positions[$task->public_id]]);
+        }
+    }
+
+    /**
      * The quote first, as everywhere: it may be accepted at this very moment, which turns the
      * preparation into a mission with the same identifier.
      */
@@ -124,7 +180,7 @@ final class ApiTasks
         return Mission::query()->where('public_id', $missionId)->lockForUpdate()->first();
     }
 
-    private function ensureOpen(Mission|PreparedMission $mission): void
+    public static function ensureOpen(Mission|PreparedMission $mission): void
     {
         if ($mission instanceof PreparedMission) {
             if ($mission->quote->status === SalesDocumentStatus::Refused) {

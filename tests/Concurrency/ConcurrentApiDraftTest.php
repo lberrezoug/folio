@@ -6,9 +6,11 @@ use App\Models\ApiTaskReference;
 use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\Mission;
+use App\Models\MissionTask;
 use App\Models\SalesDocument;
 use App\Models\User;
 use App\Settings\ApiSettings;
+use App\Support\Api\ApiRevision;
 use App\Support\Api\ApiTokens;
 use Illuminate\Process\Pool;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +41,7 @@ afterEach(function () {
  * Sends the bodies to the path at the same instant; returns the answers ("status id") counted.
  *
  * @param  string|list<string>  $path  the same for all, or one per body
- * @param  list<array<string, mixed>>  $bodies
+ * @param  list<array<string, mixed>|object>  $bodies
  * @return array<string, int>
  */
 function simultaneousDrafts(string|array $path, array $bodies, ApiAbility $ability, int $tokens = 1): array
@@ -177,4 +179,16 @@ it('issues 30 different invoices at once, each with its own number', function ()
 
     expect(array_keys($answers))->each->toStartWith('200 ')
         ->and($numbers)->toBe(range(1, 30));
+})->group('concurrency');
+
+it('deletes a mission once for 10 simultaneous requests', function () {
+    $company = Company::factory()->create(['api_sharing' => 'always']);
+    $mission = Mission::factory()->for($company)->for(SalesDocument::factory()->for($company), 'quote')->create();
+    MissionTask::factory()->count(3)->for($mission)->create();
+
+    $answers = simultaneousDrafts("DELETE /api/v1/missions/{$mission->public_id}?revision=".ApiRevision::of($mission->fresh()), array_fill(0, 10, (object) []), ApiAbility::MissionDeletes);
+
+    expect($answers["200 {$mission->public_id}"] ?? 0)->toBe(1)->and($answers['404'] ?? 0)->toBe(9)
+        ->and(Mission::query()->count())->toBe(0)
+        ->and(DB::table('api_tokens')->value('actions_count'))->toEqual(1);
 })->group('concurrency');

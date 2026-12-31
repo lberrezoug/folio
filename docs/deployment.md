@@ -267,8 +267,8 @@ Only if the owner turns the API on (`docs/api.md`). The caller is a program: a b
 
 Two default settings of BunkerWeb get in the way; change them for the Folio service only:
 
-- `ALLOWED_METHODS`: add `PATCH` (`GET|POST|HEAD|QUERY|PATCH`). Without it, every change through the API is refused with
-  a 405.
+- `ALLOWED_METHODS`: add `PATCH`, and `DELETE` if a program deletes missions or tasks
+  (`GET|POST|HEAD|QUERY|PATCH|DELETE`). Without them, changes and deletions through the API are refused with a 405.
 - `INTERCEPTED_ERROR_CODES`: keep `502 504` only. Otherwise the proxy replaces the JSON errors of the API (400, 401, 403,
   404, 413, 429, 503...) with an HTML page, and the program cannot tell why it was refused.
 

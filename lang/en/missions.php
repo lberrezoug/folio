@@ -50,6 +50,18 @@ return [
         'done_on' => 'Done on',
         'phase' => 'Phase',
     ],
+    'delete' => [
+        'plain' => 'The mission will be deleted for good, with its tasks and checklists.',
+        'with_time' => 'This mission holds :time of recorded time, which will be erased for good with its tasks and checklists.',
+        'impossible' => 'This mission cannot be deleted, because it holds: :what. To stop it, set its status to "Cancelled".',
+        'blockers' => [
+            'time_sheets' => 'a time sheet',
+            'intervention_reports' => 'an intervention report',
+            'acceptance_reports' => 'an acceptance report',
+            'sheets' => 'a mission sheet',
+            'invoices' => 'an invoice',
+        ],
+    ],
     'sections' => [
         'mission' => 'Mission',
         'services' => 'Services of the quote',

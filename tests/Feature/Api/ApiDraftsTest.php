@@ -176,7 +176,7 @@ it('has no other write route', function () {
         $this->{$method}("/api/v1/quotes/{$quote->public_id}")->assertNotFound();
         $this->{$method}("/api/v1/quotes/{$quote->public_id}/nothing")->assertNotFound();
     }
-    $this->deleteJson('/api/v1/tasks/'.Str::uuid())->assertNotFound();
+    $this->deleteJson('/api/v1/tasks/'.Str::uuid())->assertForbidden();
 });
 
 it('validates a quote strictly', function (array $overrides, string $field) {

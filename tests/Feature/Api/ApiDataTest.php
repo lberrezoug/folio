@@ -65,7 +65,7 @@ it('returns exactly the listed fields, and no sensitive value', function () {
         '/api/v1/companies' => ['id', 'legal_name', 'locale', 'external_reference', 'url', 'revision', ...$dates],
         '/api/v1/contacts' => ['id', 'company_id', 'first_name', 'last_name', 'job_title', 'email', 'anonymized_at', 'external_reference', 'url', 'revision', ...$dates],
         '/api/v1/contracts' => ['id', 'company_id', 'type', 'reference', 'title', 'status', 'issued_on', 'signed_on', 'starts_on', 'ends_on', 'external_reference', 'url', 'revision', ...$dates],
-        '/api/v1/missions' => ['id', 'company_id', 'title', 'status', 'starts_on', 'planned_end_on', 'ended_on', 'external_reference', 'url', ...$dates],
+        '/api/v1/missions' => ['id', 'company_id', 'title', 'status', 'starts_on', 'planned_end_on', 'ended_on', 'external_reference', 'url', 'revision', ...$dates],
     ];
 
     foreach ($expected as $url => $keys) {
@@ -272,7 +272,7 @@ it('describes every returned field in the OpenAPI file, and no other', function 
     CreditNote::factory()->create(['invoice_id' => $payment->invoice_id]);
     $id = fn (string $path): string => $path.'/'.$this->withToken($this->plain)->getJson('/api/v1/'.$path)->json('data.0.id');
 
-    foreach (['Company' => 'companies', 'CompanyDetails' => $id('companies').'/details', 'Contact' => 'contacts', 'ContactDetails' => $id('contacts').'/details', 'Contract' => 'contracts', 'ContractDetails' => $id('contracts'), 'Payment' => 'payments', 'CreditNote' => 'credit-notes', 'Mission' => 'missions', 'Quote' => 'quotes', 'QuoteDetails' => "quotes/{$quote->public_id}", 'Invoice' => 'invoices', 'InvoiceDetails' => "invoices/{$invoice->public_id}", 'Task' => 'missions/'.MissionTask::factory()->for(Mission::query()->sole())->create()->mission->public_id.'/tasks', 'Status' => 'status'] as $schema => $path) {
+    foreach (['Company' => 'companies', 'CompanyDetails' => $id('companies').'/details', 'Contact' => 'contacts', 'ContactDetails' => $id('contacts').'/details', 'Contract' => 'contracts', 'ContractDetails' => $id('contracts'), 'Payment' => 'payments', 'CreditNote' => 'credit-notes', 'Mission' => 'missions', 'MissionDetails' => $id('missions').'/details', 'Quote' => 'quotes', 'QuoteDetails' => "quotes/{$quote->public_id}", 'Invoice' => 'invoices', 'InvoiceDetails' => "invoices/{$invoice->public_id}", 'Task' => 'missions/'.MissionTask::factory()->for(Mission::query()->sole())->create()->mission->public_id.'/tasks', 'Status' => 'status'] as $schema => $path) {
         $data = $this->withToken($this->plain)->getJson('/api/v1/'.$path)->json('data');
         preg_match('/^    '.$schema.':\n(?:      .*\n)*?      properties:\n((?:        .*\n)+)/m', $spec, $block);
         preg_match_all('/^        (\w+):/m', $block[1] ?? '', $documented);

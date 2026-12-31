@@ -20,3 +20,4 @@ Suivre le travail une fois le devis accepté : tâches, temps passé, rapports, 
 - La facture de solde n'est proposée qu'une fois le PV signé sans réserve en suspens : levez les réserves d'abord.
 - Un relevé de temps validé fige le total ; vérifiez les saisies avant de le faire valider.
 - Les factures créées depuis une mission sont des **brouillons** : elles ne sont ni numérotées ni envoyées tant que vous ne les émettez pas.
+- Supprimer une mission efface aussi ses tâches, ses checklists et le **temps saisi** : Folio vous dit combien avant. Une mission qui a un relevé, un rapport, un PV, une fiche ou une facture ne peut pas être supprimée : passez-la à « Annulée ».

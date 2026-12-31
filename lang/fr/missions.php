@@ -50,6 +50,18 @@ return [
         'done_on' => 'Réalisée le',
         'phase' => 'Phase',
     ],
+    'delete' => [
+        'plain' => 'La mission sera supprimée définitivement, avec ses tâches et ses checklists.',
+        'with_time' => 'Cette mission contient :time de temps saisi, qui sera effacé définitivement avec ses tâches et ses checklists.',
+        'impossible' => 'Cette mission ne peut pas être supprimée, car elle contient : :what. Pour l\'arrêter, passez son statut à « Annulée ».',
+        'blockers' => [
+            'time_sheets' => 'un relevé de temps',
+            'intervention_reports' => 'un rapport d\'intervention',
+            'acceptance_reports' => 'un PV de réception',
+            'sheets' => 'une fiche de mission',
+            'invoices' => 'une facture',
+        ],
+    ],
     'sections' => [
         'mission' => 'Mission',
         'services' => 'Prestations du devis',

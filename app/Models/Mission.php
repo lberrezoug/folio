@@ -191,6 +191,23 @@ class Mission extends Model
         return $this->hasMany(MissionSheet::class)->orderBy('id');
     }
 
+    /**
+     * What came out of the mission and must stay: it can no longer be deleted. The foreign keys
+     * of these tables refuse it too.
+     *
+     * @return list<string> keys of missions.delete.blockers
+     */
+    public function deletionBlockers(): array
+    {
+        return array_keys(array_filter([
+            'time_sheets' => $this->timeSheets()->exists(),
+            'intervention_reports' => $this->interventionReports()->exists(),
+            'acceptance_reports' => $this->acceptanceReports()->exists(),
+            'sheets' => $this->sheets()->exists(),
+            'invoices' => $this->invoices()->exists(),
+        ]));
+    }
+
     public function makesClient(): bool
     {
         return $this->status !== MissionStatus::Cancelled && ($this->wasRecentlyCreated || $this->wasChanged('status'));

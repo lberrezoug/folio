@@ -8,6 +8,8 @@ use App\Models\ApiToken;
 use App\Models\Mission;
 use App\Models\MissionTask;
 use App\Models\PreparedMission;
+use App\Support\Api\ApiActions;
+use App\Support\Api\ApiDeletions;
 use App\Support\Api\ApiDrafts;
 use App\Support\Api\ApiInput;
 use App\Support\Api\ApiPayload;
@@ -24,6 +26,9 @@ use Illuminate\Support\Str;
 class TaskController extends WriteController
 {
     private const MAX_TASKS = 100;
+
+    /** Longest list to put in order. */
+    private const MAX_ORDER = 1000;
 
     private const FIELDS = ['title', 'status', 'due_on', 'done_on'];
 
@@ -42,15 +47,40 @@ class TaskController extends WriteController
             $given[] = $task;
         }
 
-        $shared = Str::isUuid($mission) && (
-            Mission::query()->where('public_id', $mission)->whereHas('company', $this->shared(...))->exists()
-            || PreparedMission::query()->where('public_id', $mission)->whereHas('quote.company', $this->shared(...))->exists()
-        );
-        $result = $shared ? $tasks->add($this->token($request), $mission, $given) : null;
+        $result = $this->isShared($mission) ? $tasks->add($this->token($request), $mission, $given) : null;
 
         return $result === null
             ? ApiResponse::notFound()
             : new JsonResponse(['data' => $result['tasks']], $result['added'] > 0 ? 201 : 200);
+    }
+
+    public function reorder(Request $request, ApiTasks $tasks, string $mission): JsonResponse
+    {
+        $input = ApiInput::read($request, ['tasks']);
+        $order = array_map(Str::lower(...), $input->lines('tasks', self::MAX_ORDER, 36));
+
+        if (count(array_unique($order)) !== count($order)) {
+            $input->invalid('tasks', 'a list without repetition');
+        }
+
+        $result = $this->isShared($mission) ? $tasks->reorder($this->token($request), $mission, $order) : null;
+
+        return $result === null ? ApiResponse::notFound() : new JsonResponse(['data' => $result]);
+    }
+
+    public function destroy(Request $request, ApiActions $actions, ApiDeletions $deletions, string $task): JsonResponse
+    {
+        $found = MissionTask::query()->where('public_id', $task)
+            ->whereHas('mission.company', $this->shared(...))->first();
+
+        if ($found === null) {
+            return $this->waiting($task);
+        }
+
+        $token = $this->token($request);
+        $actions->run($token, fn () => $deletions->task($token, $found));
+
+        return $this->respond(['id' => $found->public_id, 'status' => 'deleted'], 200);
     }
 
     public function update(Request $request, ApiTasks $tasks, ApiDrafts $drafts, string $task): JsonResponse
@@ -71,8 +101,22 @@ class TaskController extends WriteController
             return $this->respond(ApiPayload::task($change($found)), 200);
         }
 
+        return $this->waiting($task);
+    }
+
+    /** A mission that exists, or is still prepared on a quote. */
+    private function isShared(string $mission): bool
+    {
+        return Str::isUuid($mission) && (
+            Mission::query()->where('public_id', $mission)->whereHas('company', $this->shared(...))->exists()
+            || PreparedMission::query()->where('public_id', $mission)->whereHas('quote.company', $this->shared(...))->exists()
+        );
+    }
+
+    private function waiting(string $task): JsonResponse
+    {
         // Identifier given out by a preparation: the task exists only with its mission.
-        $waiting = PreparedMission::query()->where('tasks', 'like', '%'.Str::lower($task).'%')
+        $waiting = Str::isUuid($task) && PreparedMission::query()->where('tasks', 'like', '%'.Str::lower($task).'%')
             ->whereHas('quote.company', $this->shared(...))->exists();
 
         return $waiting

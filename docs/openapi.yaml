@@ -425,6 +425,42 @@ paths:
         "404": {$ref: '#/components/responses/E404'}
         "422": {$ref: '#/components/responses/E422'}
         "429": {$ref: '#/components/responses/E429'}
+    post:
+      summary: Create a mission from a quote or a contract
+      description: "Permission missions:write."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NewMission'}
+      responses:
+        "200":
+          description: The reference is already known; existing record, unchanged
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/Receipt'}
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/Receipt'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "409": {$ref: '#/components/responses/E409'}
+        "410": {$ref: '#/components/responses/E410'}
+        "413": {$ref: '#/components/responses/E413'}
+        "415": {$ref: '#/components/responses/E415'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
   /missions/{id}:
     get:
       summary: One mission
@@ -441,6 +477,76 @@ paths:
                 required: [data]
                 properties:
                   data: {$ref: '#/components/schemas/Mission'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "429": {$ref: '#/components/responses/E429'}
+    patch:
+      summary: Change a mission
+      description: "Permission missions:write."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MissionChange'}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/Receipt'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "409": {$ref: '#/components/responses/E409'}
+        "413": {$ref: '#/components/responses/E413'}
+        "415": {$ref: '#/components/responses/E415'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+    delete:
+      summary: Delete a mission with its tasks, checklists and recorded time
+      description: "Permission missions:delete. Final; counts against the daily limit of the token."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: revision, in: query, required: true, schema: {type: string, pattern: '^[0-9a-f]{32}$'}, description: The last value read or received for this mission.}
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/DeletedMission'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "409": {$ref: '#/components/responses/E409'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+  /missions/{id}/details:
+    get:
+      summary: One mission in full
+      description: "Permission missions:details."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/MissionDetails'}
         "401": {$ref: '#/components/responses/E401'}
         "403": {$ref: '#/components/responses/E403'}
         "404": {$ref: '#/components/responses/E404'}
@@ -499,6 +605,34 @@ paths:
                 required: [data]
                 properties:
                   data: {type: array, items: {$ref: '#/components/schemas/SentTask'}}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "409": {$ref: '#/components/responses/E409'}
+        "413": {$ref: '#/components/responses/E413'}
+        "415": {$ref: '#/components/responses/E415'}
+        "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+    patch:
+      summary: Put the tasks of a mission in order
+      description: "Permission tasks:write."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TaskOrder'}
+      responses:
+        "200":
+          description: The tasks in their new order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/OrderedTask'}}
         "401": {$ref: '#/components/responses/E401'}
         "403": {$ref: '#/components/responses/E403'}
         "404": {$ref: '#/components/responses/E404'}
@@ -813,6 +947,26 @@ paths:
         "413": {$ref: '#/components/responses/E413'}
         "415": {$ref: '#/components/responses/E415'}
         "422": {$ref: '#/components/responses/E422'}
+        "429": {$ref: '#/components/responses/E429'}
+    delete:
+      summary: Delete a task; its recorded time stays on the mission
+      description: "Permission tasks:delete. Final; counts against the daily limit of the token."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/DeletedTask'}
+        "401": {$ref: '#/components/responses/E401'}
+        "403": {$ref: '#/components/responses/E403'}
+        "404": {$ref: '#/components/responses/E404'}
+        "409": {$ref: '#/components/responses/E409'}
         "429": {$ref: '#/components/responses/E429'}
   /quotes/{id}/issue:
     post:
@@ -1301,7 +1455,7 @@ components:
     Mission:
       type: object
       additionalProperties: false
-      required: [id, company_id, title, status, starts_on, planned_end_on, ended_on, external_reference, url, created_at, updated_at]
+      required: [id, company_id, title, status, starts_on, planned_end_on, ended_on, external_reference, url, revision, created_at, updated_at]
       properties:
         id: {type: string, format: uuid}
         company_id: {type: string, format: uuid}
@@ -1312,8 +1466,89 @@ components:
         ended_on: {type: [string, 'null'], format: date}
         external_reference: {type: [string, 'null']}
         url: {type: string, format: uri}
+        revision: {type: string, pattern: '^[0-9a-f]{32}$', description: Send it back to change or delete the mission.}
         created_at: {type: [string, 'null'], format: date-time}
         updated_at: {type: [string, 'null'], format: date-time}
+    MissionDetails:
+      type: object
+      additionalProperties: false
+      required: [id, company_id, title, status, starts_on, planned_end_on, ended_on, external_reference, url, revision, created_at, updated_at, contact_id, quote_id, contract_id, currency, daily_rate, time_minutes]
+      properties:
+        id: {type: string, format: uuid}
+        company_id: {type: string, format: uuid}
+        title: {type: string}
+        status: {type: string, enum: [planned, in_progress, delivered, closed, cancelled]}
+        starts_on: {type: [string, 'null'], format: date}
+        planned_end_on: {type: [string, 'null'], format: date}
+        ended_on: {type: [string, 'null'], format: date}
+        external_reference: {type: [string, 'null']}
+        url: {type: string, format: uri}
+        revision: {type: string, pattern: '^[0-9a-f]{32}$', description: Send it back to change or delete the mission.}
+        created_at: {type: [string, 'null'], format: date-time}
+        updated_at: {type: [string, 'null'], format: date-time}
+        contact_id: {type: [string, 'null'], format: uuid}
+        quote_id: {type: [string, 'null'], format: uuid}
+        contract_id: {type: [string, 'null'], format: uuid}
+        currency: {type: string, enum: [DZD]}
+        daily_rate: {type: [string, 'null'], pattern: '^[0-9]+\.[0-9]{2}$'}
+        time_minutes: {type: integer, description: Time recorded on the mission.}
+    NewMission:
+      type: object
+      additionalProperties: false
+      required: [external_reference, company_id]
+      description: Give quote_id, contract_id or both.
+      properties:
+        external_reference: {type: string, maxLength: 100, pattern: '^[A-Za-z0-9._:/-]+$'}
+        company_id: {type: string, format: uuid}
+        quote_id: {type: [string, 'null'], format: uuid}
+        contract_id: {type: [string, 'null'], format: uuid, description: Not an addendum.}
+        contact_id: {type: [string, 'null'], format: uuid}
+        title: {type: [string, 'null'], minLength: 1, maxLength: 255}
+        starts_on: {type: [string, 'null'], format: date}
+        planned_end_on: {type: [string, 'null'], format: date}
+        daily_rate: {type: [string, 'null'], pattern: '^[0-9]{1,12}(\.[0-9]{1,2})?$', description: More than 0.}
+    MissionChange:
+      type: object
+      additionalProperties: false
+      required: [revision]
+      properties:
+        revision: {type: string, pattern: '^[0-9a-f]{32}$', description: The last value read or received for this record.}
+        title: {type: string, minLength: 1, maxLength: 255}
+        status: {type: string, enum: [planned, in_progress, delivered, closed, cancelled]}
+        starts_on: {type: [string, 'null'], format: date}
+        planned_end_on: {type: [string, 'null'], format: date}
+        ended_on: {type: [string, 'null'], format: date}
+        daily_rate: {type: [string, 'null'], pattern: '^[0-9]{1,12}(\.[0-9]{1,2})?$', description: More than 0.}
+    DeletedMission:
+      type: object
+      additionalProperties: false
+      required: [id, status, deleted_minutes]
+      properties:
+        id: {type: string, format: uuid}
+        status: {type: string, enum: [deleted]}
+        deleted_minutes: {type: integer, description: Recorded time erased with the mission.}
+    DeletedTask:
+      type: object
+      additionalProperties: false
+      required: [id, status]
+      properties:
+        id: {type: string, format: uuid}
+        status: {type: string, enum: [deleted]}
+    TaskOrder:
+      type: object
+      additionalProperties: false
+      required: [tasks]
+      properties:
+        tasks: {type: array, minItems: 1, maxItems: 1000, uniqueItems: true, items: {type: string, format: uuid}, description: Every task of the mission.}
+    OrderedTask:
+      type: object
+      additionalProperties: false
+      required: [id, title, external_reference, status]
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        external_reference: {type: [string, 'null']}
+        status: {type: string, enum: [todo, doing, done]}
     QuoteReceipt:
       type: object
       additionalProperties: false
@@ -1763,7 +1998,7 @@ components:
       additionalProperties: false
       required: [type, id, reason, removed_at]
       properties:
-        type: {type: string, enum: [company, contact, contract, mission, quote, invoice]}
+        type: {type: string, enum: [company, contact, contract, mission, task, quote, invoice]}
         id: {type: string, format: uuid}
         reason: {type: string, enum: [deleted, withdrawn]}
         removed_at: {type: [string, 'null'], format: date-time}
@@ -1775,7 +2010,7 @@ components:
         api_version: {type: string}
         server_time: {type: string, format: date-time}
         dataset_id: {type: string, format: uuid}
-        permissions: {type: array, items: {type: string, enum: ['companies:read', 'companies:details', 'companies:write', 'contacts:read', 'contacts:details', 'contacts:write', 'engagements:read', 'tasks:read', 'tasks:write', 'contracts:read', 'contracts:write', 'quotes:read', 'drafts:write', 'quotes:issue', 'quotes:send', 'quotes:accept', 'invoices:read', 'invoices:write', 'invoices:issue', 'payments:read', 'payments:write', 'documents:read']}}
+        permissions: {type: array, items: {type: string, enum: ['companies:read', 'companies:details', 'companies:write', 'contacts:read', 'contacts:details', 'contacts:write', 'engagements:read', 'missions:details', 'missions:write', 'missions:delete', 'tasks:read', 'tasks:write', 'tasks:delete', 'contracts:read', 'contracts:write', 'quotes:read', 'drafts:write', 'quotes:issue', 'quotes:send', 'quotes:accept', 'invoices:read', 'invoices:write', 'invoices:issue', 'payments:read', 'payments:write', 'documents:read']}}
         token_expires_at: {type: string, format: date-time}
         client_ip: {type: [string, 'null']}
     Meta:

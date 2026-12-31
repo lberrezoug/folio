@@ -20,3 +20,4 @@ Following the work once the quote is accepted: tasks, time spent, reports, and t
 - The balance invoice is offered only once the PV is signed with no reservation outstanding: lift the reservations first.
 - An approved time statement freezes the total; check the entries before having it approved.
 - Invoices created from a mission are **drafts**: they are neither numbered nor sent until you issue them.
+- Deleting a mission also erases its tasks, checklists and **recorded time**: Folio tells you how much first. A mission that holds a time sheet, a report, an acceptance report, a sheet or an invoice cannot be deleted: set it to "Cancelled".

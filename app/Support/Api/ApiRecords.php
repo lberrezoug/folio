@@ -6,11 +6,12 @@ use App\Models\ApiToken;
 use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Contract;
+use App\Models\Mission;
 use Closure;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Companies, contacts and draft contracts written by the API: origin, activity log, and changes
+ * Companies, contacts, draft contracts and missions written by the API: origin, activity log, and changes
  * that never overwrite what someone else typed in the meantime.
  */
 final class ApiRecords
@@ -18,12 +19,12 @@ final class ApiRecords
     /**
      * Gives a new record the identifier of its reference and the name of the token.
      *
-     * @template TRecord of Company|Contact|Contract
+     * @template TRecord of Company|Contact|Contract|Mission
      *
      * @param  TRecord  $record
      * @return TRecord
      */
-    public function create(ApiToken $token, string $publicId, Company|Contact|Contract $record): Company|Contact|Contract
+    public function create(ApiToken $token, string $publicId, Company|Contact|Contract|Mission $record): Company|Contact|Contract|Mission
     {
         $record->forceFill(['public_id' => $publicId, 'api_token_name' => $token->name])->save();
         $this->log($token, $record, 'api record created', 'Fiche créée par l\'API');
@@ -32,7 +33,7 @@ final class ApiRecords
     }
 
     /**
-     * @template TRecord of Company|Contact|Contract
+     * @template TRecord of Company|Contact|Contract|Mission
      *
      * @param  TRecord  $record
      * @param  string  $seen  "revision" the client read before preparing the change
@@ -40,9 +41,9 @@ final class ApiRecords
      * @param  Closure(TRecord): void|null  $guard  refuses a record in the wrong state
      * @return TRecord
      */
-    public function change(ApiToken $token, Company|Contact|Contract $record, string $seen, array $changes, ?Closure $guard = null): Company|Contact|Contract
+    public function change(ApiToken $token, Company|Contact|Contract|Mission $record, string $seen, array $changes, ?Closure $guard = null): Company|Contact|Contract|Mission
     {
-        return DB::transaction(function () use ($token, $record, $seen, $changes, $guard): Company|Contact|Contract {
+        return DB::transaction(function () use ($token, $record, $seen, $changes, $guard): Company|Contact|Contract|Mission {
             // Again under the lock: the owner may have deleted or withdrawn it since it was found.
             $companyId = $record instanceof Company ? $record->id : $record->company_id;
             $company = Company::query()->lockForUpdate()->find($companyId);
@@ -77,7 +78,7 @@ final class ApiRecords
     /**
      * @param  array<string, mixed>  $details
      */
-    private function log(ApiToken $token, Company|Contact|Contract $record, string $event, string $description, array $details = []): void
+    private function log(ApiToken $token, Company|Contact|Contract|Mission $record, string $event, string $description, array $details = []): void
     {
         activity('crm')->performedOn($record)->causedByAnonymous()->event($event)
             ->withProperties(['token_id' => $token->id, 'token' => $token->name, ...$details])

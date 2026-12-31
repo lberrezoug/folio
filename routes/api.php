@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\ContactController;
 use App\Http\Controllers\Api\V1\ContractController;
 use App\Http\Controllers\Api\V1\DraftController;
 use App\Http\Controllers\Api\V1\InvoiceController;
+use App\Http\Controllers\Api\V1\MissionController;
 use App\Http\Controllers\Api\V1\PdfController;
 use App\Http\Controllers\Api\V1\ReadController;
 use App\Http\Controllers\Api\V1\TaskController;
@@ -51,8 +52,17 @@ Route::middleware(EnsureApiEnabled::class)->group(function () use ($token, $need
         Route::post('quotes/{quote}/mission', 'mission');
     });
 
+    Route::prefix('v1')->controller(MissionController::class)->group(function () use ($needs): void {
+        Route::get('missions/{mission}/details', 'show')->middleware($needs(ApiAbility::MissionDetails));
+        Route::post('missions', 'store')->middleware($needs(ApiAbility::MissionWrites));
+        Route::patch('missions/{mission}', 'update')->middleware($needs(ApiAbility::MissionWrites));
+        Route::delete('missions/{mission}', 'destroy')->middleware($needs(ApiAbility::MissionDeletes));
+    });
+
     Route::prefix('v1')->controller(TaskController::class)->group(function () use ($needs): void {
         Route::post('missions/{mission}/tasks', 'store')->middleware($needs(ApiAbility::TaskWrites));
+        Route::patch('missions/{mission}/tasks', 'reorder')->middleware($needs(ApiAbility::TaskWrites));
+        Route::delete('tasks/{task}', 'destroy')->middleware($needs(ApiAbility::TaskDeletes));
         // Tokens with drafts:write keep what they could already do.
         Route::patch('tasks/{task}', 'update')->middleware($needs(ApiAbility::TaskWrites).','.ApiAbility::Drafts->value);
     });

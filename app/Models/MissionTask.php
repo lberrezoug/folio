@@ -54,6 +54,16 @@ class MissionTask extends Model
         $touch = fn (self $task) => Mission::query()->whereKey($task->mission_id)->update(['updated_at' => now()]);
         static::saved($touch);
         static::deleted($touch);
+
+        // Not told for the tasks of a deleted mission: the clients remove them with it.
+        static::deleted(function (self $task): void {
+            // Tasks read together (table of a mission) come without it.
+            $task->loadMissing('mission.company');
+
+            if ($task->mission->company->api_shared_at !== null) {
+                ApiRemoval::record('task', $task->public_id, ApiRemoval::DELETED);
+            }
+        });
     }
 
     /**
