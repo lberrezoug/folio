@@ -14,6 +14,8 @@ Each version is also published as a GitHub release and as a Docker image
 - Missions: before a deletion, Folio says how much recorded time will be erased. A mission that cannot be deleted says why
   instead of failing.
 - Documentation: a proxy such as BunkerWeb must also let `DELETE` through.
+- Security: mPDF 8.4.0 and openspout 4.33.3 close published vulnerabilities. A text printed in a commercial proposal could
+  make the server call another address.
 
 ## 1.22.0
 
